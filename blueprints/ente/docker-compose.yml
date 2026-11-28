@@ -1,0 +1,111 @@
+services:
+  museum:
+    image: ghcr.io/ente/server:latest
+    restart: unless-stopped
+    expose:
+      - "8080"
+    environment:
+      - ENTE_HTTP_USE_TLS=false
+      - ENTE_DB_HOST=postgres
+      - ENTE_DB_PORT=5432
+      - ENTE_DB_NAME=ente_db
+      - ENTE_DB_USER=ente
+      - ENTE_DB_PASSWORD=${DB_PASSWORD}
+      - ENTE_KEY_ENCRYPTION=${KEY_ENCRYPTION}
+      - ENTE_KEY_HASH=${KEY_HASH}
+      - ENTE_JWT_SECRET=${JWT_SECRET}
+      - ENTE_PHOTOS_ORIGIN=${PHOTOS_URL}
+      - ENTE_APPS_PUBLIC_ALBUMS=${ALBUMS_URL}
+      - ENTE_APPS_ACCOUNTS=${PHOTOS_URL}
+      - ENTE_APPS_CAST=${PHOTOS_URL}
+      - ENTE_S3_B2_EU_CEN_ENDPOINT=http://minio:9000
+      - ENTE_S3_B2_EU_CEN_REGION=us-east-1
+      - ENTE_S3_B2_EU_CEN_KEY=enteadmin
+      - ENTE_S3_B2_EU_CEN_SECRET=${MINIO_PASSWORD}
+      - ENTE_S3_B2_EU_CEN_BUCKET=b2-eu-cen
+      - ENTE_S3_B2_EU_CEN_USE_PATH_STYLE_URLS=true
+      - ENTE_S3_B2_EU_CEN_ARE_LOCAL_BUCKETS=true
+      - ENTE_S3_WASABI_EU_CENTRAL_2_V3_ENDPOINT=http://minio:9000
+      - ENTE_S3_WASABI_EU_CENTRAL_2_V3_REGION=us-east-1
+      - ENTE_S3_WASABI_EU_CENTRAL_2_V3_KEY=enteadmin
+      - ENTE_S3_WASABI_EU_CENTRAL_2_V3_SECRET=${MINIO_PASSWORD}
+      - ENTE_S3_WASABI_EU_CENTRAL_2_V3_BUCKET=wasabi-eu-central-2-v3
+      - ENTE_S3_WASABI_EU_CENTRAL_2_V3_USE_PATH_STYLE_URLS=true
+      - ENTE_S3_WASABI_EU_CENTRAL_2_V3_ARE_LOCAL_BUCKETS=true
+      - ENTE_S3_SCW_EU_FR_V3_ENDPOINT=http://minio:9000
+      - ENTE_S3_SCW_EU_FR_V3_REGION=us-east-1
+      - ENTE_S3_SCW_EU_FR_V3_KEY=enteadmin
+      - ENTE_S3_SCW_EU_FR_V3_SECRET=${MINIO_PASSWORD}
+      - ENTE_S3_SCW_EU_FR_V3_BUCKET=scw-eu-fr-v3
+      - ENTE_S3_SCW_EU_FR_V3_USE_PATH_STYLE_URLS=true
+      - ENTE_S3_SCW_EU_FR_V3_ARE_LOCAL_BUCKETS=true
+    volumes:
+      - museum-data:/data
+      - museum-config:/config
+    depends_on:
+      postgres:
+        condition: service_healthy
+      minio-init:
+        condition: service_completed_successfully
+
+  ente:
+    image: ghcr.io/ente/web:latest
+    restart: unless-stopped
+    expose:
+      - "3000"
+    environment:
+      - ENTE_API_ORIGIN=${API_URL}
+      - ENTE_ALBUMS_ORIGIN=${ALBUMS_URL}
+
+  albums:
+    image: ghcr.io/ente/web:latest
+    restart: unless-stopped
+    expose:
+      - "3002"
+    environment:
+      - ENTE_API_ORIGIN=${API_URL}
+      - ENTE_ALBUMS_ORIGIN=${ALBUMS_URL}
+      - ENTE_PHOTOS_ORIGIN=${PHOTOS_URL}
+
+  postgres:
+    image: postgres:15
+    restart: unless-stopped
+    environment:
+      - POSTGRES_USER=ente
+      - POSTGRES_PASSWORD=${DB_PASSWORD}
+      - POSTGRES_DB=ente_db
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ente -d ente_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  minio:
+    image: minio/minio:latest
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      - MINIO_ROOT_USER=enteadmin
+      - MINIO_ROOT_PASSWORD=${MINIO_PASSWORD}
+    volumes:
+      - minio-data:/data
+    expose:
+      - "9000"
+
+  minio-init:
+    image: amazon/aws-cli:latest
+    entrypoint: ["sh", "-c", "sleep 8; aws --endpoint-url http://minio:9000 s3 mb s3://b2-eu-cen; aws --endpoint-url http://minio:9000 s3 mb s3://wasabi-eu-central-2-v3; aws --endpoint-url http://minio:9000 s3 mb s3://scw-eu-fr-v3; sleep 2; aws --endpoint-url http://minio:9000 s3 mb s3://b2-eu-cen; aws --endpoint-url http://minio:9000 s3 mb s3://wasabi-eu-central-2-v3; aws --endpoint-url http://minio:9000 s3 mb s3://scw-eu-fr-v3; aws --endpoint-url http://minio:9000 s3 ls"]
+    environment:
+      - AWS_ACCESS_KEY_ID=enteadmin
+      - AWS_SECRET_ACCESS_KEY=${MINIO_PASSWORD}
+      - AWS_DEFAULT_REGION=us-east-1
+    depends_on:
+      - minio
+
+volumes:
+  museum-data: {}
+  museum-config: {}
+  pg-data: {}
+  minio-data: {}

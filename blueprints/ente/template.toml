@@ -1,0 +1,40 @@
+[variables]
+main_domain = "${domain}"
+api_domain = "${domain}"
+albums_domain = "${domain}"
+db_password = "${password:32}"
+key_encryption = "${base64:32}"
+key_hash = "${base64:32}"
+jwt_secret = "${base64:32}"
+minio_password = "${password:32}"
+
+[config]
+env = [
+  "DB_PASSWORD=${db_password}",
+  "KEY_ENCRYPTION=${key_encryption}",
+  "KEY_HASH=${key_hash}",
+  "JWT_SECRET=${jwt_secret}",
+  "MINIO_PASSWORD=${minio_password}",
+  "PHOTOS_URL=https://${main_domain}",
+  "API_URL=https://${api_domain}",
+  "ALBUMS_URL=https://${albums_domain}",
+]
+mounts = []
+
+# Photos web app (main domain)
+[[config.domains]]
+serviceName = "ente"
+port = 3000
+host = "${main_domain}"
+
+# Museum API
+[[config.domains]]
+serviceName = "museum"
+port = 8080
+host = "${api_domain}"
+
+# Public albums app
+[[config.domains]]
+serviceName = "albums"
+port = 3002
+host = "${albums_domain}"

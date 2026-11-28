@@ -1,0 +1,19 @@
+[variables]
+main_domain = "${domain}"
+db_password = "${password:32}"
+peertube_secret = "${hash:64}"
+admin_email = "${email}"
+
+[config]
+env = [
+  "DB_PASSWORD=${db_password}",
+  "PEERTUBE_SECRET=${peertube_secret}",
+  "ADMIN_EMAIL=${admin_email}",
+  "WEBSERVER_HOSTNAME=${main_domain}",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "peertube"
+port = 9000
+host = "${main_domain}"

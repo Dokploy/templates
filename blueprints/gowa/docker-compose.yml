@@ -1,0 +1,18 @@
+services:
+  gowa:
+    image: aldinokemal2104/go-whatsapp-web-multidevice:v9.11.0
+    restart: unless-stopped
+    expose:
+      - "3000"
+    environment:
+      - APP_PORT=3000
+      - APP_HOST=0.0.0.0
+      - APP_BASIC_AUTH=admin:${BASIC_AUTH_PASSWORD}
+      - APP_TIMEZONE=UTC
+    volumes:
+      - storages:/app/storages
+      - statics:/app/statics
+
+volumes:
+  storages: {}
+  statics: {}

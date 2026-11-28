@@ -1,0 +1,14 @@
+[variables]
+main_domain = "${domain}"
+basic_auth_password = "${password:32}"
+
+[config]
+env = [
+  "BASIC_AUTH_PASSWORD=${basic_auth_password}",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "gowa"
+port = 3000
+host = "${main_domain}"

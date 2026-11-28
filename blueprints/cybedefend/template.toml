@@ -1,0 +1,39 @@
+[variables]
+main_domain = "${domain}"
+storage_domain = "${domain}"
+mcp_domain = "${domain}"
+setup_token = "${password:48}"
+master_key = "${base64:32}"
+
+[config]
+[[config.domains]]
+serviceName = "cybedefend"
+port = 8080
+host = "${main_domain}"
+
+[[config.domains]]
+serviceName = "storage"
+port = 9000
+host = "${storage_domain}"
+
+[[config.domains]]
+serviceName = "mcp"
+port = 3010
+host = "${mcp_domain}"
+
+[config.env]
+# Sign-in needs HTTPS: turn HTTPS on for the three domains (Domains tab), or
+# attach your own domains and update these three URLs.
+CYBEDEFEND_PUBLIC_URL = "https://${main_domain}"
+CYBEDEFEND_STORAGE_PUBLIC_URL = "https://${storage_domain}"
+CYBEDEFEND_MCP_PUBLIC_URL = "https://${mcp_domain}"
+# Asked once by the first-run setup page, which creates the first administrator.
+CYBEDEFEND_SETUP_TOKEN = "${setup_token}"
+# invite_only (an administrator invites each user) or open.
+AUTH_SIGNUP_MODE = "invite_only"
+# The stack's private network: the only hops whose forwarded client address is trusted.
+CYBEDEFEND_PRIVATE_NETWORKS = "10.0.0.0/8,172.16.0.0/12,192.168.0.0/16"
+
+[[config.mounts]]
+filePath = "secret-key"
+content = "${master_key}"

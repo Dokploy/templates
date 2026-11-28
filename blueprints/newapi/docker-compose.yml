@@ -1,0 +1,50 @@
+services:
+  newapi:
+    image: calciumion/new-api:v0.9.3.0
+    restart: unless-stopped
+    expose:
+      - "3000"
+    environment:
+      - SQL_DSN=postgres://newapi:${DB_PASSWORD}@postgresql:5432/newapi?sslmode=disable&TimeZone=UTC
+      - REDIS_CONN_STRING=redis://redis:6379
+      - SESSION_SECRET=${SESSION_SECRET}
+      - TZ=UTC
+      - ERROR_LOG_ENABLED=true
+    volumes:
+      - newapi-data:/data
+    depends_on:
+      postgresql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  postgresql:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      - POSTGRES_USER=newapi
+      - POSTGRES_PASSWORD=${DB_PASSWORD}
+      - POSTGRES_DB=newapi
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U newapi -d newapi"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  redis:
+    image: redis:8-alpine
+    restart: unless-stopped
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "PING"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  newapi-data: {}
+  pg-data: {}
+  redis-data: {}

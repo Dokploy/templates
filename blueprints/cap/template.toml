@@ -1,0 +1,32 @@
+[variables]
+main_domain = "${domain}"
+s3_domain = "${domain}"
+db_password = "${password:32}"
+mysql_root_password = "${password:32}"
+encryption_key = "${hash:64}"
+nextauth_secret = "${hash:64}"
+minio_password = "${password:32}"
+
+[config]
+env = [
+  "APP_URL=https://${main_domain}",
+  "S3_URL=https://${s3_domain}",
+  "DB_PASSWORD=${db_password}",
+  "MYSQL_ROOT_PASSWORD=${mysql_root_password}",
+  "ENCRYPTION_KEY=${encryption_key}",
+  "NEXTAUTH_SECRET=${nextauth_secret}",
+  "MINIO_PASSWORD=${minio_password}",
+]
+mounts = []
+
+# Cap web app
+[[config.domains]]
+serviceName = "cap"
+port = 3000
+host = "${main_domain}"
+
+# Public S3 endpoint (media and share links)
+[[config.domains]]
+serviceName = "minio"
+port = 9000
+host = "${s3_domain}"

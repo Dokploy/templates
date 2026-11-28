@@ -1,0 +1,71 @@
+services:
+  cap:
+    image: ghcr.io/capsoftware/cap-web:latest
+    restart: unless-stopped
+    expose:
+      - "3000"
+    environment:
+      - DATABASE_URL=mysql://cap:${DB_PASSWORD}@cap-db:3306/cap
+      - WEB_URL=${APP_URL}
+      - NEXTAUTH_URL=${APP_URL}
+      - DATABASE_ENCRYPTION_KEY=${ENCRYPTION_KEY}
+      - NEXTAUTH_SECRET=${NEXTAUTH_SECRET}
+      - CAP_AWS_ACCESS_KEY=capadmin
+      - CAP_AWS_SECRET_KEY=${MINIO_PASSWORD}
+      - CAP_AWS_BUCKET=capso
+      - CAP_AWS_REGION=us-east-1
+      - CAP_AWS_ENDPOINT=http://minio:9000
+      - S3_PUBLIC_ENDPOINT=${S3_URL}
+      - S3_INTERNAL_ENDPOINT=http://minio:9000
+      - S3_PATH_STYLE=true
+      - NEXT_RUNTIME=nodejs
+    depends_on:
+      cap-db:
+        condition: service_healthy
+      minio-init:
+        condition: service_completed_successfully
+
+  cap-db:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      - MYSQL_USER=cap
+      - MYSQL_PASSWORD=${DB_PASSWORD}
+      - MYSQL_DATABASE=cap
+      - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD}
+    command:
+      - --max_connections=1000
+      - --default-authentication-plugin=mysql_native_password
+    volumes:
+      - cap-db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+
+  minio:
+    image: minio/minio:latest
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      - MINIO_ROOT_USER=capadmin
+      - MINIO_ROOT_PASSWORD=${MINIO_PASSWORD}
+    volumes:
+      - minio-data:/data
+    expose:
+      - "9000"
+
+  minio-init:
+    image: amazon/aws-cli:latest
+    entrypoint: ["sh", "-c", "sleep 8; aws --endpoint-url http://minio:9000 s3 mb s3://capso; sleep 2; aws --endpoint-url http://minio:9000 s3 mb s3://capso; aws --endpoint-url http://minio:9000 s3 ls"]
+    environment:
+      - AWS_ACCESS_KEY_ID=capadmin
+      - AWS_SECRET_ACCESS_KEY=${MINIO_PASSWORD}
+      - AWS_DEFAULT_REGION=us-east-1
+    depends_on:
+      - minio
+
+volumes:
+  cap-db-data: {}
+  minio-data: {}

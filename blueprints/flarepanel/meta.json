@@ -1,0 +1,16 @@
+{
+  "id": "flarepanel",
+  "name": "FlarePanel",
+  "version": "1.0.0",
+  "description": "Open-source web and product analytics: realtime, funnels, retention, session replay, AI crawler tracking and an AI chat for your data. No cookies.",
+  "logo": "logo.svg",
+  "links": {
+    "github": "https://github.com/flarepanel-dev/flarepanel",
+    "website": "https://flarepanel.dev/",
+    "docs": "https://docs.flarepanel.dev/self-hosting/server"
+  },
+  "tags": [
+    "analytics",
+    "self-hosted"
+  ]
+}

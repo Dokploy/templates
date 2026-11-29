@@ -1,0 +1,19 @@
+{
+  "id": "itemized",
+  "name": "Itemized",
+  "version": "latest",
+  "description": "Self-hosted household inventory management, expiration tracking, barcode scanning, push notifications, and universal QR label printing.",
+  "logo": "itemized.svg",
+  "links": {
+    "github": "https://github.com/itemizedapp/itemized",
+    "website": "https://demo.itemizedapp.com",
+    "docs": "https://github.com/itemizedapp/itemized/tree/main/docs"
+  },
+  "tags": [
+    "inventory",
+    "pantry",
+    "household",
+    "barcode",
+    "self-hosted"
+  ]
+}

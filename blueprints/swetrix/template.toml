@@ -1,0 +1,25 @@
+[variables]
+main_domain = "${domain}"
+secret_key_base = "${base64:48}"
+clickhouse_password = "${password:32}"
+redis_password = "${password:32}"
+
+[config]
+env = [
+  "SECRET_KEY_BASE=${secret_key_base}",
+  "CLICKHOUSE_PASSWORD=${clickhouse_password}",
+  "REDIS_PASSWORD=${redis_password}",
+  "DISABLE_REGISTRATION=false",
+  "SMTP_HOST=",
+  "SMTP_PORT=587",
+  "SMTP_USER=",
+  "SMTP_PASSWORD=",
+  "FROM_EMAIL=",
+  "SMTP_MOCK=false",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "nginx-proxy"
+port = 80
+host = "${main_domain}"

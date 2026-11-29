@@ -1,0 +1,37 @@
+services:
+  hatchet:
+    image: ghcr.io/hatchet-dev/hatchet/hatchet-lite:v0.120.24
+    restart: unless-stopped
+    expose:
+      - "8888"
+    environment:
+      - DATABASE_URL=postgresql://hatchet:${DB_PASSWORD}@postgres:5432/hatchet
+      - SERVER_GRPC_BIND_ADDRESS=0.0.0.0
+      - SERVER_GRPC_INSECURE=true
+      - SERVER_URL=https://${main_domain}
+      # Required: hatchet-lite refuses to boot without a cookie domain
+      # (first boot fails with "could not create session store:
+      # cookie domain is required"), so it is wired to the app domain.
+      - SERVER_AUTH_COOKIE_DOMAIN=${main_domain}
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:17
+    restart: unless-stopped
+    command: postgres -c max_connections=200
+    environment:
+      - POSTGRES_USER=hatchet
+      - POSTGRES_PASSWORD=${DB_PASSWORD}
+      - POSTGRES_DB=hatchet
+    volumes:
+      - hatchet-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hatchet -d hatchet"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  hatchet-data: {}

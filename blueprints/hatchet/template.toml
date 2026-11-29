@@ -1,0 +1,14 @@
+[variables]
+main_domain = "${domain}"
+db_password = "${password:32}"
+
+[config]
+env = [
+"DB_PASSWORD=${db_password}"
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "hatchet"
+port = 8888
+host = "${main_domain}"

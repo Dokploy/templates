@@ -1,0 +1,18 @@
+[variables]
+main_domain = "${domain}"
+db_password = "${password:32}"
+# REQUIRED: Honcho refuses to start without an LLM provider key.
+# Paste an OpenAI (or OpenAI-compatible) API key here before deploying.
+llm_openai_api_key = ""
+
+[config]
+env = [
+  "DB_PASSWORD=${db_password}",
+  "LLM_OPENAI_API_KEY=${llm_openai_api_key}",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "honcho"
+port = 8000
+host = "${main_domain}"

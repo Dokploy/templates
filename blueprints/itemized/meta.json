@@ -6,8 +6,8 @@
   "logo": "itemized.svg",
   "links": {
     "github": "https://github.com/itemizedapp/itemized",
-    "website": "https://demo.itemizedapp.com",
-    "docs": "https://github.com/itemizedapp/itemized/tree/main/docs"
+    "website": "https://itemizedapp.com",
+    "docs": "https://itemizedapp.com/docs/"
   },
   "tags": [
     "inventory",

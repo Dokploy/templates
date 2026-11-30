@@ -1,1 +1,20 @@
-{"description":"Ente Photos is an end-to-end encrypted, open-source alternative to Google Photos and iCloud — back up, organize and share your photos and videos with encryption only you control.","id":"ente","links":{"docs":"https://ente.io/help","github":"https://github.com/ente-io/ente","website":"https://ente.io"},"logo":"ente.png","name":"Ente Photos","newConfig":true,"seoDescription":"Self-hosted end-to-end encrypted photo backup and sharing. Deploy Ente Photos with Docker Compose on Dokploy in minutes – free, open source, self-hosted.","seoTitle":"Ente Photos Docker Compose Setup","tags":["photos","privacy","backup"],"version":"latest"}
+{
+  "description": "Ente Photos is an end-to-end encrypted, open-source alternative to Google Photos and iCloud — back up, organize and share your photos and videos with encryption only you control.",
+  "id": "ente",
+  "links": {
+    "docs": "https://ente.io/help",
+    "github": "https://github.com/ente-io/ente",
+    "website": "https://ente.io"
+  },
+  "logo": "ente.png",
+  "name": "Ente Photos",
+  "newConfig": true,
+  "seoDescription": "Self-hosted end-to-end encrypted photo backup and sharing. Deploy Ente Photos with Docker Compose on Dokploy in minutes – free, open source, self-hosted.",
+  "seoTitle": "Ente Photos Docker Compose Setup",
+  "tags": [
+    "photos",
+    "privacy",
+    "backup"
+  ],
+  "version": "c2e571c"
+}

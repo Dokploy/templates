@@ -1,0 +1,19 @@
+services:
+  obsidian:
+    image: lscr.io/linuxserver/obsidian:1.15.1
+    restart: unless-stopped
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=${TZ}
+      # Web GUI login: the user/password below protect the browser desktop.
+      # The password is generated at deploy time - see OBSIDIAN_PASSWORD in
+      # the template environment (template.toml).
+      - CUSTOM_USER=${OBSIDIAN_USER}
+      - PASSWORD=${OBSIDIAN_PASSWORD}
+    volumes:
+      - obsidian-config:/config
+    expose:
+      - "3000"
+volumes:
+  obsidian-config:

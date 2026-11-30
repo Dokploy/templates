@@ -1,0 +1,13 @@
+{
+  "id": "cybedefend",
+  "name": "CybeDefend",
+  "version": "1.0.2",
+  "description": "Open source application security platform: SAST, SCA, secrets, IaC and CI findings in one dashboard, with an MCP server for coding agents. A self-hosted Snyk alternative.",
+  "logo": "cybedefend.svg",
+  "links": {
+    "github": "https://github.com/CybeDefend/cybedefend",
+    "website": "https://www.cybedefend.com/open-source",
+    "docs": "https://github.com/CybeDefend/cybedefend/blob/main/deploy/community/README.md"
+  },
+  "tags": ["security", "devops", "developer-tools"]
+}

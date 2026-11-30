@@ -1,0 +1,29 @@
+services:
+  supertokens:
+    image: registry.supertokens.io/supertokens/supertokens-postgresql:12.5.1
+    restart: unless-stopped
+    expose:
+      - "3567"
+    environment:
+      - POSTGRESQL_CONNECTION_URI=postgresql://supertokens:${DB_PASSWORD}@postgres:5432/supertokens
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      - POSTGRES_USER=supertokens
+      - POSTGRES_PASSWORD=${DB_PASSWORD}
+      - POSTGRES_DB=supertokens
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U supertokens -d supertokens"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  pg-data: {}

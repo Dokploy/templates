@@ -4,18 +4,12 @@ api_domain = "${domain}"
 albums_domain = "${domain}"
 s3_domain = "${domain}"
 db_password = "${password:32}"
-key_encryption = "${base64:32}"
-key_hash = "${base64:32}"
-jwt_secret = "${base64:32}"
 minio_password = "${password:32}"
 
 [config]
 # Generated domains are HTTP; switch these URLs to https:// once HTTPS is enabled on the domains.
 env = [
   "DB_PASSWORD=${db_password}",
-  "KEY_ENCRYPTION=${key_encryption}",
-  "KEY_HASH=${key_hash}",
-  "JWT_SECRET=${jwt_secret}",
   "MINIO_PASSWORD=${minio_password}",
   "PHOTOS_URL=http://${main_domain}",
   "API_URL=http://${api_domain}",

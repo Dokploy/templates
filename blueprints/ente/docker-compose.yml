@@ -11,9 +11,6 @@ services:
       - ENTE_DB_NAME=ente_db
       - ENTE_DB_USER=ente
       - ENTE_DB_PASSWORD=${DB_PASSWORD}
-      - ENTE_KEY_ENCRYPTION=${KEY_ENCRYPTION}
-      - ENTE_KEY_HASH=${KEY_HASH}
-      - ENTE_JWT_SECRET=${JWT_SECRET}
       - ENTE_PHOTOS_ORIGIN=${PHOTOS_URL}
       - ENTE_APPS_PUBLIC_ALBUMS=${ALBUMS_URL}
       - ENTE_APPS_ACCOUNTS=${PHOTOS_URL}
@@ -39,6 +36,21 @@ services:
       - ENTE_S3_SCW_EU_FR_V3_BUCKET=scw-eu-fr-v3
       - ENTE_S3_SCW_EU_FR_V3_USE_PATH_STYLE_URLS=true
       - ENTE_S3_SCW_EU_FR_V3_ARE_LOCAL_BUCKETS=true
+    # Ente needs real base64 keys (32/64 random bytes); generate them once on
+    # first boot and keep them in the config volume so they survive restarts.
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -e
+        if [ ! -f /config/keys.env ]; then
+          {
+            echo "export ENTE_KEY_ENCRYPTION=$$(head -c 32 /dev/urandom | base64 | tr -d '\n')"
+            echo "export ENTE_KEY_HASH=$$(head -c 64 /dev/urandom | base64 | tr -d '\n')"
+            echo "export ENTE_JWT_SECRET=$$(head -c 32 /dev/urandom | base64 | tr -d '\n' | tr '+/' '-_')"
+          } > /config/keys.env
+        fi
+        . /config/keys.env
+        exec ./museum
     volumes:
       - museum-data:/data
       - museum-config:/config

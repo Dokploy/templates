@@ -5,7 +5,7 @@ services:
     depends_on:
       - server
     environment:
-      - SPARKY_FITNESS_FRONTEND_URL=https://${main_domain}
+      - SPARKY_FITNESS_FRONTEND_URL=${APP_URL}
       # The frontend's built-in nginx proxies /api to the server service.
       - SPARKY_FITNESS_SERVER_HOST=server
       - SPARKY_FITNESS_SERVER_PORT=3010
@@ -31,7 +31,7 @@ services:
       # 64-char hex key (see template.toml); encrypts stored API credentials.
       - SPARKY_FITNESS_API_ENCRYPTION_KEY=${SPARKY_FITNESS_API_ENCRYPTION_KEY}
       - BETTER_AUTH_SECRET=${BETTER_AUTH_SECRET}
-      - SPARKY_FITNESS_FRONTEND_URL=https://${main_domain}
+      - SPARKY_FITNESS_FRONTEND_URL=${APP_URL}
       - SPARKY_FITNESS_SERVER_PORT=3010
       - NODE_ENV=production
     volumes:

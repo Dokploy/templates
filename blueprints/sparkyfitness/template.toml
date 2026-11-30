@@ -7,6 +7,8 @@ auth_secret = "${base64:64}"
 
 [config]
 env = [
+  # Generated domains are HTTP; switch APP_URL to https:// once HTTPS is enabled on the domain.
+  "APP_URL=http://${main_domain}",
   "SPARKY_FITNESS_DB_PASSWORD=${postgres_password}",
   "SPARKY_FITNESS_APP_DB_PASSWORD=${app_db_password}",
   "SPARKY_FITNESS_API_ENCRYPTION_KEY=${encryption_key}",

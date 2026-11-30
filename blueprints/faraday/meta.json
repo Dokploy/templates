@@ -1,0 +1,13 @@
+{
+  "id": "faraday",
+  "name": "Faraday",
+  "version": "5.26.0",
+  "description": "Faraday is an open-source, web-based vulnerability management platform that centralizes findings from 120+ security tools into collaborative workspaces, with agents to run scans and normalize, deduplicate and triage results.",
+  "logo": "faraday.svg",
+  "links": {
+    "docs": "https://docs.faradaysec.com",
+    "github": "https://github.com/infobyte/faraday",
+    "website": "https://faradaysec.com"
+  },
+  "tags": ["security", "vulnerability", "pentesting"]
+}

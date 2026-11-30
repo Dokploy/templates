@@ -1,0 +1,71 @@
+services:
+  faraday:
+    image: faradaysec/faraday:5.26.0
+    restart: unless-stopped
+    entrypoint: "/entrypoint.sh"
+    depends_on:
+      - db
+      - redis
+    environment:
+      - PGSQL_USER=postgres
+      - PGSQL_PASSWD=${DB_PASSWORD}
+      - PGSQL_HOST=db
+      - PGSQL_DBNAME=faraday
+      - REDIS_SERVER=redis
+    volumes:
+      - faraday:/home/faraday/.faraday
+    expose:
+      - "5985"
+    # First run: Faraday creates the default admin user "faraday" automatically
+    # and prints its randomly generated password in this container's logs on
+    # first start - copy it from the logs to sign in, then change it.
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5985/_api/config"]
+      interval: 20s
+      timeout: 5s
+      retries: 10
+  faraday-worker:
+    image: faradaysec/faraday:5.26.0
+    restart: unless-stopped
+    command: ["faraday-worker"]
+    depends_on:
+      faraday:
+        condition: service_healthy
+    environment:
+      - PGSQL_USER=postgres
+      - PGSQL_PASSWD=${DB_PASSWORD}
+      - PGSQL_HOST=db
+      - PGSQL_DBNAME=faraday
+      - REDIS_SERVER=redis
+    volumes:
+      - faraday:/home/faraday/.faraday
+  faraday-beat:
+    image: faradaysec/faraday:5.26.0
+    restart: unless-stopped
+    command: ["faraday-beat"]
+    depends_on:
+      faraday:
+        condition: service_healthy
+    environment:
+      - PGSQL_USER=postgres
+      - PGSQL_PASSWD=${DB_PASSWORD}
+      - PGSQL_HOST=db
+      - PGSQL_DBNAME=faraday
+      - REDIS_SERVER=redis
+    volumes:
+      - faraday:/home/faraday/.faraday
+  db:
+    image: postgres:12.7-alpine
+    restart: unless-stopped
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=${DB_PASSWORD}
+      - POSTGRES_DB=faraday
+    volumes:
+      - db:/var/lib/postgresql/data
+  redis:
+    image: redis:8.4-alpine
+    restart: unless-stopped
+volumes:
+  db:
+  faraday:

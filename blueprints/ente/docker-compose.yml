@@ -85,7 +85,7 @@ services:
   # S3-compatible storage (SeaweedFS). It has its own domain because the
   # browser uploads/downloads files directly through presigned S3 URLs.
   s3:
-    image: chrislusf/seaweedfs:4.56
+    image: chrislusf/seaweedfs:4.52
     restart: unless-stopped
     entrypoint: [/bin/sh, -ec]
     command:

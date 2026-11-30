@@ -6,6 +6,7 @@ redis_password = "${password:32}"
 
 [config]
 env = [
+  "BASE_URL=http://${main_domain}",
   "SECRET_KEY_BASE=${secret_key_base}",
   "CLICKHOUSE_PASSWORD=${clickhouse_password}",
   "REDIS_PASSWORD=${redis_password}",

@@ -5,7 +5,7 @@ services:
     depends_on:
       - swetrix-api
     environment:
-      - BASE_URL=https://${main_domain}
+      - BASE_URL=${BASE_URL}
     healthcheck:
       test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://127.0.0.1:3000/ping || exit 1"]
       interval: 30s

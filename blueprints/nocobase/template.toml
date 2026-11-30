@@ -1,0 +1,21 @@
+[variables]
+main_domain = "${domain}"
+app_key = "${hash:64}"
+db_password = "${password:32}"
+admin_email = "${email}"
+admin_password = "${password:20}"
+
+[config]
+env = [
+  "APP_KEY=${app_key}",
+  "APP_URL=https://${main_domain}",
+  "DB_PASSWORD=${db_password}",
+  "ADMIN_EMAIL=${admin_email}",
+  "ADMIN_PASSWORD=${admin_password}",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "nocobase"
+port = 13000
+host = "${main_domain}"

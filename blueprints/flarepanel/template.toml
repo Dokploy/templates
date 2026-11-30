@@ -1,0 +1,107 @@
+[variables]
+main_domain = "${domain}"
+cookie_secret = "${hash:32}"
+encryption_key = "${hash:32}"
+
+[config]
+# The dashboard on the domain, the API under /api on the same domain.
+[[config.domains]]
+serviceName = "dashboard"
+port = 3000
+host = "${main_domain}"
+
+[[config.domains]]
+serviceName = "app"
+port = 3000
+host = "${main_domain}"
+path = "/api"
+stripPath = true
+
+[config.env]
+DASHBOARD_URL = "http://${main_domain}"
+API_URL = "http://${main_domain}/api"
+COOKIE_SECRET = "${cookie_secret}"
+# Keep a copy: stored AI and integration keys cannot be read without it.
+ENCRYPTION_KEY = "${encryption_key}"
+# The first account can always sign up; after that only invited people,
+# unless this is "true".
+ALLOW_REGISTRATION = "false"
+# Optional: SMTP for verification, invitation and password-reset emails.
+SMTP_HOST = ""
+SMTP_PORT = ""
+SMTP_USER = ""
+SMTP_PASS = ""
+EMAIL_SENDER = ""
+
+[[config.mounts]]
+filePath = "./clickhouse_config/flarepanel.xml"
+content = """
+<clickhouse>
+    <logger>
+        <level>warning</level>
+        <console>true</console>
+        <!-- Disable file logging entirely; rely on docker's json-file driver for stdout capture + rotation.
+             See https://github.com/ClickHouse/clickhouse-docs/issues/4255 — <console>true</console> alone
+             does NOT disable the inherited <log>/<errorlog> file paths, which can spin-loop on inode loss. -->
+        <log remove="remove" />
+        <errorlog remove="remove" />
+    </logger>
+    
+    <keep_alive_timeout>10</keep_alive_timeout>
+    
+    <!-- Stop all the unnecessary logging -->
+    <query_thread_log remove="remove"/>
+    <query_log remove="remove"/>
+    <text_log remove="remove"/>
+    <trace_log remove="remove"/>
+    <metric_log remove="remove"/>
+    <asynchronous_metric_log remove="remove"/>
+    <session_log remove="remove"/>
+    <part_log remove="remove"/>
+
+    <listen_host>0.0.0.0</listen_host>
+    <interserver_listen_host>0.0.0.0</interserver_listen_host>
+    <interserver_http_host>clickhouse</interserver_http_host>
+
+    <!-- Not used anymore, but kept for backwards compatibility -->
+    <macros>
+        <shard>1</shard>
+        <replica>replica1</replica>
+        <cluster>flarepanel_cluster</cluster>
+    </macros>
+</clickhouse>
+"""
+
+[[config.mounts]]
+filePath = "./clickhouse_users/flarepanel.xml"
+content = """
+<clickhouse>
+    <profiles>
+        <default>
+            <log_queries>0</log_queries>
+            <log_query_threads>0</log_query_threads>
+        </default>
+    </profiles>
+
+    <users>
+        <default>
+            <password></password>
+            <networks>
+                <ip>::/0</ip>
+            </networks>
+            <profile>default</profile>
+            <quota>default</quota>
+        </default>
+    </users>
+</clickhouse>
+"""
+
+[[config.mounts]]
+filePath = "./redpanda/bootstrap.yaml"
+content = """
+default_topic_partitions: 24
+default_topic_replications: 1
+auto_create_topics_enabled: true
+log_compression_type: lz4
+log_retention_ms: 172800000
+"""

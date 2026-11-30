@@ -1,7 +1,7 @@
 {
   "id": "itemized",
   "name": "Itemized",
-  "version": "latest",
+  "version": "1.2.4",
   "description": "Self-hosted household inventory management, expiration tracking, barcode scanning, push notifications, and universal QR label printing.",
   "logo": "itemized.svg",
   "links": {

@@ -33,7 +33,9 @@ x-runtime-mount: &runtime-mount
     subpath: runtime
 
 x-app: &app
-  <<: *hardening
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: [ALL]
+  read_only: true
   restart: unless-stopped
 
 x-app-env: &app-env

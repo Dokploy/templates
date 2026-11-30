@@ -7,7 +7,7 @@ services:
         condition: service_healthy
     environment:
       # BASE_URL must match the public address exactly, or login breaks.
-      - BASE_URL=https://${main_domain}
+      - BASE_URL=${APP_URL}
       - DATABASE_URL=postgresql://postgres:${POSTGRES_PASSWORD}@postgres:5432/planka
       # Signs every access token. Dokploy generates it at deploy time (see
       # template.toml); never change it afterwards or all sessions break.

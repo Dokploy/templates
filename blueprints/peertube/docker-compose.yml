@@ -41,7 +41,7 @@ services:
       retries: 20
 
   redis:
-    image: redis:alpine
+    image: redis:7-alpine
     restart: unless-stopped
     volumes:
       - redis-data:/data

@@ -8,11 +8,11 @@ services:
       - DATABASE_URL=postgresql://hatchet:${DB_PASSWORD}@postgres:5432/hatchet
       - SERVER_GRPC_BIND_ADDRESS=0.0.0.0
       - SERVER_GRPC_INSECURE=true
-      - SERVER_URL=https://${main_domain}
+      - SERVER_URL=${APP_URL}
       # Required: hatchet-lite refuses to boot without a cookie domain
       # (first boot fails with "could not create session store:
       # cookie domain is required"), so it is wired to the app domain.
-      - SERVER_AUTH_COOKIE_DOMAIN=${main_domain}
+      - SERVER_AUTH_COOKIE_DOMAIN=${APP_DOMAIN}
     depends_on:
       postgres:
         condition: service_healthy

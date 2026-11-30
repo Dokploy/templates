@@ -1,0 +1,44 @@
+[variables]
+main_domain = "${domain}"
+api_domain = "${domain}"
+albums_domain = "${domain}"
+s3_domain = "${domain}"
+db_password = "${password:32}"
+minio_password = "${password:32}"
+
+[config]
+# Generated domains are HTTP; switch these URLs to https:// once HTTPS is enabled on the domains.
+env = [
+  "DB_PASSWORD=${db_password}",
+  "MINIO_PASSWORD=${minio_password}",
+  "PHOTOS_URL=http://${main_domain}",
+  "API_URL=http://${api_domain}",
+  "ALBUMS_URL=http://${albums_domain}",
+  # Public S3 endpoint used for presigned upload/download URLs
+  "S3_ENDPOINT=http://${s3_domain}",
+]
+mounts = []
+
+# Photos web app (main domain)
+[[config.domains]]
+serviceName = "ente"
+port = 3000
+host = "${main_domain}"
+
+# Museum API
+[[config.domains]]
+serviceName = "museum"
+port = 8080
+host = "${api_domain}"
+
+# Public albums app
+[[config.domains]]
+serviceName = "albums"
+port = 3002
+host = "${albums_domain}"
+
+# S3 storage (presigned upload/download URLs)
+[[config.domains]]
+serviceName = "s3"
+port = 9000
+host = "${s3_domain}"

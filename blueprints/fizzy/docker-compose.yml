@@ -1,6 +1,6 @@
 services:
   fizzy:
-    image: ghcr.io/basecamp/fizzy:main
+    image: ghcr.io/basecamp/fizzy:sha-071062c
     restart: unless-stopped
     environment:
       - SECRET_KEY_BASE=${SECRET_KEY_BASE}

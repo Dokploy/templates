@@ -1,0 +1,202 @@
+# Dokploy resolves these helpers inside the operator's installation at import.
+[variables]
+api_host = "license.example.com"
+portal_host = "portal.example.com"
+
+[config]
+env = [
+  "KEYGEN_HOST=${api_host}",
+  "KEYGEN_PORTAL_HOST=${portal_host}",
+  "KEYGEN_ACCOUNT_ID=${uuid}",
+  "KEYGEN_ADMIN_EMAIL=",
+  "KEYGEN_ADMIN_PASSWORD=${hash:64}",
+  "POSTGRES_ADMIN_PASSWORD=${hash:64}",
+  "POSTGRES_PASSWORD=${hash:64}",
+  "REDIS_PASSWORD=${hash:64}",
+  "SECRET_KEY_BASE=${hash:128}",
+  "ENCRYPTION_PRIMARY_KEY=${hash:64}",
+  "ENCRYPTION_DETERMINISTIC_KEY=${hash:64}",
+  "ENCRYPTION_KEY_DERIVATION_SALT=${hash:64}",
+  "TEMPLATE_ASSET_DIR=../files",
+]
+
+[[config.domains]]
+serviceName = "web"
+port = 3000
+host = "${api_host}"
+path = "/"
+
+[[config.domains]]
+serviceName = "portal"
+port = 8080
+host = "${portal_host}"
+path = "/"
+
+# Generated file mounts. Refresh with python scripts/generate-template.py --sync.
+
+[[config.mounts]]
+filePath = "scripts/database.rb"
+content = '''
+require 'pg'
+
+%w[DATABASE_URL REDIS_URL KEYGEN_HOST KEYGEN_PORTAL_HOST KEYGEN_ACCOUNT_ID SECRET_KEY_BASE
+   ENCRYPTION_PRIMARY_KEY ENCRYPTION_DETERMINISTIC_KEY ENCRYPTION_KEY_DERIVATION_SALT].each do |key|
+  abort "Missing #{key}" if ENV.fetch(key, '').empty?
+end
+abort 'Invalid account ID' unless ENV['KEYGEN_ACCOUNT_ID'].match?(/\A[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}\z/)
+
+db = PG.connect(ENV.fetch('DATABASE_URL'))
+db.exec('SELECT pg_advisory_lock(1807441381)')
+begin
+  tables = db.exec("SELECT count(*) FROM information_schema.tables WHERE table_schema = 'public' AND table_type = 'BASE TABLE'").getvalue(0, 0).to_i
+  accounts = db.exec("SELECT to_regclass('public.accounts')").getvalue(0, 0)
+  if tables == 0
+    abort 'Missing initial administrator credentials' if %w[KEYGEN_ADMIN_EMAIL KEYGEN_ADMIN_PASSWORD].any? { |key| ENV.fetch(key, '').empty? }
+    abort 'Invalid initial administrator email' unless ENV['KEYGEN_ADMIN_EMAIL'].match?(/\A[^\s@]+@[^\s@]+\.[^\s@]+\z/)
+    abort 'Initial administrator password must have at least 6 characters' if ENV['KEYGEN_ADMIN_PASSWORD'].length < 6
+    abort 'Migration requires an initialized database' if ARGV.first == 'migrate'
+    # Upstream setup loads the schema. Never run it against a populated database.
+    abort 'Keygen setup failed' unless system({ 'NO_SECRETS' => '1' }, '/app/scripts/entrypoint.sh', 'setup')
+  else
+    abort 'Database is partially initialized. Restore a backup or investigate manually.' unless accounts
+    ids = db.exec('SELECT id::text FROM accounts').column_values(0)
+    abort 'Database account does not match KEYGEN_ACCOUNT_ID' unless ids == [ENV.fetch('KEYGEN_ACCOUNT_ID')]
+  end
+  abort 'Keygen migration failed' unless system('/app/scripts/entrypoint.sh', 'release')
+ensure
+  db.exec('SELECT pg_advisory_unlock(1807441381)')
+  db.close
+end
+'''
+
+[[config.mounts]]
+filePath = "scripts/postgres-init.sh"
+content = '''
+#!/bin/sh
+set -eu
+psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" <<'SQL'
+CREATE EXTENSION IF NOT EXISTS pg_stat_statements;
+SQL
+psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" \
+  --set=app_password="$KEYGEN_DB_PASSWORD" <<'SQL'
+CREATE ROLE keygen LOGIN PASSWORD :'app_password';
+ALTER DATABASE keygen OWNER TO keygen;
+ALTER SCHEMA public OWNER TO keygen;
+SQL
+'''
+
+[[config.mounts]]
+filePath = "portal/Dockerfile"
+content = '''
+FROM node:22.23.5-bookworm@sha256:7c400d78797d8cbe3f6bb21d2227b86af4cd24b0014cc9f62ff989cc16de988e AS build
+WORKDIR /src
+ADD --keep-git-dir=true https://github.com/keygen-sh/keygen-portal.git#dd14934c8af2913281c3749b86a9f51b2117e9a3 .
+RUN git config --global --add safe.directory /src \
+    && test "$(git rev-parse HEAD)" = dd14934c8af2913281c3749b86a9f51b2117e9a3 \
+    && npm install --global --no-audit --no-fund pnpm@10.34.9 \
+    && pnpm install --frozen-lockfile
+
+COPY nginx.conf prepare.mjs /packaging/
+ARG VITE_KEYGEN_HOST
+ARG VITE_KEYGEN_ACCOUNT_ID
+ENV VITE_KEYGEN_MODE=singleplayer \
+    VITE_KEYGEN_EDITION=CE \
+    VITE_KEYGEN_VERSION=1.8 \
+    VITE_KEYGEN_AUTHENTICATION_SCHEME=token
+RUN pnpm build && node /packaging/prepare.mjs
+
+FROM nginx:1.30.8-alpine3.24-slim@sha256:e9eaa7298465eab06d618c51556fdcf3fb5061f9ff40bd28ee898fbd7ee7f900
+COPY --from=build /src/dist/ /srv/portal/
+COPY --from=build /src/LICENSE.md /srv/portal/LICENSE.txt
+COPY --from=build /src/portal-nginx.conf /etc/nginx/nginx.conf
+USER nginx
+EXPOSE 8080
+ENTRYPOINT ["nginx"]
+CMD ["-g", "daemon off;"]
+'''
+
+[[config.mounts]]
+filePath = "portal/nginx.conf"
+content = '''
+worker_processes auto;
+pid /tmp/nginx.pid;
+error_log /dev/stderr warn;
+
+events {
+    worker_connections 512;
+}
+
+http {
+    include /etc/nginx/mime.types;
+    default_type application/octet-stream;
+    access_log off;
+    server_tokens off;
+    client_body_temp_path /tmp/client;
+    proxy_temp_path /tmp/proxy;
+    fastcgi_temp_path /tmp/fastcgi;
+    uwsgi_temp_path /tmp/uwsgi;
+    scgi_temp_path /tmp/scgi;
+
+    server {
+        listen 8080;
+        root /srv/portal;
+        expires -1;
+        add_header Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://__API_HOST__; img-src 'self' data:; font-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'" always;
+        add_header Referrer-Policy no-referrer always;
+        add_header X-Content-Type-Options nosniff always;
+
+        # The upstream demo uses a separate mock account and example cloud host.
+        location ~* ^/demo(?:/|$) {
+            return 404;
+        }
+
+        location /assets/ {
+            try_files $uri =404;
+            expires 1y;
+        }
+
+        location / {
+            try_files $uri /index.html;
+        }
+    }
+}
+'''
+
+[[config.mounts]]
+filePath = "portal/prepare.mjs"
+content = '''
+import assert from "node:assert/strict"
+import { readFile, unlink, writeFile } from "node:fs/promises"
+
+// Vite embeds both public build arguments in the browser application.
+const host = process.env.VITE_KEYGEN_HOST ?? ""
+const labels = host.split(".")
+const dnsLabel = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/
+assert(
+  host.length <= 253 && labels.length >= 2 && labels.every(label => dnsLabel.test(label)) &&
+    /^[a-z]/.test(labels.at(-1)) && !["api.keygen.sh", "api.keygen.dev"].includes(host),
+  "VITE_KEYGEN_HOST must be the lowercase DNS name of your self-hosted API",
+)
+assert.match(
+  process.env.VITE_KEYGEN_ACCOUNT_ID ?? "",
+  /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/,
+  "VITE_KEYGEN_ACCOUNT_ID must be a lowercase UUID",
+)
+
+// Remove the hosted font and serve the upstream theme bootstrap as a local script.
+// The production CSP permits scripts only from this origin.
+const html = await readFile("dist/index.html", "utf8")
+const font = /<link\s+rel="stylesheet"\s+href="https:\/\/assets\.keygen\.sh\/fonts\/owners\/keygen\.css"\s*\/?>/
+const theme = /<script>([\s\S]*?)<\/script>/
+const bootstrap = html.match(theme)
+assert.match(html, font, "Review the upstream font declaration before updating the packaging")
+assert(bootstrap?.[1].includes("keygen.theme"), "Review the upstream theme bootstrap")
+const notice = "<!-- Packaged for self-hosting: hosted font removed and theme bootstrap served locally. -->"
+await writeFile("dist/index.html", html.replace(font, notice).replace(theme, '<script src="/portal-theme.js"></script>'))
+await writeFile("dist/portal-theme.js", bootstrap[1])
+// Cloudflare Pages headers are irrelevant to this Nginx deployment.
+await unlink("dist/_headers")
+
+const nginx = await readFile(new URL("nginx.conf", import.meta.url), "utf8")
+await writeFile("portal-nginx.conf", nginx.replace("__API_HOST__", host))
+'''

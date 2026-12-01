@@ -1,0 +1,13 @@
+{
+  "id": "keygen-ce",
+  "name": "Keygen Community Edition",
+  "version": "1.7.5",
+  "description": "Self-host Keygen's software licensing API and Portal with PostgreSQL and Redis.",
+  "logo": "keygen-ce.svg",
+  "links": {
+    "github": "https://github.com/keygen-sh/keygen-api",
+    "website": "https://keygen.sh/",
+    "docs": "https://keygen.sh/docs/self-hosting/"
+  },
+  "tags": ["licensing", "developer-tools", "self-hosted"]
+}

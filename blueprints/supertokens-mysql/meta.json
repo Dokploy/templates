@@ -1,0 +1,13 @@
+{
+  "id": "supertokens-mysql",
+  "name": "SuperTokens with MySQL",
+  "version": "10.1.4",
+  "description": "SuperTokens is an open-source authentication core - sign-up, sign-in, sessions, password reset and MFA - that your own backend talks to over HTTP. This variant runs the core against MySQL instead of PostgreSQL.",
+  "logo": "supertokens.svg",
+  "links": {
+    "docs": "https://supertokens.com/docs",
+    "github": "https://github.com/supertokens/supertokens-core",
+    "website": "https://supertokens.com"
+  },
+  "tags": ["auth", "security"]
+}

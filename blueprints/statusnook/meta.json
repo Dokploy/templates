@@ -1,0 +1,13 @@
+{
+  "id": "statusnook",
+  "name": "Statusnook",
+  "version": "0.3.0",
+  "description": "Statusnook is an open-source status page and monitoring tool - deploy a status page for your services and start monitoring endpoints in minutes, with alerts and a public history page.",
+  "logo": "statusnook.svg",
+  "links": {
+    "docs": "https://get.statusnook.com",
+    "github": "https://github.com/goksan/statusnook",
+    "website": "https://statusnook.com"
+  },
+  "tags": ["monitoring", "status-page", "uptime"]
+}

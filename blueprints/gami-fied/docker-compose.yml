@@ -1,5 +1,5 @@
 services:
-  postgres:
+  gami-postgres:
     image: postgres:17-alpine
     restart: unless-stopped
     environment:
@@ -14,7 +14,7 @@ services:
       timeout: 5s
       retries: 10
 
-  redis:
+  gami-redis:
     image: redis:7-alpine
     restart: unless-stopped
     command: ["sh", "-c", "exec redis-server --appendonly yes --maxmemory-policy noeviction --requirepass \"$$REDIS_PASSWORD\""]
@@ -23,30 +23,30 @@ services:
     volumes:
       - redis_data:/data
     healthcheck:
-      test: ["CMD-SHELL", "redis-cli -a \"$$REDIS_PASSWORD\" ping | grep PONG"]
+      test: ["CMD-SHELL", "redis-cli -a \"$$REDIS_PASSWORD\" --no-auth-warning ping | grep -q PONG"]
       interval: 5s
       timeout: 5s
       retries: 10
 
-  migration:
-    image: ghcr.io/gami-fied/gami-api:${GAMI_VERSION}
+  gami-migration:
+    image: ghcr.io/gami-fied/gami-api:${GAMI_VERSION:-1.3.2}
     command: ["node", "packages/database/dist/migrate.js"]
     restart: "no"
     environment:
-      DATABASE_URL: postgres://gami:${POSTGRES_PASSWORD}@postgres:5432/gami
+      DATABASE_URL: postgres://gami:${POSTGRES_PASSWORD}@gami-postgres:5432/gami
       NODE_ENV: production
     depends_on:
-      postgres:
+      gami-postgres:
         condition: service_healthy
 
-  api:
-    image: ghcr.io/gami-fied/gami-api:${GAMI_VERSION}
+  gami-api:
+    image: ghcr.io/gami-fied/gami-api:${GAMI_VERSION:-1.3.2}
     restart: unless-stopped
     expose:
       - 3001
     environment:
-      DATABASE_URL: postgres://gami:${POSTGRES_PASSWORD}@postgres:5432/gami
-      REDIS_HOST: redis
+      DATABASE_URL: postgres://gami:${POSTGRES_PASSWORD}@gami-postgres:5432/gami
+      REDIS_HOST: gami-redis
       REDIS_PORT: 6379
       REDIS_PASSWORD: ${REDIS_PASSWORD}
       NODE_ENV: production
@@ -62,9 +62,11 @@ services:
     volumes:
       - backups_data:/app/storage/backups
     depends_on:
-      redis:
+      gami-postgres:
         condition: service_healthy
-      migration:
+      gami-redis:
+        condition: service_healthy
+      gami-migration:
         condition: service_completed_successfully
     healthcheck:
       test: ["CMD-SHELL", "node -e \"fetch('http://localhost:3001/ready').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))\""]
@@ -73,12 +75,12 @@ services:
       retries: 6
       start_period: 15s
 
-  worker:
-    image: ghcr.io/gami-fied/gami-worker:${GAMI_VERSION}
+  gami-worker:
+    image: ghcr.io/gami-fied/gami-worker:${GAMI_VERSION:-1.3.2}
     restart: unless-stopped
     environment:
-      DATABASE_URL: postgres://gami:${POSTGRES_PASSWORD}@postgres:5432/gami
-      REDIS_HOST: redis
+      DATABASE_URL: postgres://gami:${POSTGRES_PASSWORD}@gami-postgres:5432/gami
+      REDIS_HOST: gami-redis
       REDIS_PORT: 6379
       REDIS_PASSWORD: ${REDIS_PASSWORD}
       NODE_ENV: production
@@ -89,23 +91,31 @@ services:
       TRUST_PROXY: "true"
       OUTBOX_POLL_INTERVAL_MS: 1000
     depends_on:
-      redis:
+      gami-postgres:
         condition: service_healthy
-      migration:
+      gami-redis:
+        condition: service_healthy
+      gami-migration:
         condition: service_completed_successfully
 
-  dashboard:
-    image: ghcr.io/gami-fied/gami-dashboard:${GAMI_VERSION}
+  gami-dashboard:
+    image: ghcr.io/gami-fied/gami-dashboard:${GAMI_VERSION:-1.3.2}
     restart: unless-stopped
     expose:
       - 3000
     environment:
       PORT: 3000
-      API_URL: http://api:3001
+      API_URL: http://gami-api:3001
       NODE_ENV: production
     depends_on:
-      api:
+      gami-api:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"fetch('http://localhost:3000/login').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))\""]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 15s
 
 volumes:
   postgres_data:

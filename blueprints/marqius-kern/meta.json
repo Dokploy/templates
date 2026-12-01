@@ -1,0 +1,18 @@
+{
+  "id": "marqius-kern",
+  "name": "Marqius Kern",
+  "version": "latest",
+  "description": "Gotenberg-compatible PDF API: HTML, Word, Excel, PowerPoint and emails to PDF. Gotenberg 8 and 9 on one server, from a 41 MB image.",
+  "logo": "marqius-kern.svg",
+  "links": {
+    "github": "https://github.com/marqiushq/gotenberg-compatibility",
+    "website": "https://marqius.com/gotenberg/",
+    "docs": "https://marqius.com/gotenberg/guide/"
+  },
+  "tags": [
+    "api",
+    "backend",
+    "pdf",
+    "tools"
+  ]
+}

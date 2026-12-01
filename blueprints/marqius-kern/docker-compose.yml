@@ -1,0 +1,36 @@
+services:
+  marqius-kern:
+    image: marqius/kern:latest
+    restart: unless-stopped
+    environment:
+      # Optional. Without a licence the server works and logs that it has none.
+      MARQIUS_LICENCE: ${MARQIUS_LICENCE:-}
+      # The Gotenberg version reported at /version: 8.40.0, or 9.10.3 for code
+      # written for Gotenberg 9. Both APIs are answered either way.
+      KERN_GOTENBERG_VERSION: ${KERN_GOTENBERG_VERSION:-8.40.0}
+      # NOTE: requires the --api-enable-basic-auth option in "command"
+      #       make sure to also change the credentials in Dokploy environment
+      GOTENBERG_API_BASIC_AUTH_USERNAME: ${GOTENBERG_API_BASIC_AUTH_USERNAME}
+      GOTENBERG_API_BASIC_AUTH_PASSWORD: ${GOTENBERG_API_BASIC_AUTH_PASSWORD}
+    command:
+      - gotenberg
+      # Gotenberg's flags work unchanged, on the command line or as variables.
+      # See https://marqius.com/gotenberg/guide/
+
+      # Examples:
+      # - --api-timeout=60s
+      - --api-enable-basic-auth
+      - --api-disable-health-check-logging
+    volumes:
+      # Keeps the fonts fetched for Chinese, Japanese, Korean, Thai and emoji
+      # when the container is updated.
+      - marqius-kern-fonts:/tmp/marqius-kern-fonts
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:3000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+
+volumes:
+  marqius-kern-fonts: {}

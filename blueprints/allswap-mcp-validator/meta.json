@@ -1,0 +1,13 @@
+{
+  "id": "allswap-mcp-validator",
+  "name": "AllSwap MCP Address Validator",
+  "version": "1.0.0",
+  "description": "Self-hosted pre-flight microservice validating multi-chain cryptocurrency wallet address checksums, mandatory custodial Memo/Destination Tag routing, and vanity address-poisoning across 46+ blockchains.",
+  "logo": "allswap-mcp-validator.svg",
+  "links": {
+    "github": "https://github.com/mh185/multichain-memo-address-validator",
+    "website": "https://allswap.io/",
+    "docs": "https://allswap.io/docs"
+  },
+  "tags": ["security", "crypto", "validator", "mcp"]
+}

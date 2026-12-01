@@ -1,0 +1,13 @@
+{
+  "id": "alexandrie",
+  "name": "Alexandrie",
+  "version": "8.14.4",
+  "description": "Alexandrie is a self-hosted, open-source knowledge base with an extended Markdown editor - organize, search, share and export your notes from any device, even offline, with teams, workspaces and S3 backups.",
+  "logo": "alexandrie.svg",
+  "links": {
+    "docs": "https://alexandrie-hub.fr",
+    "github": "https://github.com/Smaug6739/Alexandrie",
+    "website": "https://alexandrie-hub.fr"
+  },
+  "tags": ["notes", "markdown", "wiki", "documentation"]
+}

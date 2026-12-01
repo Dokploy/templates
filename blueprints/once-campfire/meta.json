@@ -1,0 +1,13 @@
+{
+  "id": "once-campfire",
+  "name": "Once Campfire",
+  "version": "1.5.13",
+  "description": "Campfire is a simple, self-hosted group chat application by 37signals (ONCE) - chat rooms, direct messages, @mentions and mobile support, with no subscription and your data on your own server.",
+  "logo": "campfire.png",
+  "links": {
+    "docs": "https://github.com/basecamp/once-campfire/blob/main/docs/self-hosting.md",
+    "github": "https://github.com/basecamp/once-campfire",
+    "website": "https://once.com/campfire"
+  },
+  "tags": ["chat", "communication", "team"]
+}

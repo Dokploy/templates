@@ -1,0 +1,19 @@
+[variables]
+main_domain = "${domain}"
+secret_key_base = "${base64:64}"
+vapid_public_key = ""
+vapid_private_key = ""
+
+[config]
+env = [
+  "SECRET_KEY_BASE=${secret_key_base}",
+  "VAPID_PUBLIC_KEY=${vapid_public_key}",
+  "VAPID_PRIVATE_KEY=${vapid_private_key}",
+  "VAPID_SUBJECT=https://${main_domain}",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "once-campfire"
+port = 80
+host = "${main_domain}"

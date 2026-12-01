@@ -10,7 +10,7 @@ port = 3000
 host = "${main_domain}"
 
 [config.env]
-GAMI_VERSION = "1.3.0"
+GAMI_VERSION = "1.3.2"
 PUBLIC_URL = "https://${main_domain}"
 POSTGRES_PASSWORD = "${password:32}"
 REDIS_PASSWORD = "${password:32}"

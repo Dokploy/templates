@@ -1,0 +1,16 @@
+[variables]
+main_domain = "${domain}"
+server_token = "${password:48}"
+secret_key = "${hash:64}"
+
+[config]
+[[config.domains]]
+serviceName = "hermoso"
+port = 3000
+host = "${main_domain}"
+
+[config.env]
+HERMOSO_PUBLIC_URL = "https://${main_domain}"
+HERMOSO_SERVER_TOKEN = "${server_token}"
+HERMOSO_SECRET_KEY = "${secret_key}"
+HERMOSO_API_KEY = ""

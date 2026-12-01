@@ -1,0 +1,13 @@
+{
+  "id": "hermoso",
+  "name": "Hermoso",
+  "version": "0.1.0",
+  "description": "Open-source AI marketing platform. Make image and video ads, post to social channels, run ad campaigns, send email and automate DMs from any AI agent over MCP.",
+  "logo": "hermoso.svg",
+  "links": {
+    "github": "https://github.com/hermoso-ai/hermoso",
+    "website": "https://hermoso.ai/",
+    "docs": "https://github.com/hermoso-ai/hermoso/tree/main/apps/server"
+  },
+  "tags": ["marketing", "ai", "mcp", "social-media"]
+}

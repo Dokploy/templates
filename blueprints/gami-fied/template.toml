@@ -5,15 +5,19 @@ main_domain = "${domain}"
 mounts = []
 
 [[config.domains]]
-serviceName = "dashboard"
+serviceName = "gami-dashboard"
 port = 3000
 host = "${main_domain}"
 
 [config.env]
 GAMI_VERSION = "1.3.2"
+# Sign-in sets Secure cookies when using https://. Enable HTTPS in Dokploy's Domains tab
+# (or attach a custom HTTPS domain), or change this to http:// if testing without TLS.
 PUBLIC_URL = "https://${main_domain}"
 POSTGRES_PASSWORD = "${password:32}"
 REDIS_PASSWORD = "${password:32}"
 BETTER_AUTH_SECRET = "${base64:48}"
+# Back this up somewhere safe: database backups cannot be restored without it.
 ENCRYPTION_MASTER_KEY = "${base64:48}"
+# Used once on first sign-in to claim the Platform Admin account.
 PLATFORM_BOOTSTRAP_SECRET = "${base64:48}"

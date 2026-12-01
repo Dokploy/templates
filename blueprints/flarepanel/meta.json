@@ -2,7 +2,7 @@
   "id": "flarepanel",
   "name": "FlarePanel",
   "version": "1.0.0",
-  "description": "Open-source web and product analytics: realtime, funnels, retention, session replay, AI crawler tracking and an AI chat for your data. No cookies.",
+  "description": "Open-source web and product analytics, a privacy-friendly Google Analytics and Mixpanel alternative: realtime, funnels, retention, session replay, AI crawler tracking and an MCP server. No cookies. The same project also runs serverless on Cloudflare Workers.",
   "logo": "logo.svg",
   "links": {
     "github": "https://github.com/flarepanel-dev/flarepanel",
@@ -11,6 +11,9 @@
   },
   "tags": [
     "analytics",
-    "self-hosted"
+    "self-hosted",
+    "privacy",
+    "open-source",
+    "mcp"
   ]
 }

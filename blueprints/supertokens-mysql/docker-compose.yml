@@ -1,0 +1,26 @@
+services:
+  supertokens-mysql:
+    image: supertokens/supertokens-mysql:10.1.4
+    restart: unless-stopped
+    expose:
+      - "3567"
+    environment:
+      - MYSQL_CONNECTION_URI=mysql://root:${MYSQL_ROOT_PASSWORD}@mysql:3306/supertokens
+    depends_on:
+      mysql:
+        condition: service_healthy
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD}
+      - MYSQL_DATABASE=supertokens
+    volumes:
+      - supertokens-mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p\"$${MYSQL_ROOT_PASSWORD}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+volumes:
+  supertokens-mysql-data:

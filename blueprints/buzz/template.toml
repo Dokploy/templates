@@ -1,0 +1,26 @@
+[variables]
+main_domain = "${domain}"
+pg_password = "${password:32}"
+redis_password = "${password:32}"
+s3_access_key = "${password:16}"
+s3_secret_key = "${password:32}"
+relay_private_key = "${hash:64}"
+git_hook_hmac_secret = "${hash:64}"
+relay_owner_pubkey = ""
+
+[config]
+env = [
+  "PG_PASSWORD=${pg_password}",
+  "REDIS_PASSWORD=${redis_password}",
+  "S3_ACCESS_KEY=${s3_access_key}",
+  "S3_SECRET_KEY=${s3_secret_key}",
+  "BUZZ_RELAY_PRIVATE_KEY=${relay_private_key}",
+  "BUZZ_GIT_HOOK_HMAC_SECRET=${git_hook_hmac_secret}",
+  "RELAY_OWNER_PUBKEY=${relay_owner_pubkey}",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "buzz"
+port = 3000
+host = "${main_domain}"

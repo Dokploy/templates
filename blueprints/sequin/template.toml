@@ -1,0 +1,18 @@
+[variables]
+main_domain = "${domain}"
+pg_password = "${password:32}"
+secret_key_base = "${base64:64}"
+vault_key = "${base64:32}"
+
+[config]
+env = [
+  "PG_PASSWORD=${pg_password}",
+  "SECRET_KEY_BASE=${secret_key_base}",
+  "VAULT_KEY=${vault_key}",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "sequin"
+port = 7376
+host = "${main_domain}"

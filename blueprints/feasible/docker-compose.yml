@@ -1,0 +1,47 @@
+services:
+  feasible:
+    image: ghcr.io/feasible-analytics/feasible:0.0.79
+    restart: unless-stopped
+    expose:
+      - 19301
+    environment:
+      FEASIBLE_APP_BASE_URL: ${FEASIBLE_APP_BASE_URL}
+      FEASIBLE_INGEST_SALT: ${FEASIBLE_INGEST_SALT}
+      FEASIBLE_INGEST_TRUSTED_PROXIES: ${FEASIBLE_INGEST_TRUSTED_PROXIES}
+      FEASIBLE_OPERATOR_EMAIL: ${FEASIBLE_OPERATOR_EMAIL}
+    volumes:
+      - feasible-data:/data
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  # Creates and upgrades the SQLite databases, then exits. Safe to run on every deploy.
+  migrate:
+    image: ghcr.io/feasible-analytics/feasible:0.0.79
+    restart: "no"
+    command: ["db", "migrate"]
+    environment:
+      FEASIBLE_APP_BASE_URL: ${FEASIBLE_APP_BASE_URL}
+      FEASIBLE_INGEST_SALT: ${FEASIBLE_INGEST_SALT}
+      FEASIBLE_OPERATOR_EMAIL: ${FEASIBLE_OPERATOR_EMAIL}
+    volumes:
+      - feasible-data:/data
+
+  # Creates the first account and prints its generated password in this service's log.
+  # On later deploys it exits with "already registered", which is expected.
+  account:
+    image: ghcr.io/feasible-analytics/feasible:0.0.79
+    restart: "no"
+    command: ["account", "create", "--email", "${FEASIBLE_OPERATOR_EMAIL}", "--name", "Owner"]
+    environment:
+      FEASIBLE_APP_BASE_URL: ${FEASIBLE_APP_BASE_URL}
+      FEASIBLE_INGEST_SALT: ${FEASIBLE_INGEST_SALT}
+      FEASIBLE_OPERATOR_EMAIL: ${FEASIBLE_OPERATOR_EMAIL}
+    volumes:
+      - feasible-data:/data
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+volumes:
+  feasible-data: {}

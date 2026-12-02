@@ -1,0 +1,18 @@
+services:
+  jean:
+    image: ghcr.io/coollabsio/jean-server:v1.0.20
+    environment:
+      - JEAN_TOKEN=${JEAN_TOKEN}
+      - JEAN_HEADLESS=1
+      - JEAN_HOST=0.0.0.0
+      - JEAN_PORT=3456
+      - JEAN_DATA_DIR=/home/jean/.local/share/com.jean.desktop
+      - JEAN_ALLOW_NATIVE_OPEN=0
+      - JEAN_ALLOWED_ORIGINS=https://${main_domain}
+    expose:
+      - "3456"
+    volumes:
+      - jean-data:/home/jean/.local/share/com.jean.desktop
+    restart: unless-stopped
+volumes:
+  jean-data:

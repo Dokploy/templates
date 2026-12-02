@@ -1,0 +1,14 @@
+[variables]
+main_domain = "${domain}"
+jean_token = "${password:48}"
+
+[config]
+env = [
+  "JEAN_TOKEN=${jean_token}",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "jean"
+port = 3456
+host = "${main_domain}"

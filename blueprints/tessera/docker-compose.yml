@@ -1,0 +1,17 @@
+services:
+  tessera:
+    image: ghcr.io/limatura/tessera:1.0.1
+    init: true
+    restart: unless-stopped
+    expose:
+      - 12923
+    volumes:
+      - tessera-data:/data
+    environment:
+      TESSERA_SERVER__HOST: 0.0.0.0
+      TESSERA_SERVER__PORT: 12923
+      TESSERA_DATABASE__URL: sqlite:///data/tessera.db?mode=rwc
+      TESSERA_SERVER__DATA_DIR: /data
+
+volumes:
+  tessera-data: {}

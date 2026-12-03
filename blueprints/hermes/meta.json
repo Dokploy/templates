@@ -1,7 +1,7 @@
 {
   "id": "hermes",
   "name": "Hermes",
-  "version": "v2026.6.19",
+  "version": "v0.23.6",
   "description": "Hermes is an open agent runtime from Nous Research, exposing an OpenAI-compatible gateway API and a supervised web dashboard for building and running AI agents.",
   "logo": "logo.png",
   "links": {

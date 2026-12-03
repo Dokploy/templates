@@ -1,6 +1,5 @@
 [variables]
 dashboard_domain = "${domain}"
-gateway_domain = "${domain}"
 dashboard_username = "${username}"
 # base64 (not just alphanumeric); 96 bytes -> 128 chars
 dashboard_password = "${base64:96}"
@@ -10,32 +9,24 @@ api_key = "${password:64}"
 [config]
 mounts = []
 
-# Web dashboard (HERMES_DASHBOARD=1). Exposed behind Traefik, so Hermes'
-# auth-gated mode kicks in — protect it with the bundled basic-auth provider.
+# Web dashboard (HERMES_DASHBOARD=1), the only public entry point. It binds
+# 0.0.0.0 inside the container so Traefik can reach it over dokploy-network;
+# no host port is published. Behind Traefik, Hermes' auth-gated mode kicks
+# in and the bundled basic-auth provider protects it.
 [[config.domains]]
 serviceName = "hermes"
 port = 9119
 host = "${dashboard_domain}"
-
-# OpenAI-compatible gateway API. Disabled and loopback-bound by default,
-# so it must be enabled, bound to 0.0.0.0, and given a bearer token.
-# It can run terminal commands: delete this domain (and set
-# API_SERVER_ENABLED=false) if you only need the dashboard.
-[[config.domains]]
-serviceName = "hermes"
-port = 8642
-host = "${gateway_domain}"
 
 [config.env]
 HERMES_DASHBOARD = "1"
 HERMES_DASHBOARD_BASIC_AUTH_USERNAME = "${dashboard_username}"
 HERMES_DASHBOARD_BASIC_AUTH_PASSWORD = "${dashboard_password}"
 HERMES_DASHBOARD_BASIC_AUTH_SECRET = "${dashboard_secret}"
-# Only Traefik (and other containers on dokploy-network) can reach the
-# dashboard port, so trust its X-Forwarded-Proto: session cookies then get
-# the Secure flag over HTTPS and the auth audit log records the real client
-# IP. Gated mode never uses the client IP to grant access.
-FORWARDED_ALLOW_IPS = "*"
+# OpenAI-compatible gateway API. It can run terminal commands, so it stays
+# on the container's loopback, where the dashboard and cron reach it. To
+# serve it publicly: set API_SERVER_HOST=0.0.0.0, add 8642 under `expose`
+# in the compose file, and add a domain for port 8642.
 API_SERVER_ENABLED = "true"
-API_SERVER_HOST = "0.0.0.0"
+API_SERVER_HOST = "127.0.0.1"
 API_SERVER_KEY = "${api_key}"

@@ -1,10 +1,11 @@
 [variables]
 dashboard_domain = "${domain}"
 gateway_domain = "${domain}"
+dashboard_username = "${username}"
 # base64 (not just alphanumeric); 96 bytes -> 128 chars
 dashboard_password = "${base64:96}"
 dashboard_secret = "${base64:32}"
-api_key = "${password:32}"
+api_key = "${password:64}"
 
 [config]
 mounts = []
@@ -18,6 +19,8 @@ host = "${dashboard_domain}"
 
 # OpenAI-compatible gateway API. Disabled and loopback-bound by default,
 # so it must be enabled, bound to 0.0.0.0, and given a bearer token.
+# It can run terminal commands: delete this domain (and set
+# API_SERVER_ENABLED=false) if you only need the dashboard.
 [[config.domains]]
 serviceName = "hermes"
 port = 8642
@@ -25,9 +28,14 @@ host = "${gateway_domain}"
 
 [config.env]
 HERMES_DASHBOARD = "1"
-HERMES_DASHBOARD_BASIC_AUTH_USERNAME = "admin"
+HERMES_DASHBOARD_BASIC_AUTH_USERNAME = "${dashboard_username}"
 HERMES_DASHBOARD_BASIC_AUTH_PASSWORD = "${dashboard_password}"
 HERMES_DASHBOARD_BASIC_AUTH_SECRET = "${dashboard_secret}"
+# Only Traefik (and other containers on dokploy-network) can reach the
+# dashboard port, so trust its X-Forwarded-Proto: session cookies then get
+# the Secure flag over HTTPS and the auth audit log records the real client
+# IP. Gated mode never uses the client IP to grant access.
+FORWARDED_ALLOW_IPS = "*"
 API_SERVER_ENABLED = "true"
 API_SERVER_HOST = "0.0.0.0"
 API_SERVER_KEY = "${api_key}"

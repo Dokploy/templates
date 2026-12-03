@@ -1,6 +1,6 @@
 services:
   hermes:
-    image: nousresearch/hermes-agent:v2026.6.19
+    image: nousresearch/hermes-agent:v2026.6.19@sha256:9f367c7756ef087661a361536a89f438d57a122b958dc23d82d456b1433e6e9e
     restart: unless-stopped
     command: gateway run
     expose:
@@ -11,16 +11,39 @@ services:
       - HERMES_DASHBOARD_BASIC_AUTH_USERNAME=${HERMES_DASHBOARD_BASIC_AUTH_USERNAME}
       - HERMES_DASHBOARD_BASIC_AUTH_PASSWORD=${HERMES_DASHBOARD_BASIC_AUTH_PASSWORD}
       - HERMES_DASHBOARD_BASIC_AUTH_SECRET=${HERMES_DASHBOARD_BASIC_AUTH_SECRET}
+      - FORWARDED_ALLOW_IPS=${FORWARDED_ALLOW_IPS}
       - API_SERVER_ENABLED=${API_SERVER_ENABLED}
       - API_SERVER_HOST=${API_SERVER_HOST}
       - API_SERVER_KEY=${API_SERVER_KEY}
     volumes:
       - hermes_data:/opt/data
+    # s6-overlay starts as root to chown /opt/data, then every service drops
+    # to the unprivileged hermes user (UID 10000). Keep only the capabilities
+    # that bootstrap needs and forbid regaining privileges afterwards.
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - DAC_OVERRIDE
+      - FOWNER
+      - KILL
+      - SETGID
+      - SETUID
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
     deploy:
       resources:
         limits:
           memory: 4G
           cpus: "2.0"
+          # The agent runs shell commands; cap processes so a runaway or
+          # fork-bombing tool call can't starve the host.
+          pids: 1024
 
 volumes:
   hermes_data:

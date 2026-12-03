@@ -1,24 +1,3 @@
-# AutoGPT in one container: the web app, APIs and workers, with PostgreSQL,
-# RabbitMQ, Valkey and FalkorDB bundled. Everything it keeps is under /data.
-# Plan for 10 GiB or more of free memory: v0.12.2 used about 8.6 GiB once
-# running in our tests, before any work. It also needs 5.2 GB of disk for the
-# image plus room for the data volume to grow; SSD storage is recommended.
-#
-# Before the first deploy, set AUTOGPT_OWNER_EMAIL in Environment to the email
-# address you will sign up with. Only that address can create an account.
-#
-# 1. Deploy. The first boot runs database migrations for several minutes; let
-#    it reach "healthy" and don't stop it during that time.
-# 2. Open the domain and sign up with that address straight away. The address
-#    is not verified, so don't leave signup waiting.
-# 3. In the container's terminal, run: autogpt-admin promote <your email>
-#    then sign out and back in to get the administrator role.
-# 4. Optional: set AUTH_ALLOW_NEW_ACCOUNTS=false and redeploy to close signup.
-#
-# AUTOGPT_PUBLIC_URL must be exactly the URL you open AutoGPT at. If you change
-# the domain or turn on HTTPS, update it and redeploy. Use an HTTPS domain
-# before you sign up on a server others can reach.
-# Guide: https://agpt.co/docs/platform/self-hosting/single-container
 services:
   autogpt:
     image: significantgravitas/autogpt:v0.12.2
@@ -31,24 +10,13 @@ services:
         soft: 65536
         hard: 65536
     environment:
-      AUTOGPT_PUBLIC_URL: ${AUTOGPT_PUBLIC_URL:?Set AUTOGPT_PUBLIC_URL to the URL you open AutoGPT at}
-      AUTH_SIGNUP_ALLOWLIST: ${AUTOGPT_OWNER_EMAIL:?Set AUTOGPT_OWNER_EMAIL in Environment to the email address you will sign up with}
-      AUTH_ALLOW_NEW_ACCOUNTS: ${AUTH_ALLOW_NEW_ACCOUNTS:-true}
-      OPEN_ROUTER_API_KEY: ${OPEN_ROUTER_API_KEY:-}
-      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      AUTOGPT_PUBLIC_URL: ${AUTOGPT_PUBLIC_URL}
+      AUTH_SIGNUP_ALLOWLIST: ${AUTH_SIGNUP_ALLOWLIST:?Set AUTH_SIGNUP_ALLOWLIST to the email you will sign up with}
+      AUTH_ALLOW_NEW_ACCOUNTS: ${AUTH_ALLOW_NEW_ACCOUNTS}
+      OPEN_ROUTER_API_KEY: ${OPEN_ROUTER_API_KEY}
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
     volumes:
       - autogpt-data:/data
-    healthcheck:
-      test: ["CMD", "/usr/local/bin/autogpt-healthcheck"]
-      interval: 30s
-      timeout: 45s
-      retries: 10
-      start_period: 5m
-    logging:
-      driver: json-file
-      options:
-        max-size: 50m
-        max-file: "5"
 
 volumes:
   autogpt-data: {}

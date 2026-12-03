@@ -1,0 +1,20 @@
+[variables]
+main_domain = "${domain}"
+
+[config]
+env = [
+  "# Required before the first deploy: the email address you will sign up with. Only it can create an account.",
+  "AUTOGPT_OWNER_EMAIL=",
+  "# Must be exactly the URL you open AutoGPT at. Update it if you change the domain or turn on HTTPS.",
+  "AUTOGPT_PUBLIC_URL=http://${main_domain}",
+  "# After you sign up and run autogpt-admin promote <email>, set this to false and redeploy to close signup.",
+  "AUTH_ALLOW_NEW_ACCOUNTS=true",
+  "# Optional model keys: OpenRouter for chat, OpenAI for memory embeddings.",
+  "OPEN_ROUTER_API_KEY=",
+  "OPENAI_API_KEY=",
+]
+
+[[config.domains]]
+serviceName = "autogpt"
+port = 3000
+host = "${main_domain}"

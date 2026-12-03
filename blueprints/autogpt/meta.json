@@ -1,0 +1,17 @@
+{
+  "id": "autogpt",
+  "name": "AutoGPT",
+  "version": "v0.12.2",
+  "description": "AutoGPT gives you a team of AI experts for research, content, sales, and operations. Use the managed platform or self-host with your own infrastructure and model access.",
+  "logo": "autogpt.png",
+  "links": {
+    "github": "https://github.com/Significant-Gravitas/AutoGPT",
+    "website": "https://agpt.co",
+    "docs": "https://agpt.co/docs/platform/self-hosting/single-container"
+  },
+  "tags": [
+    "ai",
+    "agents",
+    "automation"
+  ]
+}

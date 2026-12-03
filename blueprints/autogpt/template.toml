@@ -1,0 +1,18 @@
+[variables]
+main_domain = "${domain}"
+
+[config]
+env = [
+  # Generated domains are HTTP; switch AUTOGPT_PUBLIC_URL to https:// once HTTPS is enabled on the domain.
+  "AUTOGPT_PUBLIC_URL=http://${main_domain}",
+  # Required: the email address you will sign up with. Only it can create an account.
+  "AUTH_SIGNUP_ALLOWLIST=",
+  "AUTH_ALLOW_NEW_ACCOUNTS=true",
+  "OPEN_ROUTER_API_KEY=",
+  "OPENAI_API_KEY=",
+]
+
+[[config.domains]]
+serviceName = "autogpt"
+port = 3000
+host = "${main_domain}"

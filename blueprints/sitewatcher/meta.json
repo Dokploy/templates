@@ -1,0 +1,16 @@
+{
+  "id": "sitewatcher",
+  "name": "SiteWatcher",
+  "version": "0.4.0",
+  "description": "Website uptime and response-time monitoring with TLS certificate and domain expiry warnings and public status pages.",
+  "logo": "sitewatcher.svg",
+  "links": {
+    "github": "https://github.com/NikKurkov/sitewatcher",
+    "website": "https://github.com/NikKurkov/sitewatcher",
+    "docs": "https://github.com/NikKurkov/sitewatcher#readme"
+  },
+  "tags": ["monitoring", "uptime", "status-page"],
+  "seoTitle": "Deploy SiteWatcher on Dokploy",
+  "seoDescription": "Self-host SiteWatcher with Dokploy: website uptime, response time, TLS certificate and domain expiry monitoring.",
+  "newConfig": true
+}

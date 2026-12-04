@@ -1,0 +1,18 @@
+services:
+  denokv:
+    image: ghcr.io/denoland/denokv:0.14.0
+    restart: unless-stopped
+    command:
+      - --sqlite-path
+      - /data/denokv.sqlite
+      - serve
+      - --access-token
+      # Access token for the KV API — Dokploy generates it at deploy time (see the ACCESS_TOKEN variable in this template's environment in Dokploy). Clients present it via the DENO_KV_ACCESS_TOKEN environment variable.
+      - ${ACCESS_TOKEN:?required}
+    volumes:
+      - denokv-data:/data
+    expose:
+      - "4512"
+
+volumes:
+  denokv-data:

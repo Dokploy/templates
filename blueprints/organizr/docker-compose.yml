@@ -1,0 +1,11 @@
+services:
+  organizr:
+    image: organizr/organizr:latest
+    restart: unless-stopped
+    environment:
+      TZ: ${TZ}
+    volumes:
+      - organizr-config:/config
+
+volumes:
+  organizr-config:

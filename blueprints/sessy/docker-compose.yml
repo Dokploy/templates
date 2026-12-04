@@ -1,0 +1,16 @@
+services:
+  sessy:
+    image: ghcr.io/marckohlbrugge/sessy:main
+    restart: unless-stopped
+    environment:
+      HTTP_AUTH_USERNAME: admin
+      # Password for the dashboard's HTTP basic auth (user: admin) — Dokploy generates it at deploy time (see the HTTP_AUTH_PASSWORD variable in this template's environment in Dokploy).
+      HTTP_AUTH_PASSWORD: ${HTTP_AUTH_PASSWORD}
+      # Rails secret key base — Dokploy generates it at deploy time (see the SECRET_KEY_BASE variable in this template's environment in Dokploy).
+      SECRET_KEY_BASE: ${SECRET_KEY_BASE}
+      DISABLE_SSL: "true"
+    volumes:
+      - sessy-storage:/rails/storage
+
+volumes:
+  sessy-storage:

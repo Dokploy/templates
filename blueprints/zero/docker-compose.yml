@@ -1,0 +1,31 @@
+services:
+  zero-cache:
+    image: rocicorp/zero:1.12.0
+    restart: unless-stopped
+    environment:
+      ZERO_UPSTREAM_DB: postgres://postgres:${DB_PASSWORD}@upstream-db:5432/zero
+      ZERO_CVR_DB: postgres://postgres:${DB_PASSWORD}@upstream-db:5432/zero
+      ZERO_CHANGE_DB: postgres://postgres:${DB_PASSWORD}@upstream-db:5432/zero
+      ZERO_REPLICA_FILE: /data/replica.db
+      # Admin password for zero-cache's admin endpoints — Dokploy generates it at deploy time (see the ZERO_ADMIN_PASSWORD variable in this template's environment in Dokploy).
+      ZERO_ADMIN_PASSWORD: ${ZERO_ADMIN_PASSWORD:?required}
+    volumes:
+      - zero-data:/data
+    depends_on:
+      - upstream-db
+    expose:
+      - "4848"
+  upstream-db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    command: postgres -c wal_level=logical
+    environment:
+      POSTGRES_DB: zero
+      # Password of the bundled Postgres — Dokploy generates it at deploy time (see the DB_PASSWORD variable in this template's environment in Dokploy).
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?required}
+    volumes:
+      - zero-pgdata:/var/lib/postgresql/data
+
+volumes:
+  zero-data:
+  zero-pgdata:

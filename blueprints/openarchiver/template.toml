@@ -1,0 +1,22 @@
+[variables]
+main_domain = "${domain}"
+db_password = "${password:32}"
+redis_password = "${password:32}"
+meili_master_key = "${password:32}"
+jwt_secret = "${password:64}"
+encryption_key = "${password:64}"
+
+[config]
+env = [
+  "DB_PASSWORD=${db_password}",
+  "REDIS_PASSWORD=${redis_password}",
+  "MEILI_MASTER_KEY=${meili_master_key}",
+  "JWT_SECRET=${jwt_secret}",
+  "ENCRYPTION_KEY=${encryption_key}",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "open-archiver"
+port = 3000
+host = "${main_domain}"

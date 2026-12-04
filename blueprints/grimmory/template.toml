@@ -1,0 +1,17 @@
+[variables]
+main_domain = "${domain}"
+db_password = "${password:32}"
+db_root_password = "${password:32}"
+
+[config]
+env = [
+  "TZ=Etc/UTC",
+  "DB_PASSWORD=${db_password}",
+  "DB_ROOT_PASSWORD=${db_root_password}",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "grimmory"
+port = 6060
+host = "${main_domain}"

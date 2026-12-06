@@ -1,6 +1,6 @@
 services:
   coinio:
-    image: ghcr.io/yakupemreyerli/coinio:0.2.0
+    image: ghcr.io/getcoinio/coinio:0.4.1
     restart: unless-stopped
     expose:
       - "8080"

@@ -1,0 +1,49 @@
+# BrowserBox is commercial software: bring your own license key (BYOL).
+# Get a license or a 7-day evaluation: https://browserbox.io/go/cat-dokploy?to=evaluate
+# Set BBX_TEST_AGREEMENT to true only if you accept the BrowserBox license agreement.
+# The container stops with "Supply LICENSE_KEY_FILE or a runtime LICENSE_KEY secret"
+# until LICENSE_KEY below is set to your own key.
+#
+# BrowserBox serves four hostnames from one container on port 8080 (main browser,
+# audio, documents, devtools). All four must be distinct and reach this service.
+# Sign-in needs HTTPS: turn HTTPS on for all four domains, or attach your own
+# domains and update the four BBX_HOST_* values to match.
+
+[variables]
+main_domain = "${domain}"
+audio_domain = "${domain}"
+docs_domain = "${domain}"
+devtools_domain = "${domain}"
+login_token = "${hash:64}"
+
+[config]
+env = [
+  "LICENSE_KEY=",
+  "BBX_TEST_AGREEMENT=",
+  "BBX_HOST_MAIN=${main_domain}",
+  "BBX_HOST_AUDIO=${audio_domain}",
+  "BBX_HOST_DOCS=${docs_domain}",
+  "BBX_HOST_DEVTOOLS=${devtools_domain}",
+  "LOGIN_TOKEN=${login_token}",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "browserbox"
+port = 8080
+host = "${main_domain}"
+
+[[config.domains]]
+serviceName = "browserbox"
+port = 8080
+host = "${audio_domain}"
+
+[[config.domains]]
+serviceName = "browserbox"
+port = 8080
+host = "${docs_domain}"
+
+[[config.domains]]
+serviceName = "browserbox"
+port = 8080
+host = "${devtools_domain}"

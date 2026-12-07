@@ -1,0 +1,17 @@
+{
+  "id": "lldap",
+  "name": "LLDAP",
+  "version": "0.6.4",
+  "description": "LLDAP is a lightweight LDAP server for authentication - a simpler alternative to OpenLDAP and Active Directory with a clean web UI for managing users and groups.",
+  "logo": "lldap.svg",
+  "links": {
+    "github": "https://github.com/lldap/lldap",
+    "website": "",
+    "docs": ""
+  },
+  "tags": [
+    "authentication",
+    "ldap",
+    "identity"
+  ]
+}

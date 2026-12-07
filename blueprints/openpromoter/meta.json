@@ -1,7 +1,7 @@
 {
   "id": "openpromoter",
   "name": "OpenPromoter",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "OpenPromoter is open-source affiliate and referral program software for SaaS. It tracks referrals from Stripe, Paddle and Lemon Squeezy, checks for fraud and prepares partner payouts with 0% payout fees.",
   "logo": "openpromoter.svg",
   "links": {

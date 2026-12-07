@@ -1,0 +1,16 @@
+{
+  "id": "technitium",
+  "name": "Technitium DNS Server",
+  "version": "15.6.2",
+  "description": "Technitium DNS Server is a self-hosted, privacy-focused DNS server for your network - an authoritative and recursive resolver with a web console, DNS-over-HTTPS/TLS, blocking and detailed logging.",
+  "logo": "technitium.svg",
+  "links": {
+    "github": "https://github.com/TechnitiumSoftware/DnsServer",
+    "website": "https://technitium.com/",
+    "docs": "https://technitium.com/dns/"
+  },
+  "tags": [
+    "dns",
+    "networking"
+  ]
+}

@@ -1,0 +1,10 @@
+services:
+  technitium:
+    image: technitium/dns-server:15.6.2
+    restart: unless-stopped
+    expose:
+      - "5380"
+    volumes:
+      - technitium-config:/etc/dns-server
+volumes:
+  technitium-config:

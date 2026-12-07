@@ -1,0 +1,12 @@
+services:
+  shaarli:
+    image: shaarli/shaarli:v0.16.11
+    restart: unless-stopped
+    expose:
+      - "80"
+    volumes:
+      - shaarli-data:/var/www/shaarli/data
+      - shaarli-cache:/var/www/shaarli/cache
+volumes:
+  shaarli-data:
+  shaarli-cache:

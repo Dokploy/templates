@@ -1,0 +1,22 @@
+[variables]
+redroid_width = "1080"
+redroid_height = "1920"
+redroid_dpi = "320"
+redroid_gpu_mode = "guest"
+redroid_adb_port = "5555"
+
+[config]
+domains = []
+mounts = []
+
+[config.env]
+# Display width in pixels (passed to androidboot.redroid_width)
+REDROID_WIDTH = "${redroid_width}"
+# Display height in pixels (passed to androidboot.redroid_height)
+REDROID_HEIGHT = "${redroid_height}"
+# Display pixel density / DPI (passed to androidboot.redroid_dpi)
+REDROID_DPI = "${redroid_dpi}"
+# GPU rendering mode: guest (software, works without a GPU), host (GPU accelerated), or auto
+REDROID_GPU_MODE = "${redroid_gpu_mode}"
+# Host TCP port mapped to container ADB port 5555 (do not expose to the public internet)
+REDROID_ADB_PORT = "${redroid_adb_port}"

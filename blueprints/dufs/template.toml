@@ -1,0 +1,14 @@
+[variables]
+main_domain = "${domain}"
+admin_password = "${password:24}"
+
+[config]
+env = [
+  "DUFS_ADMIN_PASSWORD=<redacted>",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "dufs"
+port = 5000
+host = "${main_domain}"

@@ -1,0 +1,19 @@
+# dokploy: allow-host-ports — ADB (5555/tcp) is a raw TCP protocol that Traefik cannot route; clients connect directly via `adb connect <host>:5555`.
+services:
+  redroid:
+    image: redroid/redroid:13.0.0_64only-240527
+    restart: unless-stopped
+    privileged: true
+    ports:
+      - "${REDROID_ADB_PORT:-5555}:5555"
+    volumes:
+      - redroid-data:/data
+    command:
+      - androidboot.redroid_width=${REDROID_WIDTH:-1080}
+      - androidboot.redroid_height=${REDROID_HEIGHT:-1920}
+      - androidboot.redroid_dpi=${REDROID_DPI:-320}
+      - androidboot.redroid_gpu_mode=${REDROID_GPU_MODE:-guest}
+      - ro.secure=0
+
+volumes:
+  redroid-data: {}

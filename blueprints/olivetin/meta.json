@@ -1,0 +1,17 @@
+{
+  "id": "olivetin",
+  "name": "OliveTin",
+  "version": "3000.24.0",
+  "description": "OliveTin gives safe and simple access to predefined shell commands from a web interface - run diagnostics, backups and service actions from your phone or browser with one click.",
+  "logo": "olivetin.png",
+  "links": {
+    "github": "https://github.com/OliveTin/OliveTin",
+    "website": "https://olivetin.app/",
+    "docs": "https://docs.olivetin.app/"
+  },
+  "tags": [
+    "automation",
+    "dashboard",
+    "shell"
+  ]
+}

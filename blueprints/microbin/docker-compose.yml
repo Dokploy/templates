@@ -1,0 +1,14 @@
+services:
+  microbin:
+    image: danielszabo99/microbin:2.1.4
+    restart: unless-stopped
+    environment:
+      - MICROBIN_AUTH_USERNAME=${MICROBIN_AUTH_USERNAME}
+      - MICROBIN_AUTH_PASSWORD=<redacted>      - MICROBIN_EDITABLE=true
+      - MICROBIN_TITLE=MicroBin
+    expose:
+      - "8080"
+    volumes:
+      - microbin-data:/app/microbin_data
+volumes:
+  microbin-data:

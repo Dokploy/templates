@@ -1,0 +1,17 @@
+{
+  "id": "microbin",
+  "name": "MicroBin",
+  "version": "2.1.4",
+  "description": "MicroBin is a super tiny, feature rich, configurable, self-hosted pastebin web application - share text snippets and files through expiring, optionally password-protected links.",
+  "logo": "microbin.svg",
+  "links": {
+    "github": "https://github.com/szabodanika/microbin",
+    "website": "https://microbin.eu/",
+    "docs": "https://microbin.eu/"
+  },
+  "tags": [
+    "pastebin",
+    "sharing",
+    "notes"
+  ]
+}

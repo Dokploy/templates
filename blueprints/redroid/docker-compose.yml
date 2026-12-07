@@ -1,9 +1,43 @@
 # dokploy: allow-host-ports — ADB (5555/tcp) is a raw TCP protocol that Traefik cannot route; clients connect directly via `adb connect <host>:5555`.
 services:
+  # One-shot init service: loads the host kernel modules Redroid needs
+  # (binder_linux, and ashmem_linux on kernels < 5.18) from the host's own
+  # module tree, so the user never has to SSH into the host. It runs once,
+  # exits 0 on success, and Redroid only starts after it completes.
+  module-loader:
+    image: alpine:3.21
+    restart: "no"
+    privileged: true
+    volumes:
+      - /lib/modules:/lib/modules:ro
+      - /usr/lib/modules:/usr/lib/modules:ro
+    command:
+      - sh
+      - -c
+      - |
+        set -e
+        echo "[module-loader] preparing kernel modules for host kernel $(uname -r)"
+        apk add --no-cache kmod
+        if grep -q '^binder_linux ' /proc/modules; then
+          echo "[module-loader] binder_linux is already loaded"
+        else
+          modprobe binder_linux devices="binder,hwbinder,vndbinder"
+          echo "[module-loader] binder_linux loaded"
+        fi
+        if modprobe ashmem_linux 2>/dev/null; then
+          echo "[module-loader] ashmem_linux loaded"
+        else
+          echo "[module-loader] ashmem_linux not available - normal on kernels >= 5.18 (memfd is used instead); continuing"
+        fi
+        grep -q '^binder_linux ' /proc/modules
+        echo "[module-loader] done"
   redroid:
     image: redroid/redroid:13.0.0_64only-240527
     restart: unless-stopped
     privileged: true
+    depends_on:
+      module-loader:
+        condition: service_completed_successfully
     ports:
       - "${REDROID_ADB_PORT:-5555}:5555"
     volumes:

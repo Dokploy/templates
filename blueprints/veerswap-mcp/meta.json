@@ -1,0 +1,19 @@
+{
+  "id": "veerswap-mcp",
+  "name": "VeerSwap MCP Server",
+  "version": "1.0.0",
+  "description": "Self-hosted HTTP/SSE MCP server for validating multi-chain cryptocurrency wallet addresses and memo/destination tags across 70+ networks.",
+  "logo": "veerswap-mcp.svg",
+  "links": {
+    "docs": "https://veerswap.com/guides/wrong-network",
+    "github": "https://github.com/naonao7k7k-cloud/veerswap-mcp-http",
+    "website": "https://veerswap.com/"
+  },
+  "tags": [
+    "mcp",
+    "crypto",
+    "blockchain",
+    "validation",
+    "developer-tools"
+  ]
+}

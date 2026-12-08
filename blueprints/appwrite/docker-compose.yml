@@ -6,7 +6,7 @@ x-logging: &x-logging
       max-size: "10m"
 services:
   appwrite:
-    image: appwrite/appwrite:2.7.0
+    image: appwrite/appwrite:2.8.0
     <<: *x-logging
     restart: unless-stopped
     labels:
@@ -57,6 +57,8 @@ services:
       - appwrite-functions:/storage/functions:rw
       - appwrite-sites:/storage/sites:rw
       - appwrite-builds:/storage/builds:rw
+      - appwrite-videos:/storage/videos:rw
+      - appwrite-videos-tmp:/storage/videos-tmp:rw
     depends_on:
       redis:
         condition: service_healthy
@@ -234,6 +236,7 @@ services:
       - _APP_MAINTENANCE_RETENTION_AUDIT
       - _APP_MAINTENANCE_RETENTION_AUDIT_CONSOLE
       - _APP_MAINTENANCE_RETENTION_SCHEDULES
+      - _APP_MAINTENANCE_RETENTION_RENDITION
       - _APP_MAINTENANCE_RETENTION_ALERTS
       - _APP_GRAPHQL_INTROSPECTION
       - _APP_GRAPHQL_MAX_BATCH_SIZE
@@ -271,17 +274,17 @@ services:
       - _APP_PWNED_PASSWORDS_DSN
 
   appwrite-console:
-    image: appwrite/new:1.2.138-self-hosted
+    image: appwrite/new:1.2.401-self-hosted
     <<: *x-logging
     restart: unless-stopped
     environment:
       - VITE_CONSOLE_PROFILE=self-hosted
-      - VITE_APPWRITE_VERSION=${_APP_VERSION:-2.7.0}
+      - VITE_APPWRITE_VERSION=${_APP_VERSION:-2.8.0}
       - APPWRITE_ENDPOINT_SAME_ORIGIN=true
       - VITE_GROWTH_ENDPOINT=https://growth.appwrite.io/v1
 
   appwrite-realtime:
-    image: appwrite/appwrite:2.7.0
+    image: appwrite/appwrite:2.8.0
     entrypoint: realtime
     <<: *x-logging
     restart: unless-stopped
@@ -340,7 +343,7 @@ services:
       - _APP_LOGGING_FORMAT
 
   appwrite-mqtt:
-    image: appwrite/appwrite:2.7.0
+    image: appwrite/appwrite:2.8.0
     entrypoint: mqtt
     <<: *x-logging
     restart: unless-stopped
@@ -394,7 +397,7 @@ services:
       - _APP_MQTT_MAX_PACKET_SIZE
 
   appwrite-worker:
-    image: appwrite/appwrite:2.7.0
+    image: appwrite/appwrite:2.8.0
     entrypoint: worker
     <<: *x-logging
     restart: unless-stopped
@@ -410,6 +413,8 @@ services:
       - appwrite-sites:/storage/sites:rw
       - appwrite-builds:/storage/builds:rw
       - appwrite-certificates:/storage/certificates:rw
+      - appwrite-videos:/storage/videos:rw
+      - appwrite-videos-tmp:/storage/videos-tmp:rw
       - appwrite-config:/storage/config:rw
       - appwrite-imports:/storage/imports:rw
     extra_hosts:
@@ -421,7 +426,7 @@ services:
       - _APP_MEMORY_LIMIT
       - _APP_WORKERS_NUM=1
       # Pool sizing only (sum of per-queue caps). Each queue keeps its own maxCoroutines in PHP; databases and maintenance stay at 1.
-      - _APP_WORKER_MAX_COROUTINES=83
+      - _APP_WORKER_MAX_COROUTINES=75
       - _APP_WORKER_PER_CORE
       - _APP_OPENSSL_KEY_V1
       - _APP_OPENSSL_KEY_V2
@@ -568,9 +573,70 @@ services:
       - _APP_MIGRATION_HOST
       - _APP_MAINTENANCE_RETENTION_AUDIT
       - _APP_MAINTENANCE_RETENTION_AUDIT_CONSOLE
+      - _APP_MAINTENANCE_RETENTION_RENDITION
+      - _APP_VIDEOS_ENCODE_TIMEOUT
+      - _APP_VIDEOS_THREADS
+
+  # Mails and executions run in dedicated Rust workers; the combined worker
+  # above no longer consumes their queues, so these must always run.
+  appwrite-worker-mails:
+    image: appwrite/appwrite:2.8.0-worker-mails
+    <<: *x-logging
+    restart: unless-stopped
+    depends_on:
+      redis:
+        condition: service_healthy
+    environment:
+      - _APP_DNS_EXTERNAL
+      - _APP_DNS
+      - _APP_ALLOWED_INTERNAL_ADDRESSES
+      - _APP_MEMORY_LIMIT
+      - _APP_WORKER_MAX_COROUTINES=6
+      - _APP_SYSTEM_EMAIL_NAME
+      - _APP_SYSTEM_EMAIL_ADDRESS
+      - _APP_CONSOLE_DOMAIN
+      - _APP_OPTIONS_FORCE_HTTPS
+      - _APP_REDIS_HOST
+      - _APP_REDIS_PORT
+      - _APP_REDIS_USER
+      - _APP_REDIS_PASS
+      - _APP_SMTP_HOST
+      - _APP_SMTP_PORT
+      - _APP_SMTP_SECURE
+      - _APP_SMTP_USERNAME
+      - _APP_SMTP_PASSWORD
+      - _APP_EDITION
+      - _APP_REGION
+      - _APP_ENV
+      - _APP_VERSION
+      - _APP_LOGGING_CONFIG
+
+  appwrite-worker-executions:
+    image: appwrite/appwrite:2.8.0-worker-executions
+    <<: *x-logging
+    restart: unless-stopped
+    depends_on:
+      redis:
+        condition: service_healthy
+      clickhouse:
+        condition: service_healthy
+    environment:
+      - _APP_ENV
+      - _APP_VERSION
+      - _APP_EDITION
+      - _APP_REGION
+      - _APP_LOGGING_CONFIG
+      - _APP_MEMORY_LIMIT
+      - _APP_CONNECTIONS_DB_USAGE
+      - _APP_CONNECTIONS_DB_EXECUTIONS
+      - _APP_MAINTENANCE_RETENTION_EXECUTION
+      - _APP_REDIS_HOST
+      - _APP_REDIS_PORT
+      - _APP_REDIS_USER
+      - _APP_REDIS_PASS
 
   appwrite-task-scheduler:
-    image: appwrite/appwrite:2.7.0
+    image: appwrite/appwrite:2.8.0
     entrypoint: schedule
     <<: *x-logging
     restart: unless-stopped
@@ -626,7 +692,7 @@ services:
       - _APP_LOGGING_FORMAT
 
   appwrite-task-maintenance:
-    image: appwrite/appwrite:2.7.0
+    image: appwrite/appwrite:2.8.0
     entrypoint: maintenance
     <<: *x-logging
     restart: unless-stopped
@@ -671,11 +737,12 @@ services:
       - _APP_MAINTENANCE_RETENTION_AUDIT
       - _APP_MAINTENANCE_RETENTION_AUDIT_CONSOLE
       - _APP_MAINTENANCE_RETENTION_SCHEDULES
+      - _APP_MAINTENANCE_RETENTION_RENDITION
       - _APP_MAINTENANCE_RETENTION_ALERTS
       - _APP_LOGGING_FORMAT
 
   appwrite-task-interval:
-    image: appwrite/appwrite:2.7.0
+    image: appwrite/appwrite:2.8.0
     entrypoint: interval
     <<: *x-logging
     restart: unless-stopped
@@ -733,13 +800,17 @@ services:
   #   1. uncomment the _APP_REVIEWS_* variables in template.toml (this enables
   #      the /v1/reviews API and generates the shared secret);
   #   2. uncomment this service;
-  #   3. set _APP_REVIEWS_AI_GATEWAY_KEY, otherwise no review ever runs.
-  # appwrite-hansi:
-  #   image: ghcr.io/appwrite/hansi:0.4.2
+  #   3. set _APP_REVIEWS_AI_KEY (and _APP_REVIEWS_AI_BASE_URL for a non-default
+  #      provider), otherwise no review ever runs.
+  # appwrite-reviews:
+  #   image: ghcr.io/appwrite/hansi:0.6.12
   #   <<: *x-logging
   #   restart: unless-stopped
   #   # A stopped review is not redelivered for about a day, so a running one gets time to finish.
   #   stop_grace_period: 16m
+  #   # Reaches a model served on the host, such as Ollama, on Linux too.
+  #   extra_hosts:
+  #     - host.docker.internal:host-gateway
   #   depends_on:
   #     redis:
   #       condition: service_healthy
@@ -754,7 +825,8 @@ services:
   #     - HANSI_SHUTDOWN_TIMEOUT=900
   #     - HANSI_REVIEW_MODEL=${_APP_REVIEWS_MODEL}
   #     - HANSI_VERIFY_MODEL=${_APP_REVIEWS_VERIFY_MODEL:-${_APP_REVIEWS_MODEL}}
-  #     - AI_GATEWAY_API_KEY=${_APP_REVIEWS_AI_GATEWAY_KEY}
+  #     - HANSI_AI_SECRET=${_APP_REVIEWS_AI_KEY}
+  #     - HANSI_AI_BASE_URL=${_APP_REVIEWS_AI_BASE_URL}
 
   appwrite-autogravity:
     image: ghcr.io/appwrite/autogravity:0.0.11
@@ -809,7 +881,7 @@ services:
       start_period: 30s
 
   openruntimes-executor:
-    image: openruntimes/executor:1.1.2
+    image: openruntimes/executor:1.3.10
     # The executor looks up its own container by hostname to join the runtimes network.
     hostname: openruntimes-executor
     <<: *x-logging
@@ -850,7 +922,7 @@ services:
       start_period: 5s
 
   orchestrator:
-    image: ghcr.io/open-runtimes/orchestrator/orchestrator:4.0.0
+    image: ghcr.io/open-runtimes/orchestrator/orchestrator:5.0.0
     hostname: orchestrator
     <<: *x-logging
     restart: unless-stopped
@@ -863,6 +935,9 @@ services:
       # It only exists in standard deployments, hence isolated = false in template.toml.
       - ORCHESTRATOR_NETWORK=${COMPOSE_PROJECT_NAME:-appwrite}_default
       - DOCKER_NETWORK=${COMPOSE_PROJECT_NAME:-appwrite}_default
+      # The key appwrite authenticates with; v5 refuses to start without one.
+      - API_KEY=${_APP_JOBS_SECRET}
+      - ALLOWED_VOLUMES=${COMPOSE_PROJECT_NAME:-appwrite}_appwrite-builds
       - ARTIFACT_ENDPOINT=http://orchestrator:8080
       - S3_ENDPOINT=${_APP_STORAGE_S3_ENDPOINT:-}
       - S3_REGION=${_APP_STORAGE_S3_REGION:-us-east-1}
@@ -939,9 +1014,14 @@ services:
       retries: 12
       start_period: 10s
   mongodb:
-    image: mongo:8.2.5
+    image: mongo:8.3.17
     <<: *x-logging
     restart: unless-stopped
+    # WiredTiger keeps a file open per collection and index.
+    ulimits:
+      nofile:
+        soft: 262144
+        hard: 262144
     volumes:
       - appwrite-mongodb:/data/db
       - appwrite-mongodb-keyfile:/data/keyfile
@@ -981,7 +1061,7 @@ services:
 
   # Embeddings API (optional, resource heavy): set _APP_EMBEDDING=enabled and uncomment.
   # appwrite-embedding:
-  #   image: appwrite/embedding:0.3.1
+  #   image: appwrite/embedding:0.4.0
   #   <<: *x-logging
   #   restart: unless-stopped
   #   environment:
@@ -1012,4 +1092,6 @@ volumes:
   appwrite-mariadb:
   appwrite-mongodb:
   appwrite-mongodb-keyfile:
+  appwrite-videos:
+  appwrite-videos-tmp:
   # appwrite-models:

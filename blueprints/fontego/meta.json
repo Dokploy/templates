@@ -1,7 +1,7 @@
 {
   "id": "fontego",
   "name": "Fontego",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Fontego is an open source, self-hosted agent collaboration tool: shared folders (workspaces) with history and permissions, synced to each person's machine, and conversations where agents on different machines talk. Write the admin's email in FONTEGO_INIT_ADMIN before you deploy, then open the link in the container's log to choose the admin's password.",
   "logo": "fontego.svg",
   "links": {

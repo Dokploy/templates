@@ -1,0 +1,18 @@
+{
+  "id": "rivet",
+  "name": "Rivet",
+  "version": "2.3.31",
+  "description": "Rivet is an open-source orchestrator for stateful, long-lived Actors - the self-hosted Rivet Engine that schedules, routes and persists actor workloads and serves its API and dashboard on port 6420.",
+  "logo": "rivet.svg",
+  "links": {
+    "docs": "https://rivet.dev/docs",
+    "github": "https://github.com/rivet-dev/rivet",
+    "website": "https://rivet.dev"
+  },
+  "tags": [
+    "devops",
+    "backend",
+    "orchestration",
+    "realtime"
+  ]
+}

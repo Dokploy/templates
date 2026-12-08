@@ -1,0 +1,12 @@
+services:
+  veerswap-mcp:
+    image: node:20-alpine
+    restart: unless-stopped
+    command:
+      - sh
+      - -c
+      - npx -y supergateway --stdio 'npx -y @veerswap/mcp-server' --port 8000 --baseUrl $${BASE_URL:-http://localhost:8000} --healthEndpoint /healthz --cors
+    environment:
+      - BASE_URL=${BASE_URL}
+    expose:
+      - "8000"

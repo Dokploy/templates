@@ -1,6 +1,6 @@
 services:
   gathergate:
-    image: ghcr.io/faas19/gathergate:1.1.1
+    image: ghcr.io/faas19/gathergate:latest
     user: "1000:1000"
     restart: unless-stopped
     expose:

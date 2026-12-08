@@ -1,0 +1,22 @@
+services:
+  transmission:
+    image: linuxserver/transmission:4.0.6
+    restart: unless-stopped
+    expose:
+      - "9091"
+      - "51413"
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=Africa/Cairo
+      - USER=${TRANSMISSION_USER}
+      - PASS=${TRANSMISSION_PASSWORD}
+    volumes:
+      - config:/config
+      - downloads:/downloads
+      - watch:/watch
+
+volumes:
+  config:
+  downloads:
+  watch:

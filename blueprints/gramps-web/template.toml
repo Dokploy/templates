@@ -1,0 +1,14 @@
+[variables]
+main_domain = "${domain}"
+secret_key = "${password:32}"
+
+[config]
+env = [
+  "GRAMPSWEB_SECRET_KEY=${secret_key}",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "gramps-web"
+port = 5000
+host = "${main_domain}"

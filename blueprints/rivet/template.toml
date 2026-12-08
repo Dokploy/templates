@@ -1,0 +1,14 @@
+[variables]
+main_domain = "${domain}"
+admin_token = "${password:32}"
+
+[config]
+env = [
+  "RIVET_ADMIN_TOKEN=${admin_token}",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "rivet"
+port = 6420
+host = "${main_domain}"

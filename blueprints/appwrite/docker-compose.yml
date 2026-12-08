@@ -274,7 +274,7 @@ services:
       - _APP_PWNED_PASSWORDS_DSN
 
   appwrite-console:
-    image: appwrite/new:1.2.400-self-hosted
+    image: appwrite/new:1.2.401-self-hosted
     <<: *x-logging
     restart: unless-stopped
     environment:

@@ -1,0 +1,23 @@
+{
+  "id": "semantius",
+  "name": "Semantius",
+  "version": "latest",
+  "description": "Semantius brings the configurable data model of platforms like Salesforce, Dataverse or ServiceNow into your own PostgreSQL: custom objects, fields, permissions and validation rules, defined at runtime and enforced by Postgres itself.",
+  "logo": "semantius.svg",
+  "links": {
+    "github": "https://github.com/semantius/semantius-self-hosted",
+    "website": "https://semantius.com",
+    "docs": "https://github.com/semantius/semantius-self-hosted"
+  },
+  "tags": [
+    "postgres",
+    "postgrest",
+    "data-platform",
+    "low-code",
+    "no-code",
+    "admin"
+  ],
+  "seoTitle": "Self-Host Semantius Operational Data Platform in minutes",
+  "seoDescription": "Bring Salesforce-style configurable data models to PostgreSQL: runtime custom objects, fields, permissions, and validation rules enforced by Postgres.",
+  "newConfig": true
+}

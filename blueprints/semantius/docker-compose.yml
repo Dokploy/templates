@@ -1,0 +1,1389 @@
+# The Semantius stack: PostgreSQL with the pg_semantius extension, a PostgREST
+# HTTP API, its OpenAPI docs, the web app, and a bundled OIDC/OAuth identity
+# provider — all behind one Caddy front door.
+
+# ROUTING. Attach your domain to the `semantius` service on port 80 — it is the
+# only way in, and it fans out internally:
+#   /              the web app            /idp/*         the identity provider
+#   /rest/*        the API                /.well-known/* its discovery documents
+#   /api-docs/*    the API docs           /gateway/*     the API, via the idp's
+#                                                        authenticating proxy
+
+# REQUIRED ENVIRONMENT — everything else has a working default:
+#   POSTGRES_PASSWORD                 the database superuser
+#   SEMANTIUS_AUTHENTICATOR_PASSWORD  the login the API uses
+#   IDP_SECRET                        signs the identity provider's sessions and
+#                                     encrypts its JWT signing keys — >= 32
+#                                     random bytes, set BEFORE first boot
+#                                     (changing it later logs everyone out and
+#                                     makes the stored signing keys
+#                                     undecryptable)
+# The two passwords must be URL-safe (no `@ : / ? #` or spaces) — they are
+# spliced into connection strings. Importing this as a template generates all
+# three for you.
+
+# FIRST RUN. No account exists yet, and there is nothing special to visit: open
+# the deployment and the app's sign-in bounce lands on the setup page, which
+# stands in for the login page until somebody completes it. Whoever does becomes
+# the first administrator. Once you have your real domain, set IDP_BASE_URL to
+# it (plus /idp), the base of every e-mail link, and PUBLIC_API_URL (plus
+# /gateway/rest), the host the API docs' "Test Request" calls.
+
+# REQUIRES docker compose >= 2.23.1 on the target server (inline configs.content).
+
+# GENERATED — edits here apply to this deployment only and are lost on the next
+# import. The source is github.com/semantius/semantius-self-hosted; this file is
+# built from it by scripts/build.mjs.
+
+
+name: semantius
+
+services:
+  # --- PostgreSQL 18 + extension --------------------------------------------
+  postgres:
+    # Self-contained image: PostgreSQL 18 with the extension INSTALLED, plus
+    # pg_hba, the roles, the authenticator LOGIN, and an optional Northwind demo
+    # module all baked in. NOTHING is mounted from the host — this stack is just
+    # this compose file + .env (a copy-paste Dokploy template). It is pulled from
+    # GHCR; pin the version via SEMANTIUS_DB_VERSION. The image is built from
+    # docker-postgres/ in github.com/semantius/semantius.
+    image: ghcr.io/semantius/postgres:${SEMANTIUS_DB_VERSION:-latest}
+    # `missing` here, unlike every other service: up.sh/create.sh pull this image
+    # explicitly, so that `--no-pull` can run a DB image you built and tagged
+    # yourself. The Dokploy variant defaults this to `always`: Dokploy runs only
+    # `docker compose up`, never up.sh, and with `missing` a deployment would keep
+    # whatever `latest` the server cached long ago, even across a delete and
+    # re-import.
+    pull_policy: ${DB_PULL_POLICY:-always}
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-semantius}
+      # Read by the image's baked 20-authenticator-login.sh AND by PostgREST below
+      # (PGRST_DB_URI) — keep the two in sync. No default, like the other two
+      # secrets: a fallback here would let a deployment that simply FORGOT this
+      # variable boot on a published password instead of refusing to start.
+      SEMANTIUS_AUTHENTICATOR_PASSWORD: ${SEMANTIUS_AUTHENTICATOR_PASSWORD:?set SEMANTIUS_AUTHENTICATOR_PASSWORD in .env (./setup-env.sh generates one)}
+      # Set to any value (e.g. TRUE) to load the optional Northwind demo module on
+      # first init (the image's baked 40-nwind.sh). Leave unset for an empty DB.
+      # Only takes effect on a FRESH data volume — init scripts run once.
+      NWIND: ${NWIND:-}
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      # `-h 127.0.0.1` FORCES A TCP CHECK, and that is the whole point. A bare
+      # `pg_isready` talks over the unix socket, which starts answering during the
+      # image's FIRST-INIT phase — while the server runs with listen_addresses=''
+      # and refuses every TCP client. On a fresh volume that gap is over a minute,
+      # and `depends_on: service_healthy` hands it to services that then fail to
+      # connect (PostgREST survives it by retrying in a loop; the idp does not).
+      # start_period covers the init — extension install, roles, the optional
+      # NWIND load — without those failures counting toward `retries`.
+      test: [ "CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d ${POSTGRES_DB:-semantius}" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 180s
+
+  # --- PgBouncer (pooled endpoint for external apps + the idp) ---------------
+  # Transaction-pooled endpoint, for transaction-pooling-safe usage only (the SET
+  # LOCAL ROLE pattern, see "PgBouncer" in docs/architecture.md of the semantius-self-hosted repository).
+  # It pools TWO logins:
+  #   `semantius_authenticator`  external apps talking SQL directly, on the
+  #                              published PGBOUNCER_PORT;
+  #   `postgres`                 the RUNTIME connection of the bundled idp below
+  #                              (its DATABASE_URL). The idp's startup, migrations,
+  #                              CLI and cleanup job hold SESSION advisory locks,
+  #                              which do not survive a pooler — those use
+  #                              DATABASE_URL_ADMIN, direct to postgres:5432.
+  # PostgREST still connects to postgres directly as well: it needs LISTEN/NOTIFY
+  # (PGRST_DB_CHANNEL), which transaction pooling does not support.
+  #
+  # DATABASE_URLS (plural) is edoburu/pgbouncer's MULTI-USER form: the entrypoint
+  # parses each comma-separated URL and appends one userlist.txt entry per distinct
+  # user — env only, no mounted userlist to keep in step. Two caveats it earns:
+  # that parser is naive (grep/cut), so every password spliced in here must be
+  # URL-SAFE (no @ : / ? # or spaces); and both URLs name the same database, so
+  # `[databases]` gets a duplicate key — harmless, the two entries differ only in
+  # `auth_user`, which goes unused once both users are in the userlist.
+  pgbouncer:
+    image: edoburu/pgbouncer:latest
+    pull_policy: always
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URLS: "postgres://semantius_authenticator:${SEMANTIUS_AUTHENTICATOR_PASSWORD:?set SEMANTIUS_AUTHENTICATOR_PASSWORD in .env (./setup-env.sh generates one)}@postgres:5432/${POSTGRES_DB:-semantius},postgres://postgres:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-semantius}"
+      AUTH_TYPE: scram-sha-256
+      POOL_MODE: transaction
+      MAX_CLIENT_CONN: "200"
+      DEFAULT_POOL_SIZE: "20"
+      # PgBouncer REJECTS a startup parameter it does not know, with a FATAL
+      # "unsupported startup parameter"; listing one here makes it ignore the
+      # parameter instead of the connection. `search_path` is on the list because
+      # the idp's driver sends one as a best-effort convenience — every query it
+      # emits is schema-qualified, so dropping it changes nothing — and without
+      # this every idp query through the pooler dies at connect. The image's own
+      # default is `extra_float_digits` alone, so it has to be repeated here.
+      IGNORE_STARTUP_PARAMETERS: extra_float_digits,search_path
+
+  # --- Identity provider (the bundled OIDC/OAuth issuer) ---------------------
+  # semantius-idp: this stack's DEFAULT issuer. It signs the bearer tokens the SPA
+  # sends and publishes the JWKS PostgREST validates them against, so the stack
+  # owns its whole auth story out of the box — no external IdP, no public throwaway
+  # test issuer.
+  #
+  # MOUNTED AT /idp on the Caddy front door (see ../Caddyfile), and the prefix is
+  # NOT stripped: `server.baseUrl` in semantius-idp-config/config.jsonc carries it, and every
+  # link, cookie Path, e-mail URL and redirect the idp emits derives from that one
+  # value. Its discovery documents are ALSO served from the ORIGIN ROOT
+  # (/.well-known/*), because a client handed the issuer <origin>/idp looks for
+  # metadata there and never under the mount path (RFC 8414 §3.1).
+  #
+  # SHARES this stack's Postgres, in its own `idp` schema, and migrates itself on
+  # boot. Two connection strings, both as the `postgres` superuser for now:
+  #   DATABASE_URL        runtime traffic, THROUGH pgbouncer. Safe under transaction
+  #                       pooling: the idp's driver disables prepared statements and
+  #                       schema-qualifies every query.
+  #   DATABASE_URL_ADMIN  DIRECT to postgres:5432 — startup, migrations, the CLI and
+  #                       the cleanup job hold SESSION advisory locks, which a
+  #                       transaction pooler does not preserve.
+  #
+  # CONFIG is the sibling ./semantius-idp-config/ (config.jsonc + oauth_clients.jsonc), bind
+  # mounted READ-ONLY: the container never writes its own configuration, so
+  # "restart to apply" is a property of the mount rather than a promise in the
+  # documentation. The `${env:...}` placeholders inside those files resolve from
+  # the environment below.
+  #
+  # FIRST RUN: no bootstrap account, and no password in the environment. Nothing
+  # to visit here either — open the SPA at the front door and its sign-in bounce
+  # lands on the setup page for as long as the user table is empty (the idp
+  # redirects /idp/login there), and whoever completes it becomes the first
+  # administrator.
+  idp:
+    # Tags this service as part of the `bundled-idp` feature. Compose ignores
+    # `x-` keys, so the local stack does not notice; the variant build removes
+    # every node carrying a feature it was told to drop, and strips the key from
+    # the ones that stay. See scripts/build.mjs.
+    image: ghcr.io/semantius/semantius-idp:${SEMANTIUS_IDP_VERSION:-latest}
+    # `always` keeps a released tag honest — it is re-pulled on every create/up.
+    # A LOCALLY BUILT image needs `missing`, or the pull clobbers it with the
+    # registry's copy of the same tag (or fails, when the tag was never pushed).
+    pull_policy: ${IDP_PULL_POLICY:-always}
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        # service_healthy, not merely started: the idp migrates on boot, and a
+        # migration against a Postgres still running initdb fails the whole start.
+        condition: service_healthy
+      pgbouncer:
+        condition: service_started
+    environment:
+      # Where the config files live INSIDE the container (the mount below). Pinned
+      # here rather than defaulted, so a host IDP_CONFIG_DIR naming a host path
+      # cannot send the container looking for a directory that does not exist in it.
+      IDP_CONFIG_DIR: /config
+      # Every idp table — drizzle's migration bookkeeping included — lives in this
+      # schema. Nothing is created in `public`, so nothing can collide with
+      # pg_semantius's own objects.
+      IDP_SCHEMA_NAME: idp
+      # THE ISSUER: scheme + host[:port] + the /idp mount path, no trailing slash.
+      # Everything absolute the idp emits derives from this — with
+      # IDP_DYNAMIC_ISSUER below, everything except E-MAIL LINKS follows the
+      # request host instead. Going live, set
+      # IDP_BASE_URL=https://yourdomain.com/idp in .env (still required for
+      # e-mail links even with the dynamic issuer on).
+      IDP_BASE_URL: ${IDP_BASE_URL:-http://localhost:${WEB_PORT:-3000}/idp}
+      # The default `aud` of its access tokens (jwt.audience in config.jsonc
+      # reads this). A FIXED URI, deliberately independent of the issuer host so
+      # tokens verify the same on every domain the stack is reached on; the
+      # SPA's VITE_OAUTH_AUDIENCE below defaults to the same value, which keeps
+      # the two sides in sync. (Seeding pg_semantius's `_settings.jwt_aud`? Seed
+      # it with EXACTLY this value.)
+      IDP_JWT_AUDIENCE: ${IDP_JWT_AUDIENCE:-semantius://api}
+      # What the healthcheck below probes. Two things about this URL:
+      #
+      # /readyz, NOT /healthz. /healthz is liveness — "the process is up" — and it
+      # answers 200 while the database is still refusing connections. jwks-fetch
+      # waits on THIS service being healthy before downloading the signing keys, so
+      # a liveness probe lets it fire at an idp that 500s, and a one-shot container
+      # that fails is a failed `create`. /readyz checks config, database,
+      # migrations AND the signing key — which is exactly the precondition.
+      #
+      # It must carry the SAME path prefix as IDP_BASE_URL: under a sub-path
+      # /readyz sits at /idp/readyz, and a probe of the origin root would report a
+      # perfectly healthy container as failing.
+      IDP_HEALTH_URL: http://127.0.0.1:3000/idp/readyz
+      # Signs sessions AND encrypts the JWT signing keys at rest. Rotating it logs
+      # everyone out and makes the stored signing keys undecryptable — read
+      # "Changing secrets" in docs/operations.md of the semantius-self-hosted repository
+      # before you do. >= 32 random bytes:
+      # `openssl rand -base64 48`.
+      IDP_SECRET: ${IDP_SECRET:?set IDP_SECRET in .env (openssl rand -base64 48)}
+      # Runtime pooled / admin direct, as described above. The password is spliced
+      # into a URL, so POSTGRES_PASSWORD must be URL-safe.
+      DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@pgbouncer:5432/${POSTGRES_DB:-semantius}
+      DATABASE_URL_ADMIN: postgres://postgres:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-semantius}
+      # ORIGIN of the web app — no path, no trailing slash.
+      # semantius-idp-config/oauth_clients.jsonc builds the SPA's redirect URIs from it, and
+      # those are matched EXACTLY, so it has to be the origin the browser really uses.
+      # It MAY carry the idp's `{host}` template (PUBLIC_WEB_ORIGIN=https://{host}),
+      # which the idp expands per request to the host the browser is on — that is
+      # what the Dokploy variant sets, so a domain attached after deploy works
+      # without an env edit. Requires IDP_DYNAMIC_ISSUER=true below.
+      PUBLIC_WEB_ORIGIN: ${PUBLIC_WEB_ORIGIN:-http://localhost:${WEB_PORT:-3000}}
+      # Derive the ISSUER per request from the host the request arrived on,
+      # instead of always answering with IDP_BASE_URL. Default OFF, and off is
+      # the safe answer: turn it on ONLY when every hop in front of the idp
+      # (1) overwrites X-Forwarded-Host with the host it matched, (2) forwards
+      # only Hosts matching a configured route, (3) serves a CLOSED set of host
+      # values, and (4) nothing reaches the container around that edge. Dokploy's
+      # Traefik satisfies all four (the generated variant turns this on); this
+      # stack's own Caddy on a bare SITE_ADDRESS=<domain> does NOT — it answers
+      # every Host — so leave it off there. E-mail links always stay on
+      # IDP_BASE_URL by design, whatever this is set to.
+      IDP_DYNAMIC_ISSUER: ${IDP_DYNAMIC_ISSUER:-false}
+      # Optional. Without it the idp runs DEGRADED: password reset, e-mail
+      # verification and every notification are disabled and hidden in the UI (and
+      # auth.requireEmailVerification is forced off). Fine locally, where an admin
+      # creates the accounts; set it for anything people depend on.
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+    tmpfs:
+      - /tmp:mode=1777,size=64m
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    # Longer than the idp's own drain (server.shutdownTimeoutSeconds, 10s by
+    # default), or Docker kills the process in the middle of the thing that exists
+    # to avoid being killed in the middle.
+    stop_grace_period: 30s
+    healthcheck:
+      # The image is a Bun runtime with no shell utilities in it — no curl, no wget.
+      test: [ "CMD", "bun", "-e", "const r = await fetch(process.env.IDP_HEALTH_URL); process.exit(r.ok ? 0 : 1)" ]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      # Generous, because a FIRST boot is a schema creation, a full migration run
+      # and an ES256 key generation before /readyz can answer — and because these
+      # failures are what `create` would report as "dependency failed to start".
+      start_period: 90s
+    # Embedded from ../../semantius-idp-config/config.jsonc, ../../semantius-idp-config/oauth_clients.jsonc at build time —
+    # a blueprint is one file, so it carries no bind mounts. Edit the source and
+    # regenerate; restart the service to apply a change.
+
+    # An inline config is written into the container filesystem, so this service
+    # cannot also be `read_only` — it is dropped in this generated variant and
+    # nowhere else. cap_drop, no-new-privileges and the tmpfs are unchanged.
+    configs:
+      - source: idp_config
+        target: /config/config.jsonc
+      - source: idp_oauth_clients
+        target: /config/oauth_clients.jsonc
+
+  # --- One-shot: fetch the issuer JWKS to a file PostgREST can read ----------
+  # PostgREST CANNOT fetch a JWKS from a URL; jwt-secret only takes inline JSON or
+  # @/path/to/file. So fetch it once at startup into the shared `jwks` volume.
+  # Runs as root (user 0:0) so it can write to the fresh named volume (owned by
+  # root); curl writes jwks.json world-readable, so PostgREST (a different user)
+  # can read it.
+  #
+  # KEYS URL: JWKS_URL, when set, is fetched directly.
+  # It DEFAULTS to the bundled
+  # idp reached IN-NETWORK (http://idp:3000/idp/.well-known/jwks.json) —
+  # deliberately explicit rather than derived, because the `jwks_uri` the idp
+  # advertises is built from its PUBLIC baseUrl (localhost:WEB_PORT), an address
+  # this container cannot resolve.
+  #
+  # For an EXTERNAL issuer, set JWKS_URL empty and VITE_OAUTH_CONFIG to that
+  # issuer's discovery URL:
+  # An empty JWKS_URL makes this service DERIVE the keys
+  # URL from the discovery document's `jwks_uri`, so the issuer is named once.
+  #
+  # LIMITATION: fetched ONCE per start. When the issuer ROTATES signing keys, tokens
+  # signed by a new key fail until this is re-run AND PostgREST is restarted to
+  # re-read the file — do both with ./jwks-refresh.sh (.cmd). A restart, not
+  # a reload signal, is required: the key comes from the PGRST_JWT_SECRET env var,
+  # which PostgREST does not re-read on a config reload. Most IdPs rotate slowly, so
+  # on demand is enough; schedule the refresh (daily cron) for a fast-rotating IdP.
+  # Fail-closed: if the issuer/discovery is unreachable, this exits non-zero and
+  # PostgREST won't start (its depends_on service_completed_successfully).
+  jwks-fetch:
+    image: curlimages/curl:latest
+    pull_policy: always
+    user: "0:0"
+    restart: "no"
+    depends_on:
+      idp:
+        # The default JWKS_URL points at the idp, so it has to be serving keys
+        # before this runs. Harmless when the two vars below name an external
+        # issuer — the idp is part of the stack either way.
+        condition: service_healthy
+    environment:
+      # Defaults to the bundled idp, in-network. `-` and NOT `:-`, deliberately:
+      # the default applies only when JWKS_URL is UNSET, so an EMPTY `JWKS_URL=`
+      # in .env survives as empty and selects the derive-from-discovery path
+      # below. With `:-` an empty value would silently take the default back and
+      # the external-issuer route would be unreachable.
+      JWKS_URL: ${JWKS_URL-http://idp:3000/idp/.well-known/jwks.json}
+      # Only consulted when JWKS_URL is empty — the external-issuer path, where
+      # .env sets VITE_OAUTH_CONFIG to that issuer's discovery URL. Here it must
+      # be ABSOLUTE: this container curls it directly, so the relative default
+      # the `nginx` service uses (resolved by the browser) is meaningless to it.
+      # The absolute fallback below is therefore kept, even though it names the
+      # front door's host-side address — it only fires on the misconfiguration
+      # "JWKS_URL emptied but no discovery URL set", where failing the fetch
+      # loudly is the job.
+      VITE_OAUTH_CONFIG: ${VITE_OAUTH_CONFIG:-http://localhost:${WEB_PORT:-3000}/.well-known/openid-configuration}
+    volumes:
+      - jwks:/jwks
+    entrypoint:
+      - "sh"
+      - "-c"
+      - |
+        set -e
+        url="$${JWKS_URL}"
+        if [ -z "$${url}" ]; then
+          if [ -z "$${VITE_OAUTH_CONFIG}" ]; then
+            echo "ERROR: set JWKS_URL, or VITE_OAUTH_CONFIG (the issuer's ABSOLUTE OIDC discovery URL — this container fetches it directly, so a relative value cannot work here)." >&2
+            exit 1
+          fi
+          echo "JWKS_URL empty — discovering jwks_uri from $${VITE_OAUTH_CONFIG} ..."
+          url="$$(curl -fsS --retry 5 --retry-connrefused --retry-all-errors "$${VITE_OAUTH_CONFIG}" \
+                  | tr -d '[:space:]' | sed 's/.*"jwks_uri":"//; s/".*//')"
+          case "$${url}" in
+            http://*|https://*) echo "Discovered jwks_uri: $${url}" ;;
+            *) echo "ERROR: no jwks_uri in the discovery document at $${VITE_OAUTH_CONFIG} — is that an ABSOLUTE URL this container can fetch? (A relative discovery URL only works for the browser.)" >&2; exit 1 ;;
+          esac
+        fi
+        echo "Fetching JWKS from $${url} ..."
+        # --retry-all-errors as well as --retry-connrefused: an issuer that is
+        # listening but not yet able to serve keys answers 500, and without this
+        # curl retries the connection failure but not the HTTP error.
+        curl -fsS --retry 5 --retry-connrefused --retry-all-errors "$${url}" -o /jwks/jwks.json
+        echo "JWKS written to /jwks/jwks.json:"
+        cat /jwks/jwks.json
+
+  # --- PostgREST -------------------------------------------------------------
+  postgrest:
+    image: postgrest/postgrest:latest
+    pull_policy: always
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      jwks-fetch:
+        condition: service_completed_successfully
+    environment:
+      # Connect as the authenticator; PostgREST SET ROLEs into authenticated/anon.
+      # Password must match SEMANTIUS_AUTHENTICATOR_PASSWORD above.
+      PGRST_DB_URI: "postgres://semantius_authenticator:${SEMANTIUS_AUTHENTICATOR_PASSWORD:?set SEMANTIUS_AUTHENTICATOR_PASSWORD in .env (./setup-env.sh generates one)}@postgres:5432/${POSTGRES_DB:-semantius}"
+      PGRST_DB_SCHEMAS: "public"
+      PGRST_DB_ANON_ROLE: "anon"
+      # JWKS from a FILE (PostgREST can't take a URL). @-prefix = read from file.
+      PGRST_JWT_SECRET: "@/jwks/jwks.json"
+      # The JWT `role` claim selects the DB role (default claim key = .role). The
+      # bundled idp mints "role":"authenticated" into every access token (a static
+      # claim — `jwt.claims` in semantius-idp-config/config.jsonc), so it maps automatically;
+      # an external issuer has to be configured to emit the same claim.
+      #
+      # A VARIABLE because some issuers cannot emit a claim called `role` at all.
+      # Microsoft Entra ID is the case: `role` and `roles` are both in its
+      # restricted claim set, so an app role named `authenticated` arrives as
+      # "roles":["authenticated"] and the key has to be `.roles[0]`. Write the
+      # path with NO leading `$` — compose would try to interpolate it.
+      # pg_semantius reads the same array in rbac.uid() when a `role` claim is
+      # missing, so both ends of the token agree; that needs a SEMANTIUS_DB_VERSION
+      # carrying it (see variants/local-entra-idp/README.md).
+      PGRST_JWT_ROLE_CLAIM_KEY: "${PGRST_JWT_ROLE_CLAIM_KEY:-.role}"
+      # Emit the FULL OpenAPI spec regardless of the requesting role's privileges,
+      # so the token-less docs site sees every endpoint while `anon` still has no
+      # data access (locked down in init/12-anon-role.sh).
+      PGRST_OPENAPI_MODE: "ignore-privileges"
+      # Include securityDefinitions (JWT bearer, Authorization header) in the spec
+      # so the Scalar docs render an "Authentication" box for pasting a token.
+      # Sign in at /idp to get one, or use an API key against /gateway/rest.
+      PGRST_OPENAPI_SECURITY_ACTIVE: "true"
+      # Honour the CLI's `NOTIFY pgrst, 'reload schema'` after each migration.
+      PGRST_DB_CHANNEL_ENABLED: "true"
+      PGRST_DB_CHANNEL: "pgrst"
+      # Keep pooled connections warm through normal pauses. The 30 s default makes the
+      # next N requests after any pause (N = pooled connections) open fresh backends at
+      # ~290 ms each. 1800 matches db-pool-max-lifetime, so a higher value adds nothing.
+      PGRST_DB_POOL_MAX_IDLETIME: "${PGRST_DB_POOL_MAX_IDLETIME:-1800}"
+      PGRST_SERVER_PORT: "3000"
+      # The host the spec advertises to clients. Without this PostgREST emits its
+      # bind address (0.0.0.0:3000), so the docs' "Test Request" calls
+      # http://0.0.0.0:3000/... which the browser rejects (ERR_ADDRESS_INVALID).
+      # The browser resolves this URL, so it must be browser-reachable — NOT the
+      # in-network `postgrest` hostname. The default is this stack's OWN front door
+      # (the front door on WEB_PORT), on the route DOCS_API_ROUTE names.
+      # That is /gateway/rest — the idp's authenticating proxy — NOT the direct
+      # /rest one, because the gateway exchanges an `x-api-key` for a bearer
+      # token, so "Test Request" works with a key rather than a hand-minted JWT.
+      # Either route reaches the same PostgREST; only this advertised basePath
+      # decides which one the generated calls use.
+      # Going live, set PUBLIC_API_URL to the PUBLIC front-door URL INCLUDING
+      # that prefix. See .env.example.
+      #
+      # This value CANNOT be relative: PostgREST parses it into Swagger 2.0's
+      # separate host/basePath/schemes fields and treats a malformed value as
+      # fatal. (The Scalar docs' spec `url` below is a different setting with a
+      # RELATIVE default — the browser resolves that one.) So on a domain
+      # attached after deploy, the docs page loads but "Test Request" calls the
+      # host advertised HERE until PUBLIC_API_URL is updated.
+      # DOCS_API_ROUTE is the route the docs use, in ONE place: it is the inner
+      # default here and of DOCS_SPEC_URL on `scalar` below. A variant without
+      # the gateway sets it to /rest and both follow.
+      PGRST_OPENAPI_SERVER_PROXY_URI: "${PUBLIC_API_URL:-http://localhost:${WEB_PORT:-3000}${DOCS_API_ROUTE:-/gateway/rest}}"
+      # Empty by default: rbac.uid() enforces aud in-DB (same as bearer mode),
+      # and only when _settings.jwt_aud is seeded. Set this to one of the token's
+      # aud values to also check at this layer — cheaper, and it refuses the
+      # token before any database work happens.
+      #
+      # NOT optional for an issuer whose signing keys are shared between its
+      # tenants — Entra ID is one: nothing here validates `iss`, so without an
+      # audience check ANY token that issuer ever minted verifies against the
+      # JWKS this stack downloaded, including one minted in somebody else's
+      # tenant. The audience is then the only thing tying a token to YOUR
+      # registration. See variants/local-entra-idp/README.md.
+      PGRST_JWT_AUD: "${PGRST_JWT_AUD:-}"
+    volumes:
+      - jwks:/jwks:ro
+
+  # --- Scalar API reference (OpenAPI docs) -----------------------------------
+  # Renders PostgREST's Swagger 2.0 spec. The `url` is fetched by the BROWSER
+  # from the /api-docs/ page, so a RELATIVE default is exactly right: it resolves
+  # against whatever origin the docs are open on, which Caddy routes to the
+  # gateway on every host it fronts — a domain attached after deploy needs no
+  # edit for the docs to load. This is a DIFFERENT setting from
+  # PGRST_OPENAPI_SERVER_PROXY_URI above, which cannot be relative (PostgREST
+  # parses it into Swagger host/basePath) and therefore stays absolute — so on a
+  # freshly attached domain the spec loads here while "Test Request" still calls
+  # the host the spec advertises. Set DOCS_SPEC_URL only to point the docs at a
+  # spec somewhere else entirely.
+  # It goes through the idp gateway, so the browser's idp session cookie is
+  # enough to read the spec AND to try a call — no key to paste, which is the
+  # point of the gateway route rather than /rest.
+  #
+  # One more thing is needed for "Test Request" to work, and it lives in the
+  # ../Caddyfile: Scalar sends EVERY content type the spec declares in one Accept
+  # header, which makes PostgREST answer 406 PGRST116 on every multi-row endpoint.
+  # See the @pgrstDocsAccept rule there.
+  #
+  # Reached through the front door at /api-docs/ this is same-origin with the
+  # spec, so it does not depend on PostgREST's permissive CORS. No host port —
+  # the front door is the only route in.
+  scalar:
+    image: scalarapi/api-reference:latest
+    pull_policy: always
+    restart: unless-stopped
+    depends_on:
+      postgrest:
+        condition: service_started
+    environment:
+      API_REFERENCE_CONFIG: '{"sources":[{"url":"${DOCS_SPEC_URL:-${DOCS_API_ROUTE:-/gateway/rest}}/","title":"Semantius API"}]}'
+
+  # --- Web app -------------------------------------------------------------
+  # The web app: a static single-page build (nginx, container port 80). SPA ONLY — it does no
+  # proxying of its own; the `semantius` front door below routes /rest/* and /api-docs/*
+  # and falls through to here for everything else. Deliberately NOT published on a
+  # host port — reach it through the front door on WEB_PORT. Runtime config is generated
+  # into config.js at container start from the VITE_* env below (the image's
+  # gen-config.sh), so one image serves every environment.
+  nginx:
+    image: ghcr.io/semantius/semantius-app:${SEMANTIUS_APP_VERSION:-latest}
+    # Re-pull the tag on every create/up. Without this, compose only
+    # pulls when the image is missing locally, so create would keep running a stale
+    # cached SPA. `postgres` defaults to `missing` instead: up.sh pulls that one
+    # explicitly, so a locally built DB image survives --no-pull.
+    # Same escape hatch as the idp's IDP_PULL_POLICY: to run an image you built
+    # yourself (semantius-app's docker/build.sh tags `semantius-app:local`;
+    # retag it under the ghcr name), point SEMANTIUS_APP_VERSION at that tag
+    # AND set APP_PULL_POLICY=missing — otherwise the pull replaces your build
+    # with the registry's copy of the same tag, or fails outright on a tag
+    # never pushed.
+    pull_policy: ${APP_PULL_POLICY:-always}
+    restart: unless-stopped
+    environment:
+      # Same-origin API base: the browser calls http://<host>:${WEB_PORT}/rest/...
+      # and Caddy proxies /rest/* -> postgrest:3000 with the prefix stripped, so no
+      # CORS and no need to publish PostgREST's port. Doesn't change going live.
+      #
+      # The DIRECT route, not /gateway/rest: the SPA holds a real OAuth access
+      # token and has no use for the gateway's API-key exchange, so there is no
+      # reason to put a second proxy hop in front of every call it makes. The
+      # gateway route is for the docs and for key-holding scripts.
+      VITE_API_BASE_URL: /rest
+      # OIDC discovery URL + client id — the SPA resolves the OAuth endpoints from
+      # this at boot. Both default to the BUNDLED idp. The discovery default is
+      # RELATIVE on purpose: the SPA fetch()es it, so a relative URL resolves
+      # against window.location.origin — and Caddy serves the document from the
+      # origin root on EVERY host it fronts, so a domain attached after deploy
+      # discovers the issuer with no env edit. Replacing the issuer, point
+      # VITE_OAUTH_CONFIG at yours — ABSOLUTE, because the same variable also
+      # feeds jwks-fetch above, which curls it directly (and see JWKS_URL there).
+      VITE_OAUTH_CONFIG: ${VITE_OAUTH_CONFIG:-/.well-known/openid-configuration}
+      VITE_OAUTH_CLIENT_ID: ${VITE_OAUTH_CLIENT_ID:-public-client}
+      # The scopes the SPA asks for. EMPTY is right for the bundled idp: the SPA
+      # then derives them from the discovery document, which is exactly what its
+      # own issuer advertises. An external issuer usually needs the API named
+      # here — with Entra ID, a scope that does not include
+      # `api://<api-app-id>/<scope>` yields a Microsoft Graph token, whose
+      # signature this stack cannot verify. Include `offline_access` too, or
+      # every token expiry becomes a full-page redirect.
+      VITE_OAUTH_SCOPE: ${VITE_OAUTH_SCOPE:-}
+      # Where the SPA reads the signed-in user's name and e-mail. EMPTY means
+      # "take it from the discovery document", which is right for the bundled
+      # idp and WRONG for an issuer whose userinfo endpoint does not accept the
+      # token minted for THIS API: Entra ID advertises Microsoft Graph's
+      # endpoint, Graph refuses a token issued for your own API, and the SPA
+      # turns that refusal into a blocking error page. Pointing this at any
+      # same-origin URL that answers a GET with JSON is the stopgap until the
+      # app treats userinfo as optional and falls back to the id token (which
+      # carries `name` and `email` already). Overriding it here does NOT change
+      # who you are — identity comes from the access token's `sub`.
+      VITE_OAUTH_USERINFO_ENDPOINT: ${VITE_OAUTH_USERINFO_ENDPOINT:-}
+      # The RFC 8707 resource the SPA asks its access tokens to be issued FOR —
+      # it becomes their `aud`. LOAD-BEARING: the SPA always sends one, falling
+      # back to a built-in placeholder (`web://api`) when this is empty, and the
+      # idp rejects a resource it has never heard of with
+      # `invalid_target: requested resource not authorized` — a "Login Error" on
+      # the callback page and nothing in the SPA to explain it. So name the idp's
+      # registered default audience: the FIXED URI semantius://api (`jwt.audience`
+      # in semantius-idp-config/config.jsonc, same default). Fixed and host-independent on
+      # purpose — an audience derived from the issuer goes stale the moment a
+      # domain is attached after deploy, and an unregistered audience is exactly
+      # that bare "Login Error". Override BOTH sides together via
+      # IDP_JWT_AUDIENCE in .env; with an external issuer, set
+      # VITE_OAUTH_AUDIENCE alone to the audience that issuer expects — or to
+      # its issuer URL if it has no separate API audience.
+      # `-` and not `:-` again: an explicitly EMPTY VITE_OAUTH_AUDIENCE has to
+      # reach the SPA as empty, which is how you ask for its own built-in fallback.
+      VITE_OAUTH_AUDIENCE: ${VITE_OAUTH_AUDIENCE-${IDP_JWT_AUDIENCE:-semantius://api}}
+      # SINGLE SPACE — LOAD-BEARING, do not "tidy" it to "" or delete the line. The
+      # SPA's cloud control plane is opt-OUT: an UNSET **or EMPTY** value still
+      # activates it (the runtime-env reader ignores empty strings and falls through
+      # to the build-time default https://app.semantius.com), which sends the SPA to
+      # api.semantius.cloud for a tenant lookup -> blocking boot error when
+      # self-hosted. A whitespace value survives that filter and .trim()s to "" in
+      # the app -> true self-hosted mode (OAuth endpoints from VITE_OAUTH_CONFIG
+      # discovery, the API from VITE_API_BASE_URL).
+      VITE_CONTROL_PLANE_URL: " "
+      # Which built-in user menu the SPA renders: cloud | self_hosted | custom.
+      # UNSET OR EMPTY MEANS `cloud`, which shows the hosted account/billing
+      # entries that do not exist here — so this stack defaults to
+      # `self_hosted`, for the same reason VITE_CONTROL_PLANE_URL above is
+      # pinned. `custom` is the escape
+      # hatch and needs VITE_UI_CUSTOMIZER (a JSON user menu) set alongside it;
+      # any other value is a hard config error and the SPA refuses to boot.
+      # A VARIABLE, because `self_hosted` is only true while the bundled idp is
+      # part of the stack: that menu links to /idp/account and /idp/admin, and
+      # with an external issuer those routes are either gone or — worse, while
+      # the idp is still running — a SECOND identity with its own session
+      # cookie, which shows the wrong user and signs you out of the wrong
+      # system. The local-entra-idp variant sets `custom` with a VITE_UI_CUSTOMIZER
+      # menu instead. `Sign out` is rendered by the app itself and survives an
+      # empty menu.
+      VITE_BACKEND_TYPE: ${VITE_BACKEND_TYPE:-self_hosted}
+      # Only read when VITE_BACKEND_TYPE=custom (for the menu; its `locales` key
+      # is read either way). `{"user":{"menu":[]}}` is the minimal value: no
+      # extra entries, just the account chip and Sign out.
+      VITE_UI_CUSTOMIZER: ${VITE_UI_CUSTOMIZER:-}
+      # Ignore the image's baked demo placeholders so a missing var fails loudly
+      # instead of silently using .env.example defaults (e.g. your-postgrest-api.com).
+      ENV_FILE: /dev/null
+    healthcheck:
+      # busybox wget — the nginx:alpine base has no curl.
+      test: [ "CMD", "wget", "-q", "--spider", "http://127.0.0.1/" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # --- Caddy front door ------------------------------------------------------
+  # The single public entrypoint. Routes (see the sibling ./Caddyfile):
+  #   /              -> nginx:80        (the SPA)
+  #   /rest/*        -> postgrest:3000  (prefix stripped by handle_path)
+  #   /gateway/*     -> idp:3000        (the idp's authenticating proxy; /gateway/rest
+  #                                      fronts that same PostgREST)
+  #   /api-docs/*    -> scalar:8080     (prefix stripped by handle_path)
+  #   /idp/*         -> idp:3000        (prefix KEPT — it is part of the issuer URL)
+  #   /.well-known/* -> idp:3000        (rewritten under /idp: the issuer's metadata
+  #                                      has to live at the origin root)
+  #   /.well-known/semantius.json       (served from HERE, not proxied: the platform
+  #                                      discovery document semantius-cli configures
+  #                                      itself from)
+  # No depends_on: Caddy re-resolves upstream DNS per request, so an upstream that
+  # hasn't started yet is a brief 502 that self-heals — no start-order coupling.
+  semantius:
+    image: caddy:2-alpine
+    pull_policy: always
+    restart: unless-stopped
+    environment:
+      # ":80" = plain HTTP (local, or TLS terminated by Dokploy/Traefik in front).
+      # Set a bare domain in .env for Caddy auto-HTTPS on a bare VPS, then
+      # publish 80:80 + 443:443 instead of WEB_PORT in a
+      # docker-compose.override.yml — see "Going live" in docs/operations.md
+      # of the semantius-self-hosted repository.
+      SITE_ADDRESS: ${SITE_ADDRESS:-:80}
+      # The CIDRs whose X-Forwarded-* headers Caddy believes -- the proxy IN
+      # FRONT of it, and nothing else (see the Caddyfile's global block). The
+      # default trusts only loopback, i.e. nobody, which is right when Caddy is
+      # the edge. The Dokploy template sets Docker's address pools so Traefik
+      # is trusted and per-user throttling works there.
+      TRUSTED_PROXIES: ${TRUSTED_PROXIES:-127.0.0.1/32}
+      # --- the /.well-known/semantius.json document -------------------------
+      # Caddy substitutes these into the `respond` body in ./Caddyfile, and it
+      # reads them from its OWN process environment — .env alone does not reach
+      # it, which is why every field of that document needs a line HERE.
+      #
+      # Which issuer is behind this deployment: semantius | entra | custom.
+      # ADVISORY — it is published for logs and support messages and no client
+      # may branch on it. A per-variant default, so a bundled stack repointed at
+      # a foreign issuer (docs/identity-provider.md: "Using a different issuer") keeps saying
+      # `semantius` until you set this to `custom` by hand.
+      SEMANTIUS_IDP_TYPE: ${SEMANTIUS_IDP_TYPE:-semantius}
+      # The CLI's own OAuth client — NOT the SPA's. A public client with the
+      # loopback redirect URIs listed in the Caddyfile: registered for the
+      # bundled idp in semantius-idp-config/oauth_clients.jsonc, and created by
+      # setup-entra.ps1 in the Entra variant (where it has no default and the
+      # stack refuses to start without it).
+      CLI_OAUTH_CLIENT_ID: ${CLI_OAUTH_CLIENT_ID:-semantius-cli}
+      # The SAME issuer, scope and audience the SPA gets — deliberately the same
+      # three variables rather than CLI-specific twins, because a second set is
+      # a second thing to keep in sync. Defaults copied EXACTLY from the `nginx`
+      # service above, `-` vs `:-` included: an explicitly empty
+      # VITE_OAUTH_AUDIENCE has to stay empty.
+      VITE_OAUTH_CONFIG: ${VITE_OAUTH_CONFIG:-/.well-known/openid-configuration}
+      VITE_OAUTH_SCOPE: ${VITE_OAUTH_SCOPE:-}
+      VITE_OAUTH_AUDIENCE: ${VITE_OAUTH_AUDIENCE-${IDP_JWT_AUDIENCE:-semantius://api}}
+    volumes:
+      # Certificate/ACME store + autosaved config — only meaningful when
+      # SITE_ADDRESS is a real domain (auto-HTTPS); harmless otherwise.
+      - caddy_data:/data
+      - caddy_config:/config
+    # Embedded from ../../Caddyfile at build time —
+    # a blueprint is one file, so it carries no bind mounts. Edit the source and
+    # regenerate; restart the service to apply a change.
+    configs:
+      - source: semantius_caddyfile
+        target: /etc/caddy/Caddyfile
+
+volumes:
+  pgdata:
+  jwks:
+  caddy_data:
+  caddy_config:
+# The bind-mounted files, copied verbatim from the repository at build time.
+# `$` is escaped as `$$` so compose leaves the placeholders inside them alone —
+# each is resolved by its own reader, from that service's environment.
+# Needs docker compose >= 2.23.1 (inline `content:` support).
+configs:
+  idp_config:
+    content: |
+      // Configuration for the bundled `idp` service (semantius-idp) — this stack's
+      // default OIDC/OAuth issuer. Bind-mounted READ-ONLY at /config in the container.
+      //
+      // JSONC: comments and trailing commas are allowed. Any string value may carry a
+      // placeholder, substituted once before validation:
+      //
+      //   $${env:NAME}            required environment variable
+      //   $${env:NAME:-default}   with a default, also used when NAME is empty
+      //   $${file:/abs/path}      file contents, one trailing newline trimmed
+      //   $$$${                    a literal "$${"
+      //
+      // The environment those read comes from the `idp` service in
+      // ../docker-compose.yml, which fills it from ../.env.
+      //
+      // Read ONCE, at start-up: `docker compose restart idp` to apply a change (there
+      // is no hot reload, and SIGHUP is ignored).
+      //
+      // Only the keys this deployment actually decides are here; everything omitted
+      // keeps the idp's own default. The full reference is the table in
+      // semantius-idp/docs/configuration.md.
+      //
+      // The dokploy build (../build.sh) EMBEDS this file into the generated
+      // compose as a `configs:` entry — regenerate after every change.
+      {
+        "server": {
+          // THE ISSUER. Scheme + host[:port] + the /idp mount path, no trailing slash.
+          // Every absolute URL the idp emits — discovery, e-mail links, social
+          // callbacks — derives from this and never from the Host header. The cookie
+          // Path used to as well; since the idp's D97 it is `cookiePath` below.
+          // The default matches Caddy's default front door; going live, set
+          // IDP_BASE_URL=https://yourdomain.com/idp in .env.
+          "baseUrl": "$${env:IDP_BASE_URL:-http://localhost:3000/idp}",
+          "host": "0.0.0.0",
+          "port": 3000,
+
+          // The idp always sits behind this stack's Caddy front door, so honour its
+          // X-Forwarded-* (Caddy 2 sets them by default). `true` trusts the immediate
+          // upstream only.
+          "trustProxy": true,
+
+          // Derive the ISSUER (and every browser-facing URL except e-mail links) per
+          // request from the arriving host, instead of always from baseUrl. Default
+          // OFF; the compose default keeps it off. Safe ONLY when every hop in front
+          // of the idp (1) OVERWRITES X-Forwarded-Host with the host it matched,
+          // (2) forwards only Hosts matching a configured route, (3) serves a CLOSED
+          // set of host values, and (4) nothing reaches the container around that
+          // edge. Dokploy's Traefik satisfies all four and the generated variant sets
+          // IDP_DYNAMIC_ISSUER=true; a bare-SITE_ADDRESS Caddy deployment does NOT
+          // (it answers every Host). Distinct from trustProxy above, which asserts
+          // the hop INTO the idp and stays true in every variant of this stack.
+          "dynamicIssuer": "$${env:IDP_DYNAMIC_ISSUER:-false}",
+
+          // Left at the default `false`, which is right for both shipped cases: an
+          // https baseUrl in production, and http://localhost:3000/idp locally —
+          // localhost is exempt from the https requirement. Turn it on ONLY for a
+          // non-localhost http baseUrl, i.e. reaching a dev stack over a LAN IP
+          // (http://192.168.x.x:3000/idp). Never on a real deployment.
+          // "allowInsecureHttp": true,
+
+          // trustedOrigins is left out on purpose: empty trusts the address each
+          // request actually arrived on (its X-Forwarded-Host), which is what a
+          // deployment behind a proxy whose public URL is not known here needs.
+
+          // Session cookie scope (idp D97). Both are left at their defaults here and
+          // spelled out because the defaults are the reason /gateway works.
+          //
+          // cookiePath defaults to "/" — the WHOLE HOST, not the /idp mount. That is
+          // what lets Caddy serve the gateway at the origin root: a cookie scoped to
+          // /idp would not be sent to /gateway/*, and the idp treats a missing
+          // session as ANONYMOUS rather than as an error, so the calls would have
+          // quietly succeeded as nobody. Narrow it to "/idp" only if you want the
+          // session kept off the SPA, /rest/* and /api-docs/* on this origin — and
+          // then drop the /gateway route from the Caddyfile in the same change.
+          // "cookiePath": "/",
+          //
+          // cookieDomain is unset, which makes the cookie host-only. Set it to a
+          // registrable domain to share one session across its subdomains — every
+          // host under it can then read and set that session, so only across hosts
+          // you control.
+          // "cookieDomain": "example.com",
+
+          "shutdownTimeoutSeconds": 10
+        },
+
+        // Signs sessions AND encrypts the stored JWT signing keys. >= 32 random bytes:
+        // `openssl rand -base64 48`. Rotating it logs everyone out and makes the
+        // existing signing keys undecryptable — see "Changing secrets" in
+        // docs/operations.md of the semantius-self-hosted repository.
+        "secret": "$${env:IDP_SECRET}",
+
+        "database": {
+          // Runtime traffic, through this stack's pgbouncer (transaction pooling).
+          // Safe: the idp's driver disables prepared statements and schema-qualifies
+          // every query.
+          "url": "$${env:DATABASE_URL}",
+
+          // The direct, non-pooled endpoint — REQUIRED whenever `url` is pooled.
+          // Startup, migrations, the CLI and the cleanup job hold SESSION advisory
+          // locks, which do not survive a transaction-mode pooler, so this is the
+          // connection that must always work.
+          "directUrl": "$${env:DATABASE_URL_ADMIN}",
+
+          // Every idp table, drizzle's migration bookkeeping included, lives here.
+          // Nothing is created in `public`, so nothing collides with pg_semantius.
+          "schema": "idp",
+
+          // LOAD-BEARING. `ssl` defaults to `require` for any non-localhost host, and
+          // this stack's bundled Postgres speaks plain TCP inside the compose network
+          // — without this the idp cannot connect at all.
+          "ssl": "disable",
+
+          "poolMax": 10,
+          "connectTimeoutSeconds": 30,
+          // The idp owns its schema and migrates itself on boot; there is no separate
+          // migration step in this stack.
+          "migrateOnBoot": true
+        },
+
+        "site": {
+          "name": "Semantius",
+          // What /idp/admin/* calls itself. Branding only — the TOTP issuer label, the
+          // e-mails and every token claim stay on `site.name`.
+          "adminTitle": "User Manager",
+          "theme": "system",
+          "defaultLocale": "en-US"
+        },
+
+        // No API key ⇒ DEGRADED mode: password reset, e-mail verification and every
+        // notification are disabled and hidden in the UI, and
+        // auth.requireEmailVerification is forced false. That is the default here and
+        // it is fine for local dev, where an administrator creates the accounts. Set
+        // RESEND_API_KEY in .env (and a real `from`) for anything people depend on.
+        "email": {
+          "resend": { "apiKey": "$${env:RESEND_API_KEY:-}" },
+          "from": "Semantius <idp@example.com>"
+        },
+
+        "auth": {
+          // Where a completed sign-in lands when there is no OAuth continuation and no
+          // validated returnTo — the first-run setup page and a direct visit to
+          // /idp/login are exactly those cases. The idp's own default is "/account",
+          // its profile page, which is the wrong destination here: nobody signs in to
+          // this stack to look at the identity provider, they sign in to use the admin
+          // SPA. A CONFIGURED relative redirect is ORIGIN-relative (never re-based
+          // under /idp), so "/" is the SPA at the root of whatever host the user is
+          // on — which also keeps working on a domain attached after deploy, where an
+          // absolute URL built from a boot-time env would not.
+          "defaultRedirect": "/"
+        },
+
+        // Invite-only: administrators create users from /idp/admin. Self-registration
+        // is off for both password and social sign-up — an issuer that anyone can
+        // register with is exactly what replacing the public test issuer was for.
+        "signUp": {
+          "enabled": false,
+          "requireApproval": true,
+          "allowedEmailDomains": []
+        },
+
+        "jwt": {
+          // PostgREST validates ES256 and RS256 only.
+          "algorithm": "ES256",
+
+          // REQUIRED. The default RFC 8707 resource, applied when a client sends no
+          // `resource` parameter — it becomes the access token's `aud`. A FIXED URI,
+          // deliberately NOT derived from the issuer: with server.dynamicIssuer the
+          // issuer follows the request host, and an audience coupled to a base URL
+          // goes stale the moment a domain is attached after deploy (the SPA then
+          // requests an unregistered resource — `invalid_target`, surfacing as a bare
+          // "Login Error"). The SPA's VITE_OAUTH_AUDIENCE defaults to the same value
+          // via the same env var, keeping the two sides in sync. pg_semantius's
+          // rbac.uid() checks `aud` only when `_settings.jwt_aud` is seeded (off by
+          // default); if you seed it, seed it with EXACTLY this value.
+          "audience": "$${env:IDP_JWT_AUDIENCE:-semantius://api}",
+
+          // THIS is what makes PostgREST accept the token: a static `role` claim in
+          // every access token, which PostgREST reads (PGRST_JWT_ROLE_CLAIM_KEY=.role)
+          // and SET ROLEs into. Without it every request falls back to `anon` and gets
+          // "permission denied". A static claim belongs here and NOT in roles.jsonc —
+          // that file is the per-user role catalog, emitted as the `roles` array.
+          "claims": {
+            "role": "authenticated"
+          },
+          "claimsInIdToken": false,
+
+          "includeUserData": true,
+          "rotationInterval": "90d",
+
+          // TTL of the JWT from GET {baseUrl}/api/auth/token — the first-party session
+          // exchange, and the way to mint a token for curl from an API key.
+          "sessionToken": { "ttl": 3600 }
+        },
+
+        "oauth": {
+          "accessTokenTtl": "15m",
+          "idTokenTtl": "1h",
+          // Also how long a user has on the sign-in page, and again on the consent
+          // page, before the pending authorization expires (idp D130).
+          "codeTtl": "5m",
+          "refreshTokenTtl": "30d",
+          "refreshTokenMaxLifetime": "90d",
+          // A client in oauth_clients.jsonc may only reference scopes declared here.
+          "scopes": ["openid", "profile", "email", "offline_access"],
+          // RFC 9728 protected-resource metadata, served at
+          // /.well-known/oauth-protected-resource (idp FR-OIDC-18). This is the FIRST
+          // hop of the discovery walk `semantius login --host <host>` and every MCP
+          // client make: read this document, follow authorization_servers to the idp,
+          // then read its RFC 8414 metadata. Without the key the path 404s and the
+          // walk stops there (HOST_RESOLUTION_FAILED), although the idp itself is
+          // working perfectly.
+          //
+          // A PATH, not a URL: the published `resource` is this origin plus the path,
+          // so it tracks whatever host the request arrived on and stays consistent
+          // with the issuer named beside it — the pair a client compares
+          // byte-for-byte. `/rest` is PostgREST, the same upstream `handle_path
+          // /rest/*` proxies in the Caddyfile.
+          //
+          // `scopes` is left out (so `[]`). A client APPENDS scopes_supported to what
+          // it already requests and sends the result to /oauth2/authorize, where an
+          // unknown scope fails the login, so only add one that is in `scopes` above
+          // — the idp refuses to start otherwise.
+          "protectedResources": [{ "path": "/rest" }],
+
+          // The RFC 8628 device grant (idp FR-OIDC-19, D133): what `semantius login`
+          // uses on a box with no browser. It prints a code; the person opens
+          // {issuer}/device anywhere, signs in, and approves. Off by default in the
+          // idp, and needed on here for the `semantius-cli` client, which lists the
+          // grant in oauth_clients.jsonc — the idp refuses to start when a client
+          // lists it and this is off.
+          //
+          // NEEDS semantius-idp v0.6.9 or later: older images refuse this key at
+          // start-up. `latest` is fine; a SEMANTIUS_IDP_VERSION pinned below 0.6.9
+          // is not.
+          "deviceAuthorization": { "enabled": true },
+
+          // false: a client removed from oauth_clients.jsonc is disabled and its tokens
+          // revoked. true deletes its rows instead.
+          "reconcile": { "prune": false }
+        },
+
+        // --- authenticating reverse proxies ---------------------------------------
+        //
+        // `/idp/gateway/<name>/<rest>` streams every method to `<url>/<rest>`, and
+        // Caddy also serves it at the short root-level `/gateway/<name>/*` (see
+        // ../Caddyfile). A caller carrying `x-api-key` and no `Authorization` has the
+        // key exchanged for a session JWT — the same exchange GET /idp/api/auth/token
+        // performs — and the JWT injected as `Authorization: Bearer`. That is how a
+        // script holding only an API key reaches PostgREST, which validates bearer
+        // tokens against the JWKS. The exchange is cached for ten minutes, so a key
+        // revoked elsewhere keeps working for up to that long.
+        //
+        // THIS BLOCK IS THE SOURCE OF TRUTH: entries are reconciled into the `gateway`
+        // table on every boot, `oauth.reconcile.prune` above decides whether an entry
+        // removed from here is disabled or deleted, and the file owns `enabled` too —
+        // a config gateway is switched off by deleting it from this file, not on
+        // /idp/admin/gateways, which shows it read-only. A row added by hand on that
+        // page is marked `manual` and the sweep leaves it alone — until a config entry
+        // claims the same name, which adopts that row and makes it file-owned.
+        "gateways": {
+          // PostgREST, over the compose network: the SERVICE NAME and the CONTAINER
+          // port, which is also how Caddy addresses it. Not localhost — inside the
+          // idp container `localhost:3000` is the idp ITSELF (the request loops back
+          // to the origin root, where the base-path guard 307s it to /idp/...), and
+          // any other localhost port is nothing at all (connection refused, surfaced
+          // as `bad_gateway`). PostgREST has no host port either way; the compose
+          // network is the only route to it besides Caddy.
+          //
+          // Plain http, so a bearer token minted from a caller's API key crosses the
+          // network in clear. Acceptable because that network is private to this
+          // stack, but the idp cannot know that: a PRODUCTION start-up raises
+          // `gateway.insecure_upstream` for any non-localhost http upstream, this one
+          // included. The warning is expected here and is not a reason to put TLS
+          // between two containers on the same compose network.
+          //
+          // `requireAuth` is left at its default of false: a call carrying no
+          // credential is forwarded ANONYMOUSLY and PostgREST answers as `anon`, which
+          // for most tables is 42501 permission denied. Add `"requireAuth": true` to
+          // have the gateway refuse those outright instead of passing them on.
+          "rest": { "url": "http://postgrest:3000" }
+        },
+
+        "admin": {
+          // Holding any of these opens /idp/admin and the admin API. `admin` and
+          // `user` are the built-in catalog — this stack ships no roles.jsonc, so
+          // every name here must come from it.
+          "adminRoles": ["admin"],
+          "allowImpersonation": false,
+
+          // /idp/admin/database, a schema explorer and SQL console over THIS stack's
+          // Postgres — the same instance pg_semantius lives in, so it reads the whole
+          // cluster, not just the `idp` schema. "read-only" runs every statement in a
+          // READ ONLY transaction: one statement per run, 10 s timeout, 500 rows, each
+          // execution audited as `database.queried`. Useful here because this stack has
+          // no other SQL console (psql is not exposed) — but an administrator who can
+          // run SQL reads every row at rest, password hashes and session tokens
+          // included. Set "disabled" to remove the page and both endpoints; going live
+          // with untrusted administrators, do. "read-write" additionally commits.
+          "database": "read-only"
+        },
+
+        "apiKeys": {
+          // Per-user API keys at /idp/account/api-keys, exchangeable for a JWT at
+          // GET /idp/api/auth/token with an `x-api-key` header — the scripted-access
+          // path, and how you get a bearer token for curl without a browser.
+          "enabled": true,
+          "defaultExpiresIn": "365d",
+          "maxExpiresIn": "730d",
+          "tokenClientId": "idp",
+          "tokenTtl": 3600
+        },
+
+        "session": {
+          "expiresIn": "7d",
+          "updateAge": "1d",
+          "cookieCacheMinutes": 5,
+          "revokeOAuthTokensOnLogout": false
+        },
+
+        "twoFactor": { "enabled": true, "trustDeviceDays": 30 },
+
+        "rateLimit": { "enabled": true, "storage": "database" },
+
+        // `json` for anything that collects logs — `docker compose logs idp` here.
+        "logging": { "level": "info", "format": "json" },
+        "cleanup": { "intervalMinutes": 60 },
+        "audit": { "retentionDays": 90 }
+      }
+  idp_oauth_clients:
+    content: |
+      // OAuth clients of the bundled `idp` service. THIS FILE IS THE SOURCE OF TRUTH:
+      // at every start the idp validates it and reconciles it into the database under
+      // an advisory lock — missing clients are inserted, changed ones updated, and a
+      // client no longer listed here is DISABLED (its tokens and consents revoked), or
+      // deleted when `oauth.reconcile.prune` is true in config.jsonc. Dynamic client
+      // registration is off and the client CRUD endpoints are unreachable, so adding an
+      // application means adding it here and restarting the idp:
+      //
+      //   docker compose restart idp
+      //
+      // In a variant folder, add it to your own copy of this file mounted through a
+      // docker-compose.override.yml — see "Customising the idp config" in
+      // docs/operations.md of the semantius-self-hosted repository.
+      //
+      // The same `$${env:NAME}` / `$${env:NAME:-default}` placeholders as config.jsonc
+      // work here, resolved from the `idp` service's environment in
+      // ../docker-compose.yml. The dokploy build EMBEDS this file into the generated
+      // compose — regenerate after every change (../build.sh).
+      //
+      // v1 supports the `authorization_code` (PKCE S256) and `refresh_token` grants
+      // only. There is no `client_credentials`: for scripted access, issue yourself a
+      // per-user API key at /idp/account/api-keys and exchange it for a JWT at
+      // GET /idp/api/auth/token with an `x-api-key` header.
+      {
+        "clients": [
+          {
+            // The web app — the `nginx` service, served at the front door's root. A
+            // public client: no secret, PKCE S256 required.
+            //
+            // The id must match VITE_OAUTH_CLIENT_ID on the `nginx` service; both
+            // default to `public-client`.
+            "clientId": "public-client",
+            "name": "Semantius App",
+            "type": "spa",
+
+            // EXACT match, no wildcards. The SPA builds its redirect URI as
+            // `$${window.location.origin}/oauth2_callback`, so this has to be the
+            // origin the browser actually uses — which is what PUBLIC_WEB_ORIGIN is
+            // for (the Caddy front door, no path, no trailing slash). Going live, set
+            // PUBLIC_WEB_ORIGIN=https://yourdomain.com in .env; add a second entry
+            // here if the same deployment is reached on more than one origin.
+            //
+            // With server.dynamicIssuer on (config.jsonc), PUBLIC_WEB_ORIGIN may be
+            // the TEMPLATE https://{host}: the idp substitutes the whole host of the
+            // request being authorized, so every domain the edge routes gets a
+            // matching redirect URI. `{host}` must stand for the entire host
+            // component and `*` stays refused — this is not a wildcard. The Dokploy
+            // variant ships exactly that value.
+            "redirectUris": ["$${env:PUBLIC_WEB_ORIGIN:-http://localhost:3000}/oauth2_callback"],
+
+            // Where the idp may send the browser after an RP-initiated logout. Three
+            // entries because the SPA has three exits: its /logout route calls the
+            // end-session endpoint with no redirect at all, its OAuth library falls
+            // back to the redirect URI when no logout redirect is configured, and a
+            // plain return lands on the app root.
+            "postLogoutRedirectUris": [
+              "$${env:PUBLIC_WEB_ORIGIN:-http://localhost:3000}/",
+              "$${env:PUBLIC_WEB_ORIGIN:-http://localhost:3000}/logout-success",
+              "$${env:PUBLIC_WEB_ORIGIN:-http://localhost:3000}/oauth2_callback"
+            ],
+
+            // Must be a subset of `oauth.scopes` in config.jsonc.
+            "scopes": ["openid", "profile", "email", "offline_access"],
+
+            // Needs at least one postLogoutRedirectUris entry, above.
+            "enableEndSession": true
+          },
+
+          {
+            // The `semantius-cli` command-line client. Public, PKCE S256 required —
+            // a CLI on the user's machine cannot keep a secret.
+            //
+            // `native` rather than `spa`: that is the type for an application that
+            // catches the authorization code on a loopback listener it starts itself
+            // (RFC 8252), which is what the five redirect URIs below are.
+            "clientId": "semantius-cli",
+            "name": "Semantius CLI",
+            "type": "native",
+
+            // EXACT match, no wildcards — with one carve-out that applies here:
+            // for a loopback IP (127.0.0.0/8, [::1]; NOT the name `localhost`) the
+            // idp compares scheme, host, path and query and ignores the PORT, per
+            // RFC 8252 §7.3. So the CLI may bind any port and still match, and the
+            // five entries are the five it actually tries, in order, written out
+            // so the registration reads as what the CLI does rather than relying on
+            // the carve-out.
+            "redirectUris": [
+              "http://127.0.0.1:53682/callback",
+              "http://127.0.0.1:53683/callback",
+              "http://127.0.0.1:53684/callback",
+              "http://127.0.0.1:18682/callback",
+              "http://127.0.0.1:28682/callback"
+            ],
+
+            // Same set as the SPA. `offline_access` is what gets the CLI a refresh
+            // token, so a signed-in terminal keeps working past the 15-minute
+            // access-token TTL without reopening a browser.
+            "scopes": ["openid", "profile", "email", "offline_access"],
+
+            // The loopback redirect above for a machine with a browser, and the
+            // device grant for one without (`oauth.deviceAuthorization` in
+            // config.jsonc). `authorization_code` stays: the idp issues a refresh
+            // token only to a client allowed it, so a device-only entry would sign
+            // the terminal in for one fifteen-minute access token — and the idp
+            // refuses such an entry at start-up for exactly that reason.
+            "grantTypes": [
+              "authorization_code",
+              "refresh_token",
+              "urn:ietf:params:oauth:grant-type:device_code"
+            ],
+
+            // A file-declared client defaults to `skipConsent: true` — an operator
+            // wrote the entry down, so asking the user to approve an application
+            // their own organization registered is a click that teaches them to
+            // click. This one is explicit the other way. The CLI runs on the user's
+            // own machine and asks for `offline_access`: a refresh token that keeps
+            // a terminal signed in for 30 days, long past the browser window that
+            // granted it. The consent screen is the one place that is said out loud,
+            // and it names the scopes, so the click is a real question here.
+            "skipConsent": false,
+
+            // No browser to send anywhere after an RP-initiated logout, so no
+            // postLogoutRedirectUris — and `enableEndSession` defaults to true and
+            // refuses to start without one, hence the explicit false. The CLI logs
+            // out by discarding its own tokens.
+            "enableEndSession": false
+          }
+        ]
+      }
+  semantius_caddyfile:
+    content: |
+      # Front door for the semantius-rest stack. The `# >>> feature:<name>` /
+      # `# <<< feature:<name>` pairs below mark routes that belong to one optional
+      # part of the stack: a variant build that drops that part cuts the marked region
+      # out of its copy of this file, and Caddy never sees the markers either way.
+      #
+      # SITE_ADDRESS comes from the compose
+      # (default ":80" — plain HTTP; TLS terminated by Dokploy/Traefik or use a bare
+      # domain for Caddy auto-HTTPS on a bare VPS, then publish 80/443).
+      # Trust the X-Forwarded-* headers of whatever sits IN FRONT of this Caddy --
+      # and of nothing else, because whatever is trusted can forge the client
+      # address (rate-limit evasion, a false address in the idp's audit trail) and
+      # the forwarded host.
+      #
+      # Caddy ignores incoming X-Forwarded-* from a caller it does not trust and
+      # writes the caller's own address instead. Alone at the edge (the plain stack)
+      # that caller IS the browser and everything is right, so the default here
+      # trusts only the container's own loopback -- which nothing external can
+      # arrive from, i.e. nobody. Behind Dokploy's Traefik the caller is Traefik, and
+      # without trust every request reached the idp with Traefik's address: one
+      # rate-limit bucket shared by every user. The Dokploy template therefore sets
+      # TRUSTED_PROXIES=172.16.0.0/12 (Docker's default address pools, where Traefik
+      # lives); tighten it to dokploy-network's own subnet once you know it --
+      # `docker network inspect dokploy-network` -- so that only containers on
+      # Traefik's network are trusted. With it, X-Forwarded-For arrives at the idp
+      # as "client, traefik", and the idp's `server.trustProxy: true` takes the
+      # leftmost -- the client.
+      {
+      	servers {
+      		trusted_proxies static {$$TRUSTED_PROXIES:127.0.0.1/32}
+      	}
+      }
+
+      {$$SITE_ADDRESS::80} {
+      	encode zstd gzip
+
+      	# Bare /rest, /api-docs or /idp wouldn't match the /*-suffixed matchers below
+      	# and would fall through to the SPA — bounce to the canonical slash form
+      	# (redir sorts before handle/handle_path in Caddy's directive order; 308
+      	# keeps the method).
+      	redir /rest /rest/ 308
+      	redir /api-docs /api-docs/ 308
+      	redir /idp /idp/ 308
+
+      	# THE DOCS' Accept HEADER, collapsed to plain JSON.
+      	#
+      	# Scalar builds "Test Request" headers by joining EVERY response content type
+      	# the document declares for the first 2xx response, and PostgREST declares four
+      	# of them GLOBALLY (`produces`), so every operation inherits all four and the
+      	# docs send:
+      	#
+      	#   Accept: application/json, application/vnd.pgrst.object+json;nulls=stripped,
+      	#           application/vnd.pgrst.object+json, text/csv
+      	#
+      	# PostgREST then picks the SINGULAR `vnd.pgrst.object+json` out of that list —
+      	# not the `application/json` listed first — and every multi-row endpoint answers
+      	# `406 PGRST116 Cannot coerce the result to a single JSON object`. Neither end
+      	# can be configured out of it: PostgREST has no setting for `produces`, and
+      	# Scalar has none for the Accept header. So it is collapsed here.
+      	#
+      	# The matcher is the exact machine-generated PREFIX, and that precision is the
+      	# point: a caller who genuinely wants one object sends
+      	# `application/vnd.pgrst.object+json` ALONE and never matches, so single-object
+      	# requests keep working — including their PGRST116 when the result really is not
+      	# a single row.
+      	@pgrstDocsAccept header Accept "application/json, application/vnd.pgrst.object+json*"
+      	request_header @pgrstDocsAccept Accept application/json
+
+      	# --- the document's own origin -------------------------------------------
+      	# /.well-known/semantius.json publishes ABSOLUTE urls, like every other
+      	# document under /.well-known/ (OIDC discovery, RFC 8414, RFC 9728) — a client
+      	# should not have to resolve them against anything. They are derived from the
+      	# ARRIVING REQUEST rather than configured, so the deployment stays
+      	# domain-agnostic: attach a domain after deploy and the document follows it,
+      	# with no env to edit. Same approach as the idp's IDP_DYNAMIC_ISSUER.
+      	#
+      	# The scheme MUST come from X-Forwarded-Proto when there is one.
+      	# {http.request.scheme} describes the hop that reached THIS Caddy, and under
+      	# Dokploy/Traefik that hop is plain HTTP because TLS is terminated in front —
+      	# so using it alone publishes http:// urls for an https:// deployment. Caddy
+      	# does not fold X-Forwarded-Proto into that placeholder (not even for a
+      	# trusted_proxies peer), hence this map.
+      	#
+      	# The host comes from the request's own Host (via hostport, so local dev keeps
+      	# its :3000) and NOT from X-Forwarded-Host: Traefik forwards the original Host
+      	# anyway, and reading one forwarded header instead of two keeps the trusted
+      	# surface smaller.
+      	map {http.request.header.X-Forwarded-Proto} {pscheme} {
+      		~^(.+)$$  "$${1}"
+      		default  "{http.request.scheme}"
+      	}
+
+      	# VITE_OAUTH_CONFIG may be either form: RELATIVE for the bundled idp (the
+      	# default, so it follows the host) or ABSOLUTE for an external issuer, which
+      	# is Entra's own login.microsoftonline.com url and must be published
+      	# untouched. So prefix it only when it is not already absolute.
+      	#
+      	# Two Caddy details this shape exists to dodge: the env value cannot be the
+      	# `map` SOURCE directly, because a leading `/` is consumed as a path matcher
+      	# ("missing destination argument(s)" at startup) — hence `vars` first; and a
+      	# regex branch expands $${1} capture groups but NOT placeholders, so the
+      	# passthrough has to capture the value rather than name the variable again.
+      	vars idp_wk_raw "{$$VITE_OAUTH_CONFIG}"
+      	map {vars.idp_wk_raw} {idp_wk} {
+      		~^(https?://.*)$$  "$${1}"
+      		default           "{pscheme}://{http.request.hostport}{vars.idp_wk_raw}"
+      	}
+
+      	# --- platform discovery: /.well-known/semantius.json ----------------------
+      	#
+      	# ONE document that tells semantius-cli everything it needs to sign in and
+      	# call the API: the OIDC discovery URL, the CLI's client id, the loopback
+      	# URIs that client id has registered, the API scope and the audience. Plain
+      	# OIDC discovery cannot carry the last two — see docs/discovery.md
+      	# of the semantius-self-hosted repository.
+      	#
+      	# OUTSIDE the bundled-idp markers ON PURPOSE. Everything else under
+      	# /.well-known/ below belongs to the idp and is cut with it; this route has
+      	# to survive in the Entra variant, which is exactly where a CLI cannot
+      	# guess. Caddy sorts `handle` blocks by matcher specificity, so this exact
+      	# path wins over the general /.well-known/* proxy regardless of the order
+      	# here.
+      	#
+      	# The body is a BACKTICK-quoted string: `{$$VAR}` is substituted by the
+      	# Caddyfile lexer, and the JSON's own braces survive to the response because
+      	# `respond` replaces only placeholders it recognises and leaves the rest
+      	# verbatim. Caddy sets Content-Type: application/json itself — it sniffs the
+      	# leading brace — and this route answers any method, not only GET.
+      	#
+      	# Every {$$VAR} comes from the `semantius` service's `environment:` in
+      	# ../docker-compose.yml. Caddy reads its OWN process environment, so a value
+      	# that is only in .env renders as "" and the document lies QUIETLY. Add a
+      	# field here and its variable there in the same edit.
+      	#
+      	# `redirect_uris` stays absolute-as-written: those point at the USER's own
+      	# machine, not at this deployment, so they are never derived from the request.
+      	#
+      	# `redirect_uris` is a LITERAL, and must match what is actually registered
+      	# for the client: semantius-idp-config/oauth_clients.jsonc for the bundled
+      	# idp, setup-entra.ps1 for the Entra variant. Change them there, change them
+      	# here. (The bundled idp ignores the PORT for a loopback IP per RFC 8252
+      	# §7.3, so the list is descriptive for it; Entra matches the port and there
+      	# it is binding.)
+      	#
+      	# api_url STAYS LAST: gateway_url above it is cut line-by-line in the Entra
+      	# variant, and a surviving field after it is what keeps the JSON
+      	# comma-correct. Do not reorder those two.
+      	handle /.well-known/semantius.json {
+      		respond `{
+      	"version": 1,
+      	"host_type": "selfhost",
+      	"idp_type": "{$$SEMANTIUS_IDP_TYPE}",
+      	"idp_well_known": "{idp_wk}",
+      	"client_id_cli": "{$$CLI_OAUTH_CLIENT_ID}",
+      	"redirect_uris": ["http://127.0.0.1:53682/callback", "http://127.0.0.1:53683/callback", "http://127.0.0.1:53684/callback", "http://127.0.0.1:18682/callback", "http://127.0.0.1:28682/callback"],
+      	"scope": "{$$VITE_OAUTH_SCOPE}",
+      	"audience": "{$$VITE_OAUTH_AUDIENCE}",
+      	"gateway_url": "{pscheme}://{http.request.hostport}/gateway/rest",
+      	"api_url": "{pscheme}://{http.request.hostport}/rest"
+      }
+      ` 200
+      	}
+
+      	# /gateway/<name> is the idp's authenticating reverse proxy. It lives at
+      	# /idp/gateway upstream, like the rest of the app; this serves it at the
+      	# short root-level form instead.
+      	#
+      	# A `rewrite`, so the caller's URL stays /gateway — and that is only correct
+      	# because the idp's session cookie is scoped to the WHOLE HOST. It was
+      	# scoped to /idp until the idp's **D97**, and under that scoping this had to
+      	# be a 308 to /idp/gateway: a rewrite would have kept the caller outside the
+      	# cookie's Path, the browser would have stopped attaching the session, and
+      	# the proxy treats a missing session as ANONYMOUS rather than as a refusal
+      	# (`sessionCredential`, server/gateways/proxy.ts) — so cookie-authenticated
+      	# calls would have quietly downgraded instead of failing.
+      	#
+      	# If `server.cookiePath` is ever narrowed back to /idp in semantius-idp-config, this
+      	# block has to go back to being a redirect, or come out.
+      	handle /gateway* {
+      		rewrite * /idp{uri}
+      		reverse_proxy idp:3000
+      	}
+
+      	# PostgREST, and there are TWO ways in. THIS one is direct: the prefix is
+      	# stripped and the request reaches the API with whatever `Authorization` the
+      	# caller sent, or none. It is the web app's path (VITE_API_BASE_URL=/rest)
+      	# and the one to curl a bearer token against.
+      	#
+      	# The other is /gateway/rest above — the idp's authenticating proxy in front of
+      	# the SAME upstream, which additionally exchanges an `x-api-key` for a bearer
+      	# token. That is the one the OpenAPI spec advertises and the Scalar docs call
+      	# (PGRST_OPENAPI_SERVER_PROXY_URI / PUBLIC_API_URL), so "Test Request" works
+      	# with an API key and not only with a hand-minted JWT.
+      	handle_path /rest/* {
+      		reverse_proxy postgrest:3000
+      	}
+      	handle_path /api-docs/* {
+      		reverse_proxy scalar:8080
+      	}
+
+      	# --- the identity provider ----------------------------------------------
+      	#
+      	# Two rules, and both are easy to get wrong in ways that fail quietly.
+      	#
+      	# 1. The idp is served at /idp WITHOUT stripping the prefix — `handle`, never
+      	#    `handle_path`. Its `server.baseUrl` carries /idp and it renders every
+      	#    link, cookie Path, e-mail URL and redirect from that value; strip the
+      	#    prefix here and all of them point one level too high, so sign-in appears
+      	#    to work while the session cookie is set on a path the browser never
+      	#    sends back.
+      	#
+      	# 2. The discovery documents are served from the ORIGIN ROOT, which belongs to
+      	#    the SPA. A client handed the issuer `<origin>/idp` does NOT fetch
+      	#    `{issuer}/.well-known/...`: RFC 8414 §3.1 inserts the well-known segment
+      	#    BETWEEN the host and the path, so it asks for
+      	#    `<origin>/.well-known/oauth-authorization-server/idp`. Both spellings of
+      	#    the suffix form are routed below, plus the plain `/.well-known/*` root
+      	#    form that this stack's own SPA and jwks tooling use. Nothing does this
+      	#    for you, and the symptom is a client that cannot discover an idp which is
+      	#    otherwise working perfectly.
+      	#
+      	# Caddy sorts `handle` blocks by matcher specificity, so the two suffix forms
+      	# win over the general /.well-known/* below regardless of the order here.
+      	handle /.well-known/oauth-authorization-server/idp* {
+      		rewrite * /idp/.well-known/oauth-authorization-server
+      		reverse_proxy idp:3000
+      	}
+      	handle /.well-known/openid-configuration/idp* {
+      		rewrite * /idp/.well-known/openid-configuration
+      		reverse_proxy idp:3000
+      	}
+      	# The root form: /.well-known/openid-configuration, /.well-known/jwks.json and
+      	# anything else the idp publishes there, re-prefixed onto its mount path.
+      	handle /.well-known/* {
+      		rewrite * /idp{uri}
+      		reverse_proxy idp:3000
+      	}
+      	handle /idp/* {
+      		reverse_proxy idp:3000
+      	}
+
+      	handle {
+      		reverse_proxy nginx:80
+      	}
+      }

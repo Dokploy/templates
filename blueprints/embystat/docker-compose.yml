@@ -1,0 +1,13 @@
+services:
+  embystat:
+    image: uping/embystat:beta-linux-x64
+    restart: unless-stopped
+    expose:
+      - 6555
+    environment:
+      - TZ=Africa/Cairo
+    volumes:
+      - config:/app/config
+
+volumes:
+  config: {}

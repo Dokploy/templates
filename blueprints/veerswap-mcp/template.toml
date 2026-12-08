@@ -1,0 +1,12 @@
+[variables]
+main_domain = "${domain}"
+
+[config]
+mounts = []
+[[config.domains]]
+serviceName = "veerswap-mcp"
+port = 8000
+host = "${main_domain}"
+
+[config.env]
+BASE_URL = "https://${main_domain}"

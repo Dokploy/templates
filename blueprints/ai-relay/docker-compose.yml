@@ -1,0 +1,25 @@
+services:
+  ai-relay:
+    image: ghcr.io/moyufamily/ai-relay:3.3.2
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      HOSTNAME: "0.0.0.0"
+      RELAY_DATA_DIR: /app/data
+      RELAY_API_KEY: ${RELAY_API_KEY}
+      RELAY_ADMIN_KEY: ${RELAY_ADMIN_KEY}
+      DEPLOY_URL: https://${RELAY_HOST}
+      ENABLE_SELF_HOSTED_CRON: "true"
+    volumes:
+      - ai-relay-data:/app/data
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health?liveness=1').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+volumes:
+  ai-relay-data:
+

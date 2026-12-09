@@ -1,6 +1,6 @@
 services:
   browserbox:
-    image: ghcr.io/browserbox/browserbox:21.0.3
+    image: ghcr.io/browserbox/browserbox:21.1.1
     restart: unless-stopped
     shm_size: 1gb
     cap_add:

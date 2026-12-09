@@ -5,9 +5,10 @@ services:
     expose:
       - 9999
     # zurg runs from /config, so config.yml, the library cache and the logs
-    # stay in the volume. The first start writes config.yml with the token and
-    # the WebDAV/dashboard login from the environment; a placeholder token is
-    # replaced once TOKEN is set. Edits to config.yml after that are kept.
+    # stay in the volume. zurg reads its token and login from config.yml, not
+    # the environment: each start writes TOKEN, ZURG_USERNAME and ZURG_PASSWORD
+    # into config.yml (a first start creates it), so values changed later in
+    # Environment take effect. Other edits to config.yml are kept.
     working_dir: /config
     entrypoint: ["/bin/sh", "-c"]
     command:
@@ -16,8 +17,6 @@ services:
           cat > config.yml <<CONFIG
         zurg: v1
         token: $${TOKEN:-YOUR_RD_API_TOKEN_HERE}
-        username: $${ZURG_USERNAME}
-        password: $${ZURG_PASSWORD}
         directories:
           shows:
             group: media
@@ -30,7 +29,11 @@ services:
             only_show_the_biggest_file: true
         CONFIG
         elif [ -n "$${TOKEN}" ]; then
-          sed -i "s|^token: YOUR_RD_API_TOKEN_HERE$$|token: $${TOKEN}|" config.yml
+          sed -i "s|^token: .*|token: $${TOKEN}|" config.yml
+        fi
+        sed -i '/^username: /d; /^password: /d' config.yml
+        if [ -n "$${ZURG_USERNAME}" ]; then
+          printf 'username: %s\npassword: %s\n' "$${ZURG_USERNAME}" "$${ZURG_PASSWORD}" >> config.yml
         fi
         exec /app/zurg
     environment:

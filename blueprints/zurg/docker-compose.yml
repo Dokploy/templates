@@ -1,0 +1,45 @@
+services:
+  zurg:
+    image: ghcr.io/debridmediamanager/zurg-public:v1.0.1
+    restart: unless-stopped
+    expose:
+      - 9999
+    # zurg runs from /config, so config.yml, the library cache and the logs
+    # stay in the volume. The first start writes config.yml with the token and
+    # the WebDAV/dashboard login from the environment; a placeholder token is
+    # replaced once TOKEN is set. Edits to config.yml after that are kept.
+    working_dir: /config
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        if [ ! -f config.yml ]; then
+          cat > config.yml <<CONFIG
+        zurg: v1
+        token: $${TOKEN:-YOUR_RD_API_TOKEN_HERE}
+        username: $${ZURG_USERNAME}
+        password: $${ZURG_PASSWORD}
+        directories:
+          shows:
+            group: media
+            group_order: 10
+            filters:
+              - has_episodes: true
+          movies:
+            group: media
+            group_order: 20
+            only_show_the_biggest_file: true
+        CONFIG
+        elif [ -n "$${TOKEN}" ]; then
+          sed -i "s|^token: YOUR_RD_API_TOKEN_HERE$$|token: $${TOKEN}|" config.yml
+        fi
+        exec /app/zurg
+    environment:
+      - TOKEN=${TOKEN}
+      - ZURG_USERNAME=${ZURG_USERNAME}
+      - ZURG_PASSWORD=${ZURG_PASSWORD}
+      - LOG_LEVEL=INFO
+    volumes:
+      - zurg-config:/config
+
+volumes:
+  zurg-config:

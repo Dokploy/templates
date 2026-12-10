@@ -1,7 +1,7 @@
 {
   "id": "browserbox",
   "name": "BrowserBox",
-  "version": "21.1.1",
+  "version": "21.1.2",
   "description": "Remote browser isolation you host yourself: a full Chromium browser streamed to any device, with audio, file viewing and devtools. Commercial software, bring your own license key (get one or a 7-day evaluation at https://browserbox.io/go/cat-dokploy?to=evaluate).",
   "logo": "browserbox.svg",
   "links": {

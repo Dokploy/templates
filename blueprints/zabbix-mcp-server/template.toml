@@ -1,0 +1,31 @@
+[variables]
+main_domain = "${domain}"
+admin_domain = "${domain}"
+
+[config]
+mounts = []
+
+# The MCP endpoint (/mcp): the address you give to your AI client.
+[[config.domains]]
+serviceName = "zabbix-mcp-server"
+port = 8080
+host = "${main_domain}"
+
+# The admin portal: tokens, users, Zabbix servers, audit log.
+# Its first password is printed once in the service log.
+[[config.domains]]
+serviceName = "zabbix-mcp-server"
+port = 9090
+host = "${admin_domain}"
+
+[config.env]
+# Address of your Zabbix frontend and the API token of the Zabbix user the server works as.
+# Change both before the first deploy: they are read once, when config.toml is first written.
+ZABBIX_URL = "https://zabbix.example.com"
+ZABBIX_API_TOKEN = "change-me"
+# true = the AI client can only read from Zabbix. Set to false to allow changes.
+ZABBIX_READ_ONLY = "true"
+# The token your MCP client sends as "Authorization: Bearer <token>".
+MCP_AUTH_TOKEN = "${password:48}"
+# The address clients reach the MCP endpoint at.
+MCP_PUBLIC_URL = "http://${main_domain}"

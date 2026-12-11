@@ -1,9 +1,9 @@
 services:
   pocketpress:
     build:
-      context: "https://github.com/312-Technologies/pocketpress.git#v0.1.0-beta.7"
+      context: "https://github.com/312-Technologies/pocketpress.git#v0.1.0-beta.8"
       args:
-        VERSION: "0.1.0-beta.7"
+        VERSION: "0.1.0-beta.8"
     environment:
       PP_ENV: production
       PP_PUBLIC_URL: "${PP_PUBLIC_URL:?Set the public HTTPS address of PocketPress}"

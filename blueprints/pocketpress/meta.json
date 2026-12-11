@@ -1,7 +1,7 @@
 {
   "id": "pocketpress",
   "name": "PocketPress",
-  "version": "0.1.0-beta.7",
+  "version": "0.1.0-beta.8",
   "description": "Self-hosted blog infrastructure with an editor for posts and pages, scheduled publishing, and a content API for your frontend. Open /setup with the setup code from PP_SETUP_TOKEN in the service environment.",
   "logo": "logo.svg",
   "links": {

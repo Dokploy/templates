@@ -1,5 +1,5 @@
 # BrowserBox is commercial software: bring your own license key (BYOL).
-# Get a license or a 7-day evaluation: https://browserbox.io/go/cat-dokploy?to=evaluate
+# Get a license or a 7-day evaluation: https://browserbox.io/go/cat-dokploy?to=truenas
 # Set BBX_TEST_AGREEMENT to true only if you accept the BrowserBox license agreement.
 # The container stops with "Supply LICENSE_KEY_FILE or a runtime LICENSE_KEY secret"
 # until LICENSE_KEY below is set to your own key.

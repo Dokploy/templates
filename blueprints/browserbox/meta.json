@@ -2,11 +2,11 @@
   "id": "browserbox",
   "name": "BrowserBox",
   "version": "21.1.2",
-  "description": "Remote browser isolation you host yourself: a full Chromium browser streamed to any device, with audio, file viewing and devtools. Commercial software, bring your own license key (get one or a 7-day evaluation at https://browserbox.io/go/cat-dokploy?to=evaluate).",
+  "description": "Remote browser isolation you host yourself: a full Chromium browser streamed to any device, with audio, file viewing and devtools. Commercial software, bring your own license key (get one or a 7-day evaluation at https://browserbox.io/go/cat-dokploy?to=truenas).",
   "logo": "browserbox.svg",
   "links": {
     "github": "https://github.com/BrowserBox/BrowserBox",
-    "website": "https://browserbox.io/go/cat-dokploy?to=evaluate",
+    "website": "https://browserbox.io/go/cat-dokploy?to=truenas",
     "docs": "https://github.com/BrowserBox/BrowserBox#readme"
   },
   "tags": ["browser", "remote-browser", "isolation", "security", "byol"]

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1108 1108" width="1024" height="1024">
+  <title>PocketPress</title>
+  <rect width="1108" height="1108" rx="232" fill="#161616"/>
+  <g fill="#fff7ed">
+    <path d="M245 200 685 112 698 176 307 246 356 496 310 482Z"/>
+    <path fill-rule="evenodd" d="M353 258 826 179 851 400 376 493Z M416 320 423 374 787 309 780 257Z"/>
+    <path d="M249 486 354 519 871 420 868 771Q868 820 827 839L587 965Q561 979 533 966L291 841Q248 821 248 772Z"/>
+  </g>
+</svg>

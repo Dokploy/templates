@@ -1,0 +1,19 @@
+{
+  "id": "zabbix-mcp-server",
+  "name": "Zabbix MCP Server",
+  "version": "1.48",
+  "description": "MCP server that gives AI assistants (Claude, ChatGPT, VS Code, Cursor and others) the complete Zabbix API: hosts, triggers, problems, graphs, capacity forecasts and PDF reports. Self-hosted, read-only by default, with an admin portal.",
+  "logo": "zabbix-mcp-server.svg",
+  "links": {
+    "github": "https://github.com/initMAX/zabbix-mcp-server",
+    "website": "https://github.com/initMAX/zabbix-mcp-server",
+    "docs": "https://github.com/initMAX/zabbix-mcp-server/blob/main/INSTALL.md"
+  },
+  "tags": [
+    "monitoring",
+    "zabbix",
+    "mcp",
+    "ai",
+    "observability"
+  ]
+}

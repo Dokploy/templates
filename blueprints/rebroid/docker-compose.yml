@@ -1,0 +1,142 @@
+# dokploy: allow-host-ports — WebRTC media (UDP 40000 / 40002) is not HTTP; Traefik cannot route UDP. Browsers need these host UDP ports for direct WebRTC video; without them, viewers fall back to WebSocket video over the HTTPS domain.
+services:
+  # One-shot init service: loads the host kernel modules Redroid/Rebroid need
+  # (binder_linux, and ashmem_linux on kernels < 5.18) from the host's own
+  # module tree, so the user never has to SSH into the host. It runs once,
+  # exits 0 on success, and the stack only proceeds after it completes.
+  module-loader:
+    image: alpine:3.21
+    restart: "no"
+    privileged: true
+    volumes:
+      - /lib/modules:/lib/modules:ro
+      - /usr/lib/modules:/usr/lib/modules:ro
+    command:
+      - sh
+      - -c
+      - |
+        set -e
+        echo "[module-loader] preparing kernel modules for host kernel $(uname -r)"
+        apk add --no-cache kmod
+        if grep -q '^binder_linux ' /proc/modules; then
+          echo "[module-loader] binder_linux is already loaded"
+        else
+          modprobe binder_linux devices="binder,hwbinder,vndbinder"
+          echo "[module-loader] binder_linux loaded"
+        fi
+        if modprobe ashmem_linux 2>/dev/null; then
+          echo "[module-loader] ashmem_linux loaded"
+        else
+          echo "[module-loader] ashmem_linux not available - normal on kernels >= 5.18 (memfd is used instead); continuing"
+        fi
+        grep -q '^binder_linux ' /proc/modules
+        echo "[module-loader] done"
+
+  orchestrator:
+    image: ghcr.io/maeek/rebroid/orchestrator:v0.4.1
+    platform: linux/amd64
+    # The rootful engine socket may be writable only by root or a host-specific GID.
+    user: "0:0"
+    restart: unless-stopped
+    depends_on:
+      module-loader:
+        condition: service_completed_successfully
+    environment:
+      DISPLAY_SIDECAR_AUTO_START: "false"
+      WEB_INTERNAL_URL: http://web:3101
+      OCR_SIDECAR_BASE_URL: http://ocr-sidecar:8100
+      GAPPS_PATCHER_IMAGE: ghcr.io/maeek/rebroid/gapps-patcher:v0.4.1
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - orchestrator-data:/app/data
+      - orchestrator-keys:/app/workflow-secrets
+      - orchestrator-uploads:/app/uploads
+      - shared-secrets:/app/secrets
+      - firewall-agent-run:/run/rebroid-firewall
+    expose:
+      - "4100"
+
+  firewall-agent:
+    image: ghcr.io/maeek/rebroid/firewall-agent:v0.4.1
+    platform: linux/amd64
+    network_mode: host
+    restart: unless-stopped
+    cap_add:
+      - NET_ADMIN
+    volumes:
+      - firewall-agent-run:/run/rebroid-firewall
+      - shared-secrets:/app/secrets:ro
+
+  web:
+    image: ghcr.io/maeek/rebroid/web:v0.4.1
+    platform: linux/amd64
+    restart: unless-stopped
+    depends_on:
+      - orchestrator
+    environment:
+      REBROID_TLS_HOSTS: ${REBROID_TLS_HOSTS:-}
+      INITIAL_ADMIN_PASSWORD: ${INITIAL_ADMIN_PASSWORD}
+    volumes:
+      - web-data:/app/data
+      - shared-secrets:/app/secrets:ro
+    expose:
+      - "3101"
+
+  display-sidecar:
+    image: ghcr.io/maeek/rebroid/display-sidecar:v0.4.1
+    platform: linux/amd64
+    restart: unless-stopped
+    environment:
+      DISPLAY_WEBRTC_UDP_PORT: ${DISPLAY_WEBRTC_UDP_PORT:-40000}
+      DISPLAY_WEBRTC_ICE_HOST: ${DISPLAY_WEBRTC_ICE_HOST:-}
+    ports:
+      - "${DISPLAY_WEBRTC_UDP_PORT:-40000}:${DISPLAY_WEBRTC_UDP_PORT:-40000}/udp"
+    volumes:
+      - shared-secrets:/app/secrets:ro
+    expose:
+      - "8000"
+
+  ocr-sidecar:
+    image: ghcr.io/maeek/rebroid/ocr-sidecar:v0.4.1
+    platform: linux/amd64
+    restart: unless-stopped
+
+  external-adb:
+    image: ghcr.io/maeek/rebroid/display-sidecar:v0.4.1
+    platform: linux/amd64
+    restart: unless-stopped
+    init: true
+    user: "1000:1000"
+    depends_on:
+      orchestrator:
+        condition: service_healthy
+    environment:
+      EXTERNAL_ADB_ENABLED: "true"
+      EXTERNAL_ADB_DEVICE_INTERFACE: ${EXTERNAL_ADB_DEVICE_INTERFACE:-}
+      DISPLAY_WEBRTC_UDP_PORT: ${EXTERNAL_DISPLAY_WEBRTC_UDP_PORT:-40002}
+      DISPLAY_WEBRTC_ICE_HOST: ${DISPLAY_WEBRTC_ICE_HOST:-}
+    ports:
+      - "${EXTERNAL_DISPLAY_WEBRTC_UDP_PORT:-40002}:${EXTERNAL_DISPLAY_WEBRTC_UDP_PORT:-40002}/udp"
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    volumes:
+      - external-adb-keys:/app/adb-keys
+      - type: volume
+        source: shared-secrets
+        target: /run/rebroid-external-adb
+        read_only: true
+        volume:
+          subpath: external-adb
+          nocopy: true
+    expose:
+      - "8000"
+
+volumes:
+  orchestrator-data:
+  orchestrator-keys:
+  firewall-agent-run:
+  orchestrator-uploads:
+  shared-secrets:
+  web-data:
+  external-adb-keys:

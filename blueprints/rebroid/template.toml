@@ -1,0 +1,49 @@
+[variables]
+main_domain = "${domain}"
+initial_admin_password = "${password:24}"
+display_webrtc_udp_port = "40000"
+external_display_webrtc_udp_port = "40002"
+display_webrtc_ice_host = ""
+external_adb_device_interface = ""
+
+[config]
+env = [
+  "INITIAL_ADMIN_PASSWORD=${initial_admin_password}",
+  "REBROID_TLS_HOSTS=${main_domain}",
+  "DISPLAY_WEBRTC_UDP_PORT=${display_webrtc_udp_port}",
+  "EXTERNAL_DISPLAY_WEBRTC_UDP_PORT=${external_display_webrtc_udp_port}",
+  "DISPLAY_WEBRTC_ICE_HOST=${display_webrtc_ice_host}",
+  "EXTERNAL_ADB_DEVICE_INTERFACE=${external_adb_device_interface}",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "web"
+port = 3101
+host = "${main_domain}"
+
+# Live virtual-device display streams through these same-origin paths (Dokploy Traefik
+# replaces the upstream `edge` nginx reverse proxy for HTTP routing).
+[[config.domains]]
+serviceName = "display-sidecar"
+port = 8000
+host = "${main_domain}"
+path = "/viewer/display"
+
+[[config.domains]]
+serviceName = "display-sidecar"
+port = 8000
+host = "${main_domain}"
+path = "/rebroid/display"
+
+[[config.domains]]
+serviceName = "orchestrator"
+port = 4100
+host = "${main_domain}"
+path = "/terminal/docker/containers"
+
+[[config.domains]]
+serviceName = "orchestrator"
+port = 4100
+host = "${main_domain}"
+path = "/api/v1/automations/runs/events/ws"

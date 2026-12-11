@@ -1,0 +1,18 @@
+services:
+  zabbix-mcp-server:
+    image: ghcr.io/initmax/zabbix-mcp-server:1.48
+    restart: unless-stopped
+    environment:
+      ZABBIX_URL: ${ZABBIX_URL}
+      ZABBIX_API_TOKEN: ${ZABBIX_API_TOKEN}
+      ZABBIX_READ_ONLY: ${ZABBIX_READ_ONLY}
+      MCP_AUTH_TOKEN: ${MCP_AUTH_TOKEN}
+      MCP_PUBLIC_URL: ${MCP_PUBLIC_URL}
+    expose:
+      - 8080
+      - 9090
+    volumes:
+      - zabbix-mcp-config:/etc/zabbix-mcp
+
+volumes:
+  zabbix-mcp-config: {}

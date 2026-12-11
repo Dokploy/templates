@@ -1,0 +1,21 @@
+services:
+  browserbox:
+    image: ghcr.io/browserbox/browserbox:21.1.2@sha256:b115f1dee7a9b3339f097deddafa562f801c8fc336df0c467aab0db7bab0f337
+    restart: unless-stopped
+    shm_size: 1gb
+    cap_add:
+      - SYS_NICE
+    stop_grace_period: 5m
+    expose:
+      - "8080"
+    environment:
+      LICENSE_KEY: ${LICENSE_KEY}
+      BBX_TEST_AGREEMENT: ${BBX_TEST_AGREEMENT}
+      PORT: "8080"
+      BBX_SERVICE_HOSTS: '{"main":"${BBX_HOST_MAIN}","audio":"${BBX_HOST_AUDIO}","docs":"${BBX_HOST_DOCS}","devtools":"${BBX_HOST_DEVTOOLS}"}'
+      LOGIN_TOKEN: ${LOGIN_TOKEN}
+    volumes:
+      - browserbox-home:/home/bbuser
+
+volumes:
+  browserbox-home: {}

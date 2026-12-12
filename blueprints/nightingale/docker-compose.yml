@@ -1,0 +1,15 @@
+services:
+  nightingale:
+    image: flashcatcloud/nightingale:9.4.0
+    restart: unless-stopped
+    command: ["python", "/app/start.py"]
+    environment:
+      N9E_INITIAL_PASSWORD: ${N9E_INITIAL_PASSWORD}
+    expose:
+      - "17000"
+    volumes:
+      - nightingale-data:/app/data
+      - ../files/start.py:/app/start.py:ro
+
+volumes:
+  nightingale-data:

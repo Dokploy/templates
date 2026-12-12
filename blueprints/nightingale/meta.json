@@ -1,0 +1,16 @@
+{
+  "id": "nightingale",
+  "name": "Nightingale (n9e)",
+  "version": "9.4.0",
+  "description": "Open-Source Alerting for Your Existing Stack. Nightingale (n9e) is an open-source alerting engine. Manage rules across Prometheus, VictoriaMetrics, Elasticsearch and ClickHouse, and send alerts to Slack or PagerDuty. The built-in AI agent helps write and troubleshoot rules.",
+  "logo": "nightingale.png",
+  "links": {
+    "github": "https://github.com/ccfos/nightingale",
+    "website": "https://n9e.io/",
+    "docs": "https://n9e.io/docs/"
+  },
+  "tags": ["monitoring", "alerting", "observability", "prometheus"],
+  "seoTitle": "Nightingale (n9e) Docker Compose Setup",
+  "seoDescription": "Open-Source Alerting for Your Existing Stack. Deploy Nightingale on Dokploy with Docker Compose to manage alerts for metrics, logs and SQL queries.",
+  "newConfig": true
+}

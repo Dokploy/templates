@@ -20,6 +20,7 @@ import signal
 import subprocess
 import tempfile
 import time
+import tomllib
 from http.client import HTTPConnection
 from pathlib import Path
 
@@ -46,6 +47,11 @@ config = Path("etc/config.toml")
 settings = config.read_text().replace('DSN = "n9e.db"', 'DSN = "data/n9e.db"')
 settings = settings.replace("PProf = true", "PProf = false")
 settings = settings.replace("ExposeMetrics = true", "ExposeMetrics = false")
+settings = settings.replace("PromQuerier = true", "PromQuerier = false")
+settings = settings.replace("AlertDetail = true", "AlertDetail = false")
+anonymous = tomllib.loads(settings)["Center"]["AnonymousAccess"]
+if anonymous["PromQuerier"] is not False or anonymous["AlertDetail"] is not False:
+    raise RuntimeError("Expected authenticated queries and alert details")
 if 'DSN = "data/n9e.db"' not in settings:
     raise RuntimeError("Unexpected SQLite configuration")
 
@@ -59,6 +65,8 @@ if not db.exists():
         local = settings.replace('Host = "0.0.0.0"', 'Host = "127.0.0.1"')
         conf = shutil.copytree("etc", Path(tmp) / "etc")
         (conf / "config.toml").write_text(local.replace('DSN = "data/n9e.db"', f'DSN = "{staged}"'))
+        # PID 1 needs an explicit handler. Do not wait for a stalled child on timeout.
+        signal.signal(signal.SIGALRM, lambda *_: os._exit(124))
         signal.alarm(90)
         with subprocess.Popen(["./n9e", "-configs", str(conf)], stdout=subprocess.PIPE, text=True) as server:
             try:

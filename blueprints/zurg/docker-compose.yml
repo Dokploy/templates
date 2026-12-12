@@ -1,0 +1,40 @@
+services:
+  zurg:
+    image: ghcr.io/debridmediamanager/zurg-public:v1.0.2
+    restart: unless-stopped
+    expose:
+      - 9999
+    # zurg runs from /config, so config.yml, the library cache and the logs
+    # stay in the volume. zurg reads its token and login from config.yml, not
+    # the environment: each start writes TOKEN, ZURG_USERNAME and ZURG_PASSWORD
+    # into config.yml (a first start creates it), so values changed later in
+    # Environment take effect. Other edits to config.yml are kept.
+    working_dir: /config
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        if [ ! -f config.yml ]; then
+          printf 'zurg: v1\ntoken: %s\ndirectories:\n  shows:\n    group: media\n    group_order: 10\n    filters:\n      - has_episodes: true\n  movies:\n    group: media\n    group_order: 20\n    only_show_the_biggest_file: true\n' "$${TOKEN:-YOUR_RD_API_TOKEN_HERE}" > config.yml
+        fi
+        if [ -n "$$(tail -c 1 config.yml)" ]; then echo >> config.yml; fi
+        if [ -n "$$TOKEN" ]; then
+          sed -i -E "/^[\"']?token[\"']?[[:space:]]*:/d" config.yml
+          printf "token: '%s'\n" "$$TOKEN" >> config.yml
+        fi
+        sed -i -E "/^[\"']?(username|password)[\"']?[[:space:]]*:/d" config.yml
+        if [ -n "$$ZURG_USERNAME" ]; then
+          u=$$(printf %s "$$ZURG_USERNAME" | sed "s/'/''/g")
+          p=$$(printf %s "$$ZURG_PASSWORD" | sed "s/'/''/g")
+          printf "username: '%s'\npassword: '%s'\n" "$$u" "$$p" >> config.yml
+        fi
+        exec /app/zurg
+    environment:
+      - TOKEN=${TOKEN}
+      - ZURG_USERNAME=${ZURG_USERNAME}
+      - ZURG_PASSWORD=${ZURG_PASSWORD}
+      - LOG_LEVEL=INFO
+    volumes:
+      - zurg-config:/config
+
+volumes:
+  zurg-config:

@@ -1,3 +1,5 @@
+# dokploy: allow-container-names — the orchestrator discovers the display sidecar by this fixed container name (upstream requirement).
+# dokploy: allow-networks — upstream requires the fixed-name rebroid-platform network (firewall policies and device attachment are keyed to it) and the isolated external-adb network.
 # dokploy: allow-host-ports — WebRTC media (UDP 40000 / 40002) is not HTTP; Traefik cannot route UDP. Browsers need these host UDP ports for direct WebRTC video; without them, viewers fall back to WebSocket video over the HTTPS domain.
 services:
   # One-shot init service: loads the host kernel modules Redroid/Rebroid need
@@ -33,9 +35,6 @@ services:
         echo "[module-loader] done"
 
   orchestrator:
-    networks:
-      - platform
-      - external-adb
     image: ghcr.io/maeek/rebroid/orchestrator:v0.4.1
     platform: linux/amd64
     # The rootful engine socket may be writable only by root or a host-specific GID.
@@ -71,9 +70,6 @@ services:
       - shared-secrets:/app/secrets:ro
 
   web:
-    networks:
-      - platform
-      - external-adb
     image: ghcr.io/maeek/rebroid/web:v0.4.1
     platform: linux/amd64
     restart: unless-stopped
@@ -89,9 +85,6 @@ services:
       - "3101"
 
   display-sidecar:
-    container_name: rebroid-display-sidecar
-    networks:
-      - platform
     image: ghcr.io/maeek/rebroid/display-sidecar:v0.4.1
     platform: linux/amd64
     restart: unless-stopped
@@ -106,15 +99,11 @@ services:
       - "8000"
 
   ocr-sidecar:
-    networks:
-      - platform
     image: ghcr.io/maeek/rebroid/ocr-sidecar:v0.4.1
     platform: linux/amd64
     restart: unless-stopped
 
   external-adb:
-    networks:
-      - external-adb
     image: ghcr.io/maeek/rebroid/display-sidecar:v0.4.1
     platform: linux/amd64
     restart: unless-stopped
@@ -153,8 +142,3 @@ volumes:
   shared-secrets:
   web-data:
   external-adb-keys:
-
-networks:
-  platform:
-    name: rebroid-platform
-  external-adb:

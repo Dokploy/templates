@@ -6,5 +6,4 @@ domains = []
 mounts = []
 
 [config.env]
-SERVER_IP = ""
 REX_CLAIM = ""

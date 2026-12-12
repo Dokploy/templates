@@ -1,8 +1,8 @@
 {
   "id": "rex",
   "name": "rex",
-  "version": "2026.12.11.1042-nightly",
-  "description": "rex is a server for the Plex apps that streams its library from addons and other sources over the web instead of from a disk. Set SERVER_IP to this server's IP address and open port 32400. After the first deploy, set REX_CLAIM to a fresh code from plex.tv/claim (from a Plex account made for rex) and redeploy within five minutes.",
+  "version": "0.7.0",
+  "description": "rex is a server for the Plex apps that streams its library from addons and other sources over the web instead of from a disk. Open TCP port 32400. After the first deploy, set REX_CLAIM to a fresh code from plex.tv/claim (from a Plex account made for rex) and redeploy within five minutes.",
   "logo": "rex.svg",
   "links": {
     "github": "https://github.com/debridmediamanager/rex",

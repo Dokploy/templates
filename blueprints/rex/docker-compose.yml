@@ -1,15 +1,14 @@
 services:
   rex:
-    image: ghcr.io/debridmediamanager/rex:2026.12.11.1042-nightly
+    image: ghcr.io/debridmediamanager/rex:0.7.0
     restart: unless-stopped
     # Plex apps connect to port 32400 directly, not through Traefik. rex answers
     # a claim and its source API only to private addresses, so it needs to see
     # its visitors' own: through a bridge network an IPv6 visitor can arrive as
     # Docker's private gateway.
     network_mode: host
-    # The address Plex gives the apps for this server. rex gets an HTTPS address
-    # beside it once it is claimed (rex-direct), for which plex.tv must list it.
-    command: --announce-url http://${SERVER_IP:?Set SERVER_IP in Environment}:32400
+    # rex announces its LAN address automatically. On a public IPv4 host,
+    # rex-direct supplies an HTTPS address after the claim.
     environment:
       # A claim code from plex.tv/claim, good for about five minutes. An
       # unclaimed rex sends it to plex.tv once, when it starts.

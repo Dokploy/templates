@@ -95,7 +95,7 @@ Live video works over the HTTPS domain via WebSocket fallback. For smoother WebR
 - **amd64 only** — upstream release images are `linux/amd64`.
 - **Pre-release software** — Rebroid can require a clean database on some updates; back up volumes before upgrading image tags.
 - **No upstream `edge` container** — Dokploy Traefik replaces it for the HTTP console and virtual-device display paths. The upstream nginx path rewrite for `/external-display/...` (external phone live view) is not reproduced; external device enrollment still works via the broker, but browser streaming for those devices may need WebRTC UDP / further Traefik rules.
-- **Custom Compose networks removed** — Dokploy forbids explicit `networks:` blocks; all services share Dokploy's project network. Upstream's separate `external-adb` network isolation is therefore weaker here.
+- **Upstream networks kept** — the template keeps upstream's `platform` network (fixed name `rebroid-platform`, which the orchestrator looks up when attaching the display sidecar to device networks) and the separate `external-adb` network. The display sidecar also keeps its fixed container name `rebroid-display-sidecar`, which the orchestrator uses to discover it; renaming it breaks live display setup.
 - **`firewall-agent` uses `network_mode: host`** and `NET_ADMIN` so it can install per-device outbound firewall rules on the host.
 - Large APK uploads (up to ~513 MiB upstream) may hit Traefik/proxy body limits; raise them on the Dokploy/Traefik side if uploads fail.
 

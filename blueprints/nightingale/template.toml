@@ -1,0 +1,87 @@
+[variables]
+main_domain = "${domain}"
+initial_password = "${base64:24}"
+
+[config]
+env = ["N9E_INITIAL_PASSWORD=${initial_password}"]
+
+[[config.domains]]
+serviceName = "nightingale"
+port = 17000
+host = "${main_domain}"
+
+[[config.mounts]]
+filePath = "start.py"
+content = '''
+import json
+import os
+import shutil
+import signal
+import subprocess
+import tempfile
+import time
+from http.client import HTTPConnection
+from pathlib import Path
+
+
+def request(method, path, body, token=None):
+    headers = {"Content-Type": "application/json"}
+    if token:
+        headers["Authorization"] = "Bearer " + token
+    conn = HTTPConnection("127.0.0.1", 17000, timeout=10)
+    try:
+        conn.request(method, "/api/n9e/" + path, json.dumps(body), headers)
+        result = json.load(conn.getresponse())
+        if result.get("err"):
+            raise RuntimeError("Nightingale account initialization failed")
+        return result.get("dat")
+    finally:
+        conn.close()
+
+
+os.chdir("/app")
+db = Path("data/n9e.db")
+password = os.environ.pop("N9E_INITIAL_PASSWORD", "")
+config = Path("etc/config.toml")
+settings = config.read_text().replace('DSN = "n9e.db"', 'DSN = "data/n9e.db"')
+settings = settings.replace("PProf = true", "PProf = false")
+settings = settings.replace("ExposeMetrics = true", "ExposeMetrics = false")
+if 'DSN = "data/n9e.db"' not in settings:
+    raise RuntimeError("Unexpected SQLite configuration")
+
+# Initialize a fresh database on loopback only. Publish it after rotating
+# the factory password, so an interrupted first boot can safely retry.
+if not db.exists():
+    if len(password) < 16 or 'Host = "0.0.0.0"' not in settings:
+        raise RuntimeError("Check N9E_INITIAL_PASSWORD and the HTTP configuration")
+    with tempfile.TemporaryDirectory(dir="data") as tmp:
+        staged = Path(tmp) / "n9e.db"
+        local = settings.replace('Host = "0.0.0.0"', 'Host = "127.0.0.1"')
+        conf = shutil.copytree("etc", Path(tmp) / "etc")
+        (conf / "config.toml").write_text(local.replace('DSN = "data/n9e.db"', f'DSN = "{staged}"'))
+        signal.alarm(90)
+        with subprocess.Popen(["./n9e", "-configs", str(conf)], stdout=subprocess.PIPE, text=True) as server:
+            try:
+                # Read the bootstrap credential privately from the first start.
+                prefix = "username/password: root/"
+                old = next(line.strip()[len(prefix):] for line in server.stdout if line.startswith(prefix))
+                for attempt in range(50):
+                    try:
+                        auth = request("POST", "auth/login", {"username": "root", "password": old})
+                        break
+                    except ConnectionRefusedError:
+                        if attempt == 49:
+                            raise
+                        time.sleep(0.1)
+                request("PUT", "self/password", {"oldpass": old, "newpass": password}, auth["access_token"])
+            finally:
+                server.terminate()
+                server.communicate()
+        signal.alarm(0)
+        if server.returncode != 0:
+            raise RuntimeError("Nightingale did not shut down cleanly")
+        staged.replace(db)
+
+config.write_text(settings)
+os.execv("./n9e", ["./n9e"])
+'''

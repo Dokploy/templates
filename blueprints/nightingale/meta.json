@@ -1,0 +1,16 @@
+{
+  "id": "nightingale",
+  "name": "Nightingale (n9e)",
+  "version": "9.4.0",
+  "description": "Nightingale is an open-source alerting platform for your existing monitoring stack. Connect Prometheus, Loki, Elasticsearch or SQL databases to manage alert rules, investigate events and route notifications to the right team.",
+  "logo": "nightingale.png",
+  "links": {
+    "github": "https://github.com/ccfos/nightingale",
+    "website": "https://n9e.io/",
+    "docs": "https://n9e.io/docs/"
+  },
+  "tags": ["monitoring", "alerting", "observability", "prometheus"],
+  "seoTitle": "Nightingale (n9e) Docker Compose Setup",
+  "seoDescription": "Deploy Nightingale on Dokploy with Docker Compose. Self-host alerts for Prometheus metrics, Loki logs and SQL queries with one set of notification rules.",
+  "newConfig": true
+}

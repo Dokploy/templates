@@ -27,6 +27,7 @@ type LogLevel = "info" | "success" | "warning" | "error" | "debug";
 class DockerComposeValidator {
 	private allowHostPorts = false;
 	private allowContainerNames = false;
+	private allowNetworks = false;
 	private options: Required<DockerComposeValidatorOptions>;
 	private errors: string[] = [];
 	private warnings: string[] = [];
@@ -83,6 +84,10 @@ class DockerComposeValidator {
 			// Vector derives log routing from container names). Only use it when the
 			// names are deployment-unique (e.g. include a per-deploy hash/prefix).
 			this.allowContainerNames = /^#\s*dokploy:\s*allow-container-names\b/m.test(content);
+			// Opt-out marker for templates that functionally depend on explicit
+			// networks (e.g. Rebroid: firewall policies and device attachment are
+			// keyed to a fixed-name platform network, plus an isolated ADB network).
+			this.allowNetworks = /^#\s*dokploy:\s*allow-networks\b/m.test(content);
 			const compose = yaml.parse(content) as ComposeSpecification;
 
 			if (!compose || typeof compose !== "object") {
@@ -157,9 +162,15 @@ class DockerComposeValidator {
 							`Service '${serviceName}': Uses 'dokploy-network'. Dokploy creates networks automatically, explicit networks are not needed.`
 						);
 					} else if (networkNames.length > 0) {
-						this.error(
-							`Service '${serviceName}': Uses explicit network configuration. Dokploy creates networks automatically, explicit networks are not needed.`
-						);
+						if (this.allowNetworks) {
+							this.warning(
+								`Service '${serviceName}': uses explicit networks (allowed by '# dokploy: allow-networks' marker)`
+							);
+						} else {
+							this.error(
+								`Service '${serviceName}': Uses explicit network configuration. Dokploy creates networks automatically, explicit networks are not needed.`
+							);
+						}
 					}
 				} else if (Array.isArray(service.networks)) {
 					if (service.networks.includes("dokploy-network")) {
@@ -167,9 +178,15 @@ class DockerComposeValidator {
 							`Service '${serviceName}': Uses 'dokploy-network'. Dokploy creates networks automatically, explicit networks are not needed.`
 						);
 					} else if (service.networks.length > 0) {
-						this.error(
-							`Service '${serviceName}': Uses explicit network configuration. Dokploy creates networks automatically, explicit networks are not needed.`
-						);
+						if (this.allowNetworks) {
+							this.warning(
+								`Service '${serviceName}': uses explicit networks (allowed by '# dokploy: allow-networks' marker)`
+							);
+						} else {
+							this.error(
+								`Service '${serviceName}': Uses explicit network configuration. Dokploy creates networks automatically, explicit networks are not needed.`
+							);
+						}
 					}
 				}
 			}
@@ -183,9 +200,15 @@ class DockerComposeValidator {
 		}
 
 		if (compose.networks && Object.keys(compose.networks).length > 0) {
-			this.error(
-				"Found explicit networks section. Dokploy creates networks automatically, explicit networks are not needed."
-			);
+			if (this.allowNetworks) {
+				this.warning(
+					"Explicit networks section (allowed by '# dokploy: allow-networks' marker)"
+				);
+			} else {
+				this.error(
+					"Found explicit networks section. Dokploy creates networks automatically, explicit networks are not needed."
+				);
+			}
 		}
 	}
 

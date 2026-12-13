@@ -1,6 +1,6 @@
 services:
   serangkai:
-    image: ghcr.io/sewadahapp/serangkai:v0.9.0
+    image: ghcr.io/sewadahapp/serangkai:0.9.0
     restart: always
     environment:
       - ADMIN_USERNAME=${ADMIN_USERNAME}

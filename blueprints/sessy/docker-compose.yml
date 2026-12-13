@@ -1,6 +1,6 @@
 services:
   sessy:
-    image: ghcr.io/marckohlbrugge/sessy:main
+    image: ghcr.io/marckohlbrugge/sessy:sha-10e2f64
     restart: unless-stopped
     environment:
       HTTP_AUTH_USERNAME: admin

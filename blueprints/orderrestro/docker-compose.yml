@@ -4,6 +4,8 @@ services:
     restart: unless-stopped
     depends_on:
       - backend
+    environment:
+      - HOSTNAME=0.0.0.0
     expose:
       - 3000
 

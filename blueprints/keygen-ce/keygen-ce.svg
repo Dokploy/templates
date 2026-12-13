@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="title">
+  <title id="title">Community licensing template</title>
+  <rect width="256" height="256" rx="48" fill="#153c36"/>
+  <path fill="none" stroke="#c5f1b7" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"
+        d="M138 131a43 43 0 1 0-20-20L63 166v27h28v-17h19v-17z"/>
+  <circle cx="164" cy="89" r="8" fill="#c5f1b7"/>
+</svg>

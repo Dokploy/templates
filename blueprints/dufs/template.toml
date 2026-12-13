@@ -4,7 +4,7 @@ admin_password = "${password:24}"
 
 [config]
 env = [
-  "DUFS_ADMIN_PASSWORD=<redacted>",
+  "DUFS_ADMIN_PASSWORD=${admin_password}",
 ]
 mounts = []
 

@@ -11,7 +11,12 @@ services:
     expose:
       - "8080"
     volumes:
-      - defectdojo_media:/usr/share/nginx/html/media
+      # nocopy: only uwsgi seeds the shared volume; parallel copy-ups fail with "file exists".
+      - type: volume
+        source: defectdojo_media
+        target: /usr/share/nginx/html/media
+        volume:
+          nocopy: true
   uwsgi:
     image: defectdojo/defectdojo-django:3.6.0
     restart: unless-stopped
@@ -73,7 +78,11 @@ services:
       - DD_CREDENTIAL_AES_256_KEY=${DD_CREDENTIAL_AES_256_KEY}
       - DD_CSRF_TRUSTED_ORIGINS=${DD_CSRF_TRUSTED_ORIGINS}
     volumes:
-      - defectdojo_media:/app/media
+      - type: volume
+        source: defectdojo_media
+        target: /app/media
+        volume:
+          nocopy: true
   initializer:
     image: defectdojo/defectdojo-django:3.6.0
     depends_on:
@@ -104,7 +113,7 @@ services:
       - POSTGRES_USER=defectdojo
       - POSTGRES_PASSWORD=${DD_DATABASE_PASSWORD}
     volumes:
-      - defectdojo_postgres:/var/lib/postgresql/data
+      - defectdojo_postgres:/var/lib/postgresql
   valkey:
     image: valkey/valkey:9.1.2-alpine
     restart: unless-stopped

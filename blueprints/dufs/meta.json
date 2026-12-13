@@ -1,0 +1,17 @@
+{
+  "id": "dufs",
+  "name": "Dufs",
+  "version": "0.47.0",
+  "description": "Dufs is a single-binary file server written in Rust - serve and browse files over HTTP with uploads, downloads, searching, WebDAV, access control and a clean web UI.",
+  "logo": "dufs.svg",
+  "links": {
+    "github": "https://github.com/sigoden/dufs",
+    "website": "",
+    "docs": ""
+  },
+  "tags": [
+    "files",
+    "file-server",
+    "sharing"
+  ]
+}

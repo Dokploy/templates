@@ -8,6 +8,8 @@ encryption_key = "${password:64}"
 
 [config]
 env = [
+  # Generated domains are HTTP; switch APP_URL to https:// once HTTPS is enabled on the domain.
+  "APP_URL=http://${main_domain}",
   "DB_PASSWORD=${db_password}",
   "REDIS_PASSWORD=${redis_password}",
   "MEILI_MASTER_KEY=${meili_master_key}",

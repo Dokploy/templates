@@ -1,0 +1,14 @@
+[variables]
+main_domain = "${domain}"
+admin_password = "${password:24}"
+
+[config]
+env = [
+  "COPYPARTY_ADMIN_PASSWORD=<redacted>",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "copyparty"
+port = 3923
+host = "${main_domain}"

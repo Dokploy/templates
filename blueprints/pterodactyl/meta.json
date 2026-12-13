@@ -1,7 +1,7 @@
 {
   "id": "pterodactyl",
   "name": "Pterodactyl",
-  "version": "latest",
+  "version": "v2.0.0",
   "description": "A free, open-source game server management panel.",
   "logo": "pterodactyl.png",
   "links": {

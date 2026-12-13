@@ -1,7 +1,7 @@
 {
   "id": "semantius",
   "name": "Semantius",
-  "version": "latest",
+  "version": "0.3.21",
   "description": "Semantius brings the configurable data model of platforms like Salesforce, Dataverse or ServiceNow into your own PostgreSQL: custom objects, fields, permissions and validation rules, defined at runtime and enforced by Postgres itself.",
   "logo": "semantius.svg",
   "links": {

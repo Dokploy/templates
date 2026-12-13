@@ -47,7 +47,7 @@ services:
     # this compose file + .env (a copy-paste Dokploy template). It is pulled from
     # GHCR; pin the version via SEMANTIUS_DB_VERSION. The image is built from
     # docker-postgres/ in github.com/semantius/semantius.
-    image: ghcr.io/semantius/postgres:${SEMANTIUS_DB_VERSION:-latest}
+    image: ghcr.io/semantius/postgres:${SEMANTIUS_DB_VERSION:-0.5.0-pg18}
     # `missing` here, unlike every other service: up.sh/create.sh pull this image
     # explicitly, so that `--no-pull` can run a DB image you built and tagged
     # yourself. The Dokploy variant defaults this to `always`: Dokploy runs only
@@ -108,7 +108,7 @@ services:
   # `[databases]` gets a duplicate key — harmless, the two entries differ only in
   # `auth_user`, which goes unused once both users are in the userlist.
   pgbouncer:
-    image: edoburu/pgbouncer:latest
+    image: edoburu/pgbouncer:v1.26.1-p0
     pull_policy: always
     restart: unless-stopped
     depends_on:
@@ -167,7 +167,7 @@ services:
     # `x-` keys, so the local stack does not notice; the variant build removes
     # every node carrying a feature it was told to drop, and strips the key from
     # the ones that stay. See scripts/build.mjs.
-    image: ghcr.io/semantius/semantius-idp:${SEMANTIUS_IDP_VERSION:-latest}
+    image: ghcr.io/semantius/semantius-idp:${SEMANTIUS_IDP_VERSION:-0.6.9}
     # `always` keeps a released tag honest — it is re-pulled on every create/up.
     # A LOCALLY BUILT image needs `missing`, or the pull clobbers it with the
     # registry's copy of the same tag (or fails, when the tag was never pushed).
@@ -311,7 +311,7 @@ services:
   # Fail-closed: if the issuer/discovery is unreachable, this exits non-zero and
   # PostgREST won't start (its depends_on service_completed_successfully).
   jwks-fetch:
-    image: curlimages/curl:latest
+    image: curlimages/curl:8.24.0
     pull_policy: always
     user: "0:0"
     restart: "no"
@@ -368,7 +368,7 @@ services:
 
   # --- PostgREST -------------------------------------------------------------
   postgrest:
-    image: postgrest/postgrest:latest
+    image: postgrest/postgrest:v16.8
     pull_policy: always
     restart: unless-stopped
     depends_on:
@@ -477,7 +477,7 @@ services:
   # spec, so it does not depend on PostgREST's permissive CORS. No host port —
   # the front door is the only route in.
   scalar:
-    image: scalarapi/api-reference:latest
+    image: scalarapi/api-reference:0.6.38
     pull_policy: always
     restart: unless-stopped
     depends_on:
@@ -494,7 +494,7 @@ services:
   # into config.js at container start from the VITE_* env below (the image's
   # gen-config.sh), so one image serves every environment.
   nginx:
-    image: ghcr.io/semantius/semantius-app:${SEMANTIUS_APP_VERSION:-latest}
+    image: ghcr.io/semantius/semantius-app:${SEMANTIUS_APP_VERSION:-0.3.21}
     # Re-pull the tag on every create/up. Without this, compose only
     # pulls when the image is missing locally, so create would keep running a stale
     # cached SPA. `postgres` defaults to `missing` instead: up.sh pulls that one

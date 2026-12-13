@@ -1,0 +1,13 @@
+[variables]
+main_domain = "${domain}"
+
+[config]
+env = [
+  "TZ=Etc/UTC",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "organizr"
+port = 80
+host = "${main_domain}"

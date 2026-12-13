@@ -1,0 +1,17 @@
+{
+  "id": "zurg",
+  "name": "zurg",
+  "version": "1.0.2",
+  "description": "zurg serves your Real-Debrid library as a WebDAV folder that Plex, Jellyfin, Emby and Infuse read like a normal drive, with a dashboard to manage it. Set TOKEN to your Real-Debrid API token from real-debrid.com/apitoken; the WebDAV and dashboard login is generated. Free, closed-source software.",
+  "logo": "zurg.png",
+  "links": {
+    "github": "https://github.com/debridmediamanager/zurg-public",
+    "website": "https://zurg.debridmediamanager.com/",
+    "docs": "https://notes.debridmediamanager.com/zurg/"
+  },
+  "tags": [
+    "media",
+    "webdav",
+    "streaming"
+  ]
+}

@@ -11,7 +11,7 @@ services:
       - SECRET_KEY_BASE=${SECRET_KEY_BASE}
       - VAULT_KEY=${VAULT_KEY}
       - REDIS_URL=redis://redis:6379
-      - SERVER_HOST=${main_domain}
+      - SERVER_HOST=${APP_DOMAIN}
     expose:
       - "7376"
     depends_on:

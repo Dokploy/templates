@@ -89,6 +89,10 @@ env = [
 # authenticating proxy), Scalar (/api-docs/*) and the identity provider (/idp/*
 # plus the discovery documents at /.well-known/*). Domains added here later are
 # picked up per request — see the header comment.
+# REQUIRED before the first sign-in: in Dokploy, edit this stack's domain,
+# enable HTTPS, select Let's Encrypt (or a valid custom certificate), and save.
+# Wait for the certificate to be ready, then open https://${main_domain}.
+# Template import does not enable HTTPS automatically.
 [[config.domains]]
 serviceName = "semantius"
 port = 80

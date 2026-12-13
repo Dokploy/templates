@@ -1,0 +1,16 @@
+[variables]
+main_domain = "${domain}"
+http_auth_password = "${password:32}"
+secret_key_base = "${password:128}"
+
+[config]
+env = [
+  "HTTP_AUTH_PASSWORD=${http_auth_password}",
+  "SECRET_KEY_BASE=${secret_key_base}",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "sessy"
+port = 80
+host = "${main_domain}"

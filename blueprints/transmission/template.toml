@@ -1,0 +1,16 @@
+[variables]
+main_domain = "${domain}"
+transmission_user = ""
+transmission_password = "${password:16}"
+
+[config]
+env = [
+  "TRANSMISSION_USER=${transmission_user}",
+  "TRANSMISSION_PASSWORD=${transmission_password}",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "transmission"
+port = 9091
+host = "${main_domain}"

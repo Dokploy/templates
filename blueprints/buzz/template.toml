@@ -10,6 +10,9 @@ relay_owner_pubkey = ""
 
 [config]
 env = [
+  # Generated domains are HTTP; switch APP_URL to https:// once HTTPS is enabled on the domain.
+  "APP_URL=http://${main_domain}",
+  "APP_DOMAIN=${main_domain}",
   "PG_PASSWORD=${pg_password}",
   "REDIS_PASSWORD=${redis_password}",
   "S3_ACCESS_KEY=${s3_access_key}",

@@ -1,0 +1,15 @@
+services:
+  jupyter-notebook:
+    image: jupyter/base-notebook:notebook-7.0.6
+    restart: unless-stopped
+    # Login token: generated at deploy time - see the JUPYTER_TOKEN variable
+    # in the template environment (template.toml). Open the domain and paste
+    # the token to sign in; you can set a permanent password afterwards in
+    # the Jupyter UI.
+    command: start-notebook.py --IdentityProvider.token=${JUPYTER_TOKEN}
+    volumes:
+      - jupyter-work:/home/jovyan/work
+    expose:
+      - "8888"
+volumes:
+  jupyter-work:

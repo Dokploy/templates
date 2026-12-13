@@ -1,0 +1,16 @@
+services:
+  firefox:
+    image: jlesage/firefox:v26.11.3
+    restart: unless-stopped
+    environment:
+      - TZ=Africa/Cairo
+      - KEEP_APP_RUNNING=1
+      - DISPLAY_WIDTH=1280
+      - DISPLAY_HEIGHT=768
+    expose:
+      - "5800"
+    volumes:
+      - config:/config
+
+volumes:
+  config:

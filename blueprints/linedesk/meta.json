@@ -1,0 +1,21 @@
+{
+  "id": "linedesk",
+  "name": "Linedesk",
+  "version": "v0.2.15",
+  "description": "Linedesk is the open-source AI phone receptionist for small businesses. Answers incoming calls, books appointments, hands urgent callers to a person, and stores call summaries, transcripts, and recordings in one inbox.",
+  "links": {
+    "github": "https://github.com/linedesk/linedesk",
+    "website": "https://linedesk.ai/",
+    "docs": "https://github.com/linedesk/linedesk/blob/main/docs/self-hosting.md"
+  },
+  "logo": "linedesk.svg",
+  "tags": [
+    "ai",
+    "voice-ai",
+    "telephony",
+    "receptionist",
+    "mcp"
+  ],
+  "seoTitle": "Self-Host Linedesk AI Receptionist with Dokploy",
+  "seoDescription": "Deploy Linedesk, the MIT open-source AI phone receptionist, on your own server with Dokploy in minutes."
+}

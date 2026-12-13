@@ -1,14 +1,14 @@
 # Dokploy resolves these helpers inside the operator's installation at import.
 [variables]
-api_host = "license.example.com"
-portal_host = "portal.example.com"
+api_host = "${domain}"
+portal_host = "${domain}"
 
 [config]
 env = [
   "KEYGEN_HOST=${api_host}",
   "KEYGEN_PORTAL_HOST=${portal_host}",
   "KEYGEN_ACCOUNT_ID=${uuid}",
-  "KEYGEN_ADMIN_EMAIL=",
+  "KEYGEN_ADMIN_EMAIL=${email}",
   "KEYGEN_ADMIN_PASSWORD=${hash:64}",
   "POSTGRES_ADMIN_PASSWORD=${hash:64}",
   "POSTGRES_PASSWORD=${hash:64}",

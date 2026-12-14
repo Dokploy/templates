@@ -2,7 +2,9 @@
   "description": "Self-hosted invoicing app for quotes, invoices, clients and payments.",
   "id": "invoiceplane",
   "links": {
-    "github": "https://github.com/InvoicePlane/InvoicePlane"
+    "docs": "https://wiki.invoiceplane.com",
+    "github": "https://github.com/InvoicePlane/InvoicePlane",
+    "website": "https://www.invoiceplane.com"
   },
   "logo": "invoiceplane.svg",
   "name": "InvoicePlane",

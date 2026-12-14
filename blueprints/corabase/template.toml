@@ -1,8 +1,8 @@
 [variables]
 main_domain = "${domain}"
 public_url = "https://${main_domain}"
-postgres_user = "rebase"
-postgres_db = "rebase"
+postgres_user = "corabase"
+postgres_db = "corabase"
 postgres_password = "${password:32}"
 jwt_secret = "${base64:48}"
 service_key = "${base64:48}"
@@ -16,13 +16,13 @@ env = [
   "POSTGRES_DB=${postgres_db}",
   "POSTGRES_PASSWORD=${postgres_password}",
   "JWT_SECRET=${jwt_secret}",
-  "REBASE_SERVICE_KEY=${service_key}",
-  "REBASE_ADMIN_EMAIL=${admin_email}",
-  "REBASE_ADMIN_PASSWORD=${admin_password}",
+  "CORABASE_SERVICE_KEY=${service_key}",
+  "CORABASE_ADMIN_EMAIL=${admin_email}",
+  "CORABASE_ADMIN_PASSWORD=${admin_password}",
 ]
 mounts = []
 
 [[config.domains]]
-serviceName = "rebase"
+serviceName = "corabase"
 port = 8_080
 host = "${main_domain}"

@@ -2,7 +2,9 @@
   "description": "A fast self-hosted photo gallery that serves images and videos from a folder.",
   "id": "pigallery2",
   "links": {
-    "github": "https://github.com/bpatrik/pigallery2"
+    "docs": "",
+    "github": "https://github.com/bpatrik/pigallery2",
+    "website": ""
   },
   "logo": "pigallery2.svg",
   "name": "PiGallery2",

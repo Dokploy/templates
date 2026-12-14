@@ -3,7 +3,8 @@
   "id": "whatsupdocker",
   "links": {
     "docs": "https://getwud.github.io/wud/",
-    "github": "https://github.com/getwud/wud"
+    "github": "https://github.com/getwud/wud",
+    "website": "https://getwud.github.io/wud/"
   },
   "logo": "whatsupdocker.svg",
   "name": "WhatsUpDocker",

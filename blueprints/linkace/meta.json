@@ -1,0 +1,15 @@
+{
+  "description": "A self-hosted bookmark archive with link monitoring and archiving.",
+  "id": "linkace",
+  "links": {
+    "github": "https://github.com/Kovah/LinkAce"
+  },
+  "logo": "linkace.svg",
+  "name": "LinkAce",
+  "tags": [
+    "bookmarks",
+    "links",
+    "archive"
+  ],
+  "version": "2.6.5"
+}

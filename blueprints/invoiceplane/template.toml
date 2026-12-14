@@ -3,7 +3,7 @@ main_domain = "${domain}"
 
 [config]
 env = [
-  "app_url=https://${domain}",
+  "app_url=http://${main_domain}",
   "db_password=${password:16}",
 ]
 mounts = []

@@ -2,6 +2,7 @@
   "description": "WBO (Whitebophir) is a collaborative online whiteboard where many users draw together in real time. Boards are persisted in a volume.",
   "id": "wbo",
   "links": {
+    "docs": "",
     "github": "https://github.com/lovasoa/whitebophir",
     "website": "https://wbo.ophir.dev"
   },

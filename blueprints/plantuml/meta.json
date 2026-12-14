@@ -1,0 +1,15 @@
+{
+  "description": "Renders UML and other diagrams from text through a web UI and HTTP API.",
+  "id": "plantuml",
+  "links": {
+    "github": "https://github.com/plantuml/plantuml-server"
+  },
+  "logo": "plantuml.svg",
+  "name": "PlantUML Server",
+  "tags": [
+    "plantuml",
+    "diagrams",
+    "uml"
+  ],
+  "version": "1.2026.10"
+}

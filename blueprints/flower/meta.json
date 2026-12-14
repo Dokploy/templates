@@ -2,7 +2,9 @@
   "description": "Real-time monitor and web admin for Celery task queues.",
   "id": "flower",
   "links": {
-    "github": "https://github.com/mher/flower"
+    "docs": "https://flower.readthedocs.io",
+    "github": "https://github.com/mher/flower",
+    "website": ""
   },
   "logo": "flower.svg",
   "name": "Flower",

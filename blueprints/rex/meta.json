@@ -1,0 +1,13 @@
+{
+  "id": "rex",
+  "name": "rex",
+  "version": "0.7.0",
+  "description": "rex is a server for the Plex apps that streams its library from addons and other sources over the web instead of from a disk. Open TCP port 32400. After the first deploy, set REX_CLAIM to a fresh code from plex.tv/claim (from a Plex account made for rex) and redeploy within five minutes.",
+  "logo": "rex.svg",
+  "links": {
+    "github": "https://github.com/debridmediamanager/rex",
+    "website": "https://rex.debridmediamanager.com/",
+    "docs": "https://notes.debridmediamanager.com/rex/"
+  },
+  "tags": ["media", "media-system", "streaming"]
+}

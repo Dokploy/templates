@@ -1,0 +1,17 @@
+{
+  "description": "A minimalist self-hosted notes and checklists app with a clean web editor.",
+  "id": "jotty",
+  "links": {
+    "docs": "",
+    "github": "https://github.com/fccview/jotty",
+    "website": "https://jotty.page"
+  },
+  "logo": "jotty.svg",
+  "name": "Jotty",
+  "tags": [
+    "notes",
+    "checklists",
+    "productivity"
+  ],
+  "version": "1.31.0"
+}

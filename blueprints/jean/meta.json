@@ -1,0 +1,17 @@
+{
+  "id": "jean",
+  "name": "Jean",
+  "version": "1.0.20",
+  "description": "Jean is an open-source AI coding-agent manager by CoolLabs: a desktop and server app to run, orchestrate and chat with multiple AI coding backends (Claude Code, Codex and others) across your projects, with a built-in terminal and git tooling.",
+  "logo": "jean.png",
+  "links": {
+    "docs": "https://jean.build",
+    "github": "https://github.com/coollabsio/jean",
+    "website": "https://jean.build"
+  },
+  "tags": [
+    "ai",
+    "developer-tools",
+    "agents"
+  ]
+}

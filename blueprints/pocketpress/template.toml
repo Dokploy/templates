@@ -1,0 +1,21 @@
+[variables]
+main_domain = "${domain}"
+app_secret = "${hash:64}"
+encryption_key = "${hash:64}"
+setup_token = "${hash:64}"
+
+[config]
+# Open /setup and use PP_SETUP_TOKEN from the service's Environment tab.
+env = [
+  "PP_PUBLIC_URL=https://${main_domain}",
+  "PP_APP_SECRET=${app_secret}",
+  "PP_ENCRYPTION_KEY=${encryption_key}",
+  "PP_SETUP_TOKEN=${setup_token}",
+]
+
+[[config.domains]]
+serviceName = "pocketpress"
+port = 8090
+host = "${main_domain}"
+https = true
+certificateType = "letsencrypt"

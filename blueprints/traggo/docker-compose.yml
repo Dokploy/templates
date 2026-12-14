@@ -1,0 +1,15 @@
+services:
+  traggo:
+    image: traggo/server:0.8.3
+    restart: unless-stopped
+    environment:
+      - TRAGGO_DATABASE_DIALECT=${TRAGGO_DATABASE_DIALECT}
+      - TRAGGO_DATABASE_CONNECTION=${TRAGGO_DATABASE_CONNECTION}
+      - TRAGGO_DEFAULT_USER_NAME=${TRAGGO_DEFAULT_USER_NAME}
+      - TRAGGO_DEFAULT_USER_PASS=${TRAGGO_DEFAULT_USER_PASS}
+    expose:
+      - "3030"
+    volumes:
+      - traggo-data:/data
+volumes:
+  traggo-data:

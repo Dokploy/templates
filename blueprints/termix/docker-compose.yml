@@ -1,0 +1,13 @@
+services:
+  termix:
+    image: ghcr.io/termix-ssh/termix:26.11.1
+    restart: unless-stopped
+    expose:
+      - "8080"
+    environment:
+      - PORT=8080
+    volumes:
+      - termix-data:/app/data
+
+volumes:
+  termix-data: {}

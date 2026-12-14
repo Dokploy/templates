@@ -1,0 +1,16 @@
+[variables]
+main_domain = "${domain}"
+secret_key = "${password:32}"
+
+[config]
+env = [
+  # Generated domains are HTTP; switch APP_URL to https:// once HTTPS is enabled on the domain.
+  "APP_URL=http://${main_domain}",
+  "GRAMPSWEB_SECRET_KEY=${secret_key}",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "gramps-web"
+port = 5000
+host = "${main_domain}"

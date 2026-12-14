@@ -1,0 +1,89 @@
+[variables]
+main_domain = "${domain}"
+portal_domain = "${domain}"
+postgres_password = "${hash:16}"
+auth_secret = "${hash:64}"
+portal_jwt_secret = "${hash:64}"
+payment_link_secret = "${hash:64}"
+webhook_encryption_key = "${hash:64}"
+einvoice_key = "${hash:64}"
+signing_passphrase = "${hash:16}"
+
+[config]
+[[config.domains]]
+serviceName = "caddy"
+port = 80
+host = "${main_domain}"
+
+[[config.domains]]
+serviceName = "caddy"
+port = 5174
+host = "${portal_domain}"
+
+[config.env]
+BETTER_AUTH_URL = "https://${main_domain}"
+PORTAL_APP_URL = "https://${portal_domain}"
+POSTGRES_PASSWORD = "${postgres_password}"
+BETTER_AUTH_SECRET = "${auth_secret}"
+PORTAL_JWT_SECRET = "${portal_jwt_secret}"
+PAYMENT_LINK_SECRET = "${payment_link_secret}"
+WEBHOOK_ENCRYPTION_KEY = "${webhook_encryption_key}"
+EINVOICE_CREDENTIALS_KEYS = "k1:${einvoice_key}"
+SIGNING_P12_PASSPHRASE = "${signing_passphrase}"
+STRIPE_SECRET_KEY = "sk_test_xxx"
+SIGNUP_MODE = "closed"
+
+[[config.mounts]]
+filePath = "Caddyfile"
+content = """
+{
+	servers {
+		trusted_proxies static private_ranges
+	}
+}
+
+:80 {
+	header {
+		Referrer-Policy "no-referrer"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+	}
+
+	handle /api/health {
+		rewrite * /health
+		reverse_proxy api:3000
+	}
+
+	handle /api/* {
+		reverse_proxy api:3000
+	}
+
+	handle /mcp* {
+		reverse_proxy api:3000
+	}
+
+	handle /.well-known/oauth-* {
+		reverse_proxy api:3000
+	}
+
+	handle {
+		reverse_proxy web:80
+	}
+}
+
+:5174 {
+	header {
+		Referrer-Policy "no-referrer"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+	}
+
+	handle /portal/* {
+		reverse_proxy api:3000
+	}
+
+	handle {
+		reverse_proxy portal:80
+	}
+}
+"""

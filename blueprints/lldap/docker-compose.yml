@@ -1,0 +1,17 @@
+services:
+  lldap:
+    image: lldap/lldap:v0.6.4-debian
+    restart: unless-stopped
+    environment:
+      - LLDAP_JWT_SECRET=<redacted>      - LLDAP_KEY_SEED=${LLDAP_KEY_SEED}
+      - LLDAP_LDAP_BASE_DN=${LLDAP_LDAP_BASE_DN}
+      - LLDAP_LDAP_USER_DN=${LLDAP_LDAP_USER_DN}
+      - LLDAP_LDAP_USER_PASS=${LLDAP_LDAP_USER_PASS}
+      - LLDAP_LDAP_USER_EMAIL=${LLDAP_LDAP_USER_EMAIL}
+      - LLDAP_DATABASE_URL=${LLDAP_DATABASE_URL}
+    expose:
+      - "17170"
+    volumes:
+      - lldap-data:/data
+volumes:
+  lldap-data:

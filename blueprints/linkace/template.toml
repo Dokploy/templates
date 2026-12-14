@@ -1,0 +1,16 @@
+[variables]
+main_domain = "${domain}"
+
+[config]
+env = [
+  "db_password=${password:32}",
+  "app_key=base64:${base64:32}",
+  "app_url=http://${main_domain}",
+  "trusted_hosts=${main_domain}",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "linkace"
+port = 80
+host = "${main_domain}"

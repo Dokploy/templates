@@ -1,0 +1,20 @@
+{
+  "id": "playmat",
+  "name": "Playmat",
+  "version": "v0.4.0",
+  "description": "Self-hosted web client and server for XMage, the open-source Magic: The Gathering rules engine. Play against AI, Career mode, or friends in any browser with no desktop install required.",
+  "logo": "playmat.png",
+  "links": {
+    "github": "https://github.com/arcanite24/playmat",
+    "docs": "https://arcanite24.github.io/playmat/docs/server.html",
+    "website": "https://arcanite24.github.io/playmat/"
+  },
+  "tags": [
+    "gaming",
+    "card-game",
+    "mtg"
+  ],
+  "seoTitle": "Playmat Docker Compose Setup",
+  "seoDescription": "Self-hosted web client and server for XMage (Magic: The Gathering). Deploy Playmat on Dokploy in minutes.",
+  "newConfig": true
+}

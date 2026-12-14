@@ -1,0 +1,6 @@
+services:
+  unstructured:
+    image: quay.io/unstructured-io/unstructured-api:0.1.16
+    restart: unless-stopped
+    expose:
+      - "8000"

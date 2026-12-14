@@ -1,0 +1,18 @@
+services:
+  donetick:
+    image: donetick/donetick:v0.1.79
+    restart: unless-stopped
+    expose:
+      - "2021"
+    environment:
+      - DT_ENV=selfhosted
+      - DT_SQLITE_PATH=/donetick-data/donetick.db
+      - DT_JWT_SECRET=${jwt_secret}
+      - DT_SERVER_PUBLIC_HOST=${app_url}
+      - TZ=Africa/Cairo
+    volumes:
+      - donetick-data:/donetick-data
+      - donetick-config:/config
+volumes:
+  donetick-data:
+  donetick-config:

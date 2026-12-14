@@ -1,0 +1,11 @@
+services:
+  cloudbeaver:
+    image: dbeaver/cloudbeaver:26.2.5
+    restart: unless-stopped
+    expose:
+      - "8978"
+    volumes:
+      - cloudbeaver-data:/opt/cloudbeaver/workspace
+
+volumes:
+  cloudbeaver-data: {}

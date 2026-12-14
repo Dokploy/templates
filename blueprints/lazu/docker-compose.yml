@@ -1,0 +1,133 @@
+services:
+  lazu:
+    image: ghcr.io/lazu-ai/lazu/frontend:v0.7.304
+    restart: unless-stopped
+    expose:
+      - "80"
+    depends_on:
+      lazu-backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1/readyz || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  lazu-backend:
+    image: ghcr.io/lazu-ai/lazu/api:v0.7.304
+    restart: unless-stopped
+    command: --log-dir /data/logs
+    volumes:
+      - lazu-backend-data:/data
+    environment:
+      - DATABASE_URL=postgresql://lazu:${POSTGRES_PASSWORD}@lazu-postgres:5432/lazu_app?sslmode=disable
+      - TELEMETRY_DATABASE_URL=postgresql://lazu:${POSTGRES_PASSWORD}@lazu-telemetry:5432/lazu_telemetry?sslmode=disable
+      - REDIS_CONN_STRING=redis://default:${REDIS_PASSWORD}@lazu-redis:6379/0
+      - PROCESS_ROLE=api
+      - LAZU_RUN_MIGRATIONS_ON_START=true
+      - LAZU_BOOTSTRAP_LEDGER_ON_START=true
+      - ROOT_USERNAME=${ROOT_USERNAME}
+      - ROOT_PASSWORD=${ROOT_PASSWORD}
+      - SESSION_SECRET=${SESSION_SECRET}
+      - CRYPTO_SECRET=${CRYPTO_SECRET}
+      - FRONTEND_BASE_URL=${FRONTEND_BASE_URL}
+      - LOG_LEVEL=warn
+      - ACCESS_LOG=false
+      - GORM_LOG_LEVEL=error
+      - ERROR_LOG_ENABLED=true
+      - TZ=UTC
+      - GOMEMLIMIT=384MiB
+      - GOGC=50
+    depends_on:
+      lazu-redis:
+        condition: service_healthy
+      lazu-postgres:
+        condition: service_healthy
+      lazu-telemetry:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:3000/readyz || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+  lazu-jobs:
+    image: ghcr.io/lazu-ai/lazu/api:v0.7.304
+    restart: unless-stopped
+    entrypoint: ["/entrypoint.sh", "/worker"]
+    volumes:
+      - lazu-backend-data:/data
+    environment:
+      - DATABASE_URL=postgresql://lazu:${POSTGRES_PASSWORD}@lazu-postgres:5432/lazu_app?sslmode=disable
+      - TELEMETRY_DATABASE_URL=postgresql://lazu:${POSTGRES_PASSWORD}@lazu-telemetry:5432/lazu_telemetry?sslmode=disable
+      - REDIS_CONN_STRING=redis://default:${REDIS_PASSWORD}@lazu-redis:6379/0
+      - PROCESS_ROLE=worker
+      - LAZU_MIGRATION_MODE=validate
+      - SESSION_SECRET=${SESSION_SECRET}
+      - CRYPTO_SECRET=${CRYPTO_SECRET}
+      - LOG_LEVEL=warn
+      - GORM_LOG_LEVEL=error
+      - TRENDING_CACHE_WARMER_BASE_URL=http://lazu-backend:3000
+      - GOMEMLIMIT=128MiB
+      - GOGC=50
+    depends_on:
+      lazu-backend:
+        condition: service_healthy
+
+  lazu-redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: >
+      redis-server
+      --requirepass ${REDIS_PASSWORD}
+      --maxmemory 256mb
+      --maxmemory-policy noeviction
+      --appendonly yes
+      --appendfsync everysec
+    volumes:
+      - lazu-redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD}", "--raw", "incr", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  lazu-postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      - POSTGRES_USER=lazu
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_DB=lazu_app
+    volumes:
+      - lazu-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lazu -d lazu_app"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  lazu-telemetry:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      - POSTGRES_USER=lazu
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_DB=lazu_telemetry
+    volumes:
+      - lazu-telemetry-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lazu -d lazu_telemetry"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+volumes:
+  lazu-backend-data: {}
+  lazu-redis-data: {}
+  lazu-postgres-data: {}
+  lazu-telemetry-data: {}

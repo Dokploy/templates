@@ -1,0 +1,14 @@
+[variables]
+main_domain = "${domain}"
+mysql_root_password = "${password:32}"
+
+[config]
+env = [
+  "MYSQL_ROOT_PASSWORD=${mysql_root_password}",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "supertokens-mysql"
+port = 3567
+host = "${main_domain}"

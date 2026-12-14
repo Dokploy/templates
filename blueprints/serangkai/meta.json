@@ -1,0 +1,21 @@
+{
+  "id": "serangkai",
+  "name": "Serangkai",
+  "version": "0.9.0",
+  "description": "Serangkai is a self-hosted workspace where you and your AI agents publish reports, dashboards, diagrams, charts, and small HTML apps. Agents write through MCP with scoped, revocable permissions while you organize, version, and share the results.",
+  "logo": "serangkai.svg",
+  "links": {
+    "github": "https://github.com/sewadahapp/serangkai",
+    "website": "https://sewadahapp.github.io/serangkai/",
+    "docs": "https://github.com/sewadahapp/serangkai#readme"
+  },
+  "tags": [
+    "self-hosted",
+    "ai",
+    "mcp",
+    "productivity"
+  ],
+  "seoTitle": "Serangkai: Self-Hosted Workspace for AI Agent Work",
+  "seoDescription": "Give your AI agents a permanent, self-hosted home for reports, dashboards, diagrams and HTML apps. Deploy Serangkai with Docker Compose on Dokploy.",
+  "newConfig": true
+}

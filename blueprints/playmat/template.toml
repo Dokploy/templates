@@ -1,0 +1,17 @@
+[variables]
+main_domain = "${domain}"
+admin_password = "${password:24}"
+
+[config]
+env = [
+  "MAIN_DOMAIN=${main_domain}",
+  "XMAGE_ADMIN_PASSWORD=${admin_password}",
+  "XMAGE_MEMORY=2g",
+  "XMAGE_SERVER_NAME=Playmat"
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "playmat"
+port = 8080
+host = "${main_domain}"

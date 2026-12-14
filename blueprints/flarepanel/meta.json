@@ -1,0 +1,19 @@
+{
+  "id": "flarepanel",
+  "name": "FlarePanel",
+  "version": "1.0.0",
+  "description": "Open-source web and product analytics, a privacy-friendly Google Analytics and Mixpanel alternative: realtime, funnels, retention, session replay, AI crawler tracking and an MCP server. No cookies. The same project also runs serverless on Cloudflare Workers.",
+  "logo": "logo.svg",
+  "links": {
+    "github": "https://github.com/flarepanel-dev/flarepanel",
+    "website": "https://flarepanel.dev/",
+    "docs": "https://docs.flarepanel.dev/self-hosting/server"
+  },
+  "tags": [
+    "analytics",
+    "self-hosted",
+    "privacy",
+    "open-source",
+    "mcp"
+  ]
+}

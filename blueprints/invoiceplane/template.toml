@@ -1,0 +1,14 @@
+[variables]
+main_domain = "${domain}"
+
+[config]
+env = [
+  "app_url=http://${main_domain}",
+  "db_password=${password:16}",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "invoiceplane"
+port = 80
+host = "${main_domain}"

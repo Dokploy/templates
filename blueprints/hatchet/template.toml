@@ -1,0 +1,17 @@
+[variables]
+main_domain = "${domain}"
+db_password = "${password:32}"
+
+[config]
+env = [
+  # Generated domains are HTTP; switch APP_URL to https:// once HTTPS is enabled on the domain.
+  "APP_URL=http://${main_domain}",
+  "APP_DOMAIN=${main_domain}",
+"DB_PASSWORD=${db_password}"
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "hatchet"
+port = 8888
+host = "${main_domain}"

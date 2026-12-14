@@ -1,0 +1,14 @@
+[variables]
+main_domain = "${domain}"
+swagger_json_url = "https://petstore3.swagger.io/api/v3/openapi.json"
+
+[config]
+env = [
+  "SWAGGER_JSON_URL=${swagger_json_url}",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "swagger-ui"
+port = 8080
+host = "${main_domain}"

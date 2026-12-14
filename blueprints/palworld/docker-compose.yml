@@ -1,0 +1,32 @@
+# dokploy: allow-host-ports — Palworld game clients connect over raw UDP 8211 (27015 UDP is the Steam query port); Traefik cannot route UDP game traffic. Only the REST API (8212) is HTTP and sits behind the domain.
+services:
+  palworld:
+    image: thijsvanloef/palworld-server-docker:v2.8.1-linux
+    restart: unless-stopped
+    stop_grace_period: 30s
+    ports:
+      - "8211:8211/udp"
+      - "27015:27015/udp"
+    expose:
+      - "8212"
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - PORT=8211
+      - PLAYERS=16
+      - SERVER_NAME=${SERVER_NAME}
+      - SERVER_DESCRIPTION=${SERVER_NAME}
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD}
+      - SERVER_PASSWORD=${SERVER_PASSWORD}
+      - REST_API_ENABLED=true
+      - REST_API_PORT=8212
+      - RCON_ENABLED=true
+      - RCON_PORT=25575
+      - COMMUNITY=false
+      - UPDATE_ON_BOOT=true
+      - TZ=Africa/Cairo
+    volumes:
+      - data:/palworld
+
+volumes:
+  data:

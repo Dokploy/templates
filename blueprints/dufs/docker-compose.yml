@@ -1,0 +1,11 @@
+services:
+  dufs:
+    image: sigoden/dufs:v0.47.0
+    restart: unless-stopped
+    command: /data --auth admin:${DUFS_ADMIN_PASSWORD}@/:rw --allow-all
+    expose:
+      - "5000"
+    volumes:
+      - dufs-data:/data
+volumes:
+  dufs-data:

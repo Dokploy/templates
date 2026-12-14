@@ -1,0 +1,17 @@
+[variables]
+main_domain = "${domain}"
+admin_password = "${password:24}"
+
+[config]
+env = [
+  "TRAGGO_DATABASE_DIALECT=sqlite3",
+  "TRAGGO_DATABASE_CONNECTION=/data/traggo.db",
+  "TRAGGO_DEFAULT_USER_NAME=admin",
+  "TRAGGO_DEFAULT_USER_PASS=${admin_password}",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "traggo"
+port = 3030
+host = "${main_domain}"

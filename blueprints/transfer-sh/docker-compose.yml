@@ -1,0 +1,11 @@
+services:
+  transfer-sh:
+    image: dutchcoders/transfer.sh:v1.7.0
+    restart: unless-stopped
+    command: ["--provider", "local", "--basedir", "/data", "--listener", ":8080"]
+    expose:
+      - "8080"
+    volumes:
+      - transfer-data:/data
+volumes:
+  transfer-data:

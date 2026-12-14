@@ -1,8 +1,12 @@
 [variables]
 main_domain = "${domain}"
+auth_password = "${password:24}"
 
 [config]
-env = []
+env = [
+  "HTTP_AUTH_USER=admin",
+  "HTTP_AUTH_PASS=${auth_password}",
+]
 mounts = []
 
 [[config.domains]]

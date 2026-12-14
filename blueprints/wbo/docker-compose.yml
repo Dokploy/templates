@@ -1,0 +1,12 @@
+services:
+  wbo:
+    image: lovasoa/wbo:v2.18.61
+    restart: unless-stopped
+    expose:
+      - "80"
+    environment:
+      - WBO_IP_SOURCE=x-forwarded-for
+    volumes:
+      - wbo-data:/opt/app/server-data
+volumes:
+  wbo-data:

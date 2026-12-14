@@ -35,14 +35,6 @@ services:
     restart: unless-stopped
     volumes:
       - uploads:/code/uploads
-  worker:
-    image: glitchtip/glitchtip:7.0
-    command: ./bin/run-worker.sh
-    depends_on: *default-depends_on
-    environment: *default-environment
-    restart: unless-stopped
-    volumes:
-      - uploads:/code/uploads
   migrate:
     image: glitchtip/glitchtip:7.0
     depends_on: *default-depends_on

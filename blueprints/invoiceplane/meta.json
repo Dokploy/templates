@@ -1,0 +1,15 @@
+{
+  "description": "Self-hosted invoicing app for quotes, invoices, clients and payments.",
+  "id": "invoiceplane",
+  "links": {
+    "github": "https://github.com/InvoicePlane/InvoicePlane"
+  },
+  "logo": "invoiceplane.svg",
+  "name": "InvoicePlane",
+  "tags": [
+    "invoicing",
+    "finance",
+    "business"
+  ],
+  "version": "latest"
+}

@@ -1,8 +1,12 @@
 [variables]
 main_domain = "${domain}"
+web_password = "${password:24}"
 
 [config]
-env = []
+env = [
+  "SMTP4DEV_USER=admin",
+  "SMTP4DEV_PASSWORD=${web_password}",
+]
 mounts = []
 
 [[config.domains]]

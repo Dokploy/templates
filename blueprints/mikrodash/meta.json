@@ -2,7 +2,9 @@
   "description": "Real-time command center for MikroTik RouterOS v7: live CPU, traffic, wireless and client monitoring.",
   "id": "mikrodash",
   "links": {
-    "github": "https://github.com/SecOps-7/MikroDash"
+    "docs": "",
+    "github": "https://github.com/SecOps-7/MikroDash",
+    "website": ""
   },
   "logo": "mikrodash.svg",
   "name": "MikroDash",

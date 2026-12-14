@@ -1,7 +1,7 @@
 {
   "id": "pulse-analytics",
   "name": "Pulse Analytics",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Web analytics without cookies, from Ciphera. Self-host it to keep your visitors' data on your own server.",
   "logo": "logo.svg",
   "links": {

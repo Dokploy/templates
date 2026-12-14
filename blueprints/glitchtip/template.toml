@@ -8,6 +8,10 @@ env = [
   "GLITCHTIP_DOMAIN=https://${main_domain}",
   "GLITCHTIP_PORT=8000",
   "SECRET_KEY=${secret_key}",
+  "ENABLE_ADMIN=False",
+  "ENABLE_OPENAPI=False",
+  "ENABLE_MCP=False",
+  "ENABLE_DUCKDB=False",
 ]
 mounts = []
 

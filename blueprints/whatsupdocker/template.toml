@@ -1,0 +1,14 @@
+[variables]
+main_domain = "${domain}"
+
+[config]
+env = [
+  "WUD_AUTH_ADMIN_USER=admin",
+  "WUD_AUTH_ADMIN_PASSWORD=${password:16}",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "whatsupdocker"
+port = 3000
+host = "${main_domain}"

@@ -1,0 +1,14 @@
+services:
+  whatsupdocker:
+    image: getwud/wud:9.10.1
+    restart: unless-stopped
+    expose:
+      - "3000"
+    environment:
+      - WUD_AUTH_ADMIN_USER=admin
+      - WUD_AUTH_ADMIN_PASSWORD=${WUD_AUTH_ADMIN_PASSWORD}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - whatsupdocker-data:/store
+volumes:
+  whatsupdocker-data:

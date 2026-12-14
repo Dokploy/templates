@@ -1,0 +1,16 @@
+{
+  "description": "WhatsUpDocker (WUD) monitors your Docker containers and notifies you when image updates are available, with a web UI. It watches the host Docker daemon through the mounted Docker socket.",
+  "id": "whatsupdocker",
+  "links": {
+    "docs": "https://getwud.github.io/wud/",
+    "github": "https://github.com/getwud/wud"
+  },
+  "logo": "whatsupdocker.svg",
+  "name": "WhatsUpDocker",
+  "tags": [
+    "docker",
+    "monitoring",
+    "updates"
+  ],
+  "version": "9.10.1"
+}

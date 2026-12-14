@@ -2,7 +2,9 @@
   "description": "Lightweight Subsonic-compatible music streaming server with a web player.",
   "id": "gonic",
   "links": {
-    "github": "https://github.com/sentriz/gonic"
+    "docs": "",
+    "github": "https://github.com/sentriz/gonic",
+    "website": ""
   },
   "logo": "gonic.svg",
   "name": "Gonic",

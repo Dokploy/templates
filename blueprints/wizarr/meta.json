@@ -1,0 +1,16 @@
+{
+  "description": "Invitation and user onboarding manager for Plex, Jellyfin and Emby media servers.",
+  "id": "wizarr",
+  "links": {
+    "github": "https://github.com/wizarrrr/wizarr"
+  },
+  "logo": "wizarr.svg",
+  "name": "Wizarr",
+  "tags": [
+    "media",
+    "invitations",
+    "plex",
+    "jellyfin"
+  ],
+  "version": "2026.12.0"
+}

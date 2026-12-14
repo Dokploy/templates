@@ -1,0 +1,15 @@
+{
+  "description": "Fake SMTP email server for development and testing, with a web UI to inspect received mail.",
+  "id": "smtp4dev",
+  "links": {
+    "github": "https://github.com/rnwood/smtp4dev"
+  },
+  "logo": "smtp4dev.svg",
+  "name": "smtp4dev",
+  "tags": [
+    "smtp",
+    "email",
+    "testing"
+  ],
+  "version": "3.16"
+}

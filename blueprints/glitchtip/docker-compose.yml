@@ -2,10 +2,14 @@ x-environment: &default-environment
   DATABASE_URL: postgres://postgres:postgres@postgres:5432/postgres
   VALKEY_URL: redis://valkey:6379
   SECRET_KEY: ${SECRET_KEY}
-  PORT: ${GLITCHTIP_PORT}
+  PORT: ${GLITCHTIP_PORT:-8000}
   EMAIL_URL: consolemail://
   GLITCHTIP_DOMAIN: ${GLITCHTIP_DOMAIN}
   DEFAULT_FROM_EMAIL: ${DEFAULT_FROM_EMAIL}
+  ENABLE_ADMIN: ${ENABLE_ADMIN}
+  ENABLE_OPENAPI: ${ENABLE_ADMIN}
+  GLITCHTIP_ENABLE_MCP: ${ENABLE_MCP}
+  GLITCHTIP_ENABLE_DUCKDB: ${ENABLE_DUCKDB}
 
 x-depends_on: &default-depends_on
   - postgres
@@ -23,7 +27,7 @@ services:
     image: valkey/valkey:9
     restart: unless-stopped
   web:
-    image: glitchtip/glitchtip:6.1.0
+    image: glitchtip/glitchtip:7.0
     depends_on: *default-depends_on
     expose:
       - ${GLITCHTIP_PORT}
@@ -32,7 +36,7 @@ services:
     volumes:
       - uploads:/code/uploads
   worker:
-    image: glitchtip/glitchtip:6.1.0
+    image: glitchtip/glitchtip:7.0
     command: ./bin/run-worker.sh
     depends_on: *default-depends_on
     environment: *default-environment
@@ -40,7 +44,7 @@ services:
     volumes:
       - uploads:/code/uploads
   migrate:
-    image: glitchtip/glitchtip:6.1.0
+    image: glitchtip/glitchtip:7.0
     depends_on: *default-depends_on
     command: ./bin/run-migrate.sh
     environment: *default-environment

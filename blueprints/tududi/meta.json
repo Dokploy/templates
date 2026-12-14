@@ -1,0 +1,15 @@
+{
+  "description": "A self-hosted task manager with boards, lists and team collaboration.",
+  "id": "tududi",
+  "links": {
+    "github": "https://github.com/chrisvel/tududi"
+  },
+  "logo": "tududi.svg",
+  "name": "Tududi",
+  "tags": [
+    "tasks",
+    "productivity",
+    "todo"
+  ],
+  "version": "2.1.7"
+}

@@ -1,0 +1,12 @@
+[variables]
+main_domain = "${domain}"
+
+[config]
+env = [
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "pigallery2"
+port = 80
+host = "${main_domain}"

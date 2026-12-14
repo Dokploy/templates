@@ -1,0 +1,17 @@
+{
+  "description": "Kroki renders diagrams from text for many diagram languages (PlantUML, Graphviz, BlockDiag and more) through a web UI and an HTTP API. This template runs the core Kroki image.",
+  "id": "kroki",
+  "links": {
+    "docs": "https://docs.kroki.io",
+    "github": "https://github.com/yuzutech/kroki",
+    "website": "https://kroki.io"
+  },
+  "logo": "kroki.svg",
+  "name": "Kroki",
+  "tags": [
+    "diagrams",
+    "plantuml",
+    "graphviz"
+  ],
+  "version": "0.38.0"
+}

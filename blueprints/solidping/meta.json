@@ -1,7 +1,7 @@
 {
   "id": "solidping",
   "name": "SolidPing",
-  "version": "0.41.0",
+  "version": "0.69.2",
   "description": "Distributed, self-hostable uptime monitoring: 40+ check types, multi-region workers, private agents, status pages, incidents and on-call escalation, in a single Go binary.",
   "logo": "solidping.svg",
   "links": {

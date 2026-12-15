@@ -1,0 +1,19 @@
+{
+  "id": "marblesend",
+  "name": "MarbleSend Community",
+  "version": "1.10.7",
+  "description": "Self-hosted email marketing: contacts and groups, email design, campaigns sent through your own SMTP service, opens and clicks.",
+  "logo": "marblesend.svg",
+  "links": {
+    "github": "https://github.com/marblesend/marblesend",
+    "website": "https://marblesend.com/",
+    "docs": "https://marblesend.com/en/docs/"
+  },
+  "tags": [
+    "email",
+    "newsletter",
+    "marketing"
+  ],
+  "seoTitle": "MarbleSend Community Docker Compose Setup",
+  "seoDescription": "Self-hosted email marketing on PHP and MariaDB. Deploy MarbleSend Community with Docker Compose on Dokploy and send through your own SMTP service."
+}

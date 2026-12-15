@@ -1,0 +1,17 @@
+[variables]
+main_domain = "${domain}"
+
+[config]
+env = [
+  "AUTOTOUCH_API_KEY=",
+  "AUTOTOUCH_API_BASE_URL=https://app.autotouch.ai/api",
+  "WEBHOOK_SIGNING_SECRET=",
+  "SYNC_COMPANIES=true",
+  "DRY_RUN=false",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "autotouch-webhook-starter"
+port = 8080
+host = "${main_domain}"

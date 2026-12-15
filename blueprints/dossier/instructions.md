@@ -1,6 +1,6 @@
 # Dossier
 
-Dossier is a single-user job search workspace for your profile, resumes, applications, and cover letters. This template runs Dossier v1.5.0 with PostgreSQL 18 and persistent storage. AI and job search providers are optional.
+Dossier is a single-user job search workspace for your profile, resumes, applications, and cover letters. This template runs Dossier v1.16.0 with PostgreSQL 18 and persistent storage. AI and job search providers are optional.
 
 ## Before the first deployment
 
@@ -8,7 +8,7 @@ Dossier is a single-user job search workspace for your profile, resumes, applica
 2. Generate a login password hash on a machine with Docker:
 
    ```sh
-   docker run --rm -it ghcr.io/aientech/dossier:v1.5.0 hash-password
+   docker run --rm -it ghcr.io/aientech/dossier:v1.16.0 hash-password
    ```
 
    Enter your chosen password twice. Copy the printed `argon2id:...` string into `DOSSIER_PASSWORD` in Dokploy's Environment tab. Use Dossier's command: it produces a special dollar-free format, rather than a standard `$argon2id$...` hash. Never put your plaintext password in this variable. The empty template value deliberately prevents deployment until you set the hash.
@@ -40,6 +40,6 @@ GET `/api/health` is public and checks database connectivity without returning p
 
 ### Upstream time zone caveat
 
-In v1.5.0, testing `TZ=Europe/Paris` with a UTC browser produced a React hydration warning on the dashboard's weekly activity chart. That chart formats dates in both the server and browser time zones. The template's default `TZ=UTC` passed the tested UTC browser flow. Review the dashboard after changing `TZ`, especially when your browser uses a different zone; this template does not modify upstream application code.
+In v1.16.0, testing `TZ=Europe/Paris` with a UTC browser produced a React hydration warning on the dashboard's weekly activity chart. That chart formats dates in both the server and browser time zones. The template's default `TZ=UTC` passed the tested UTC browser flow. Review the dashboard after changing `TZ`, especially when your browser uses a different zone; this template does not modify upstream application code.
 
 See [environment.md](environment.md) for required and optional variables and [testing.md](testing.md) for a repeatable verification checklist.

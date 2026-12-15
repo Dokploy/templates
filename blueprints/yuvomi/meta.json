@@ -1,7 +1,7 @@
 {
   "id": "yuvomi",
   "name": "Yuvomi",
-  "version": "2.80.0",
+  "version": "latest",
   "description": "Privacy-first, self-hosted family planner: tasks, calendar sync, shopping, meals, budget, health and more in one PWA. No cloud, no subscriptions, no tracking.",
   "logo": "yuvomi.svg",
   "links": {

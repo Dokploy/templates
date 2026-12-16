@@ -1,6 +1,6 @@
 services:
   trackhop:
-    image: ghcr.io/xlollx/trackhop:2.1.2
+    image: ghcr.io/xlollx/trackhop:2.3.12
     restart: unless-stopped
     environment:
       - SONGPORT_URL=${SONGPORT_URL}

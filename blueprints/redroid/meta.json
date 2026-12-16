@@ -1,0 +1,19 @@
+{
+  "id": "redroid",
+  "name": "Redroid",
+  "version": "13.0.0_64only-240527",
+  "description": "Redroid (Remote Android) is a multi-arch, GPU-accelerated Android-in-Cloud solution that runs Android inside a Docker container for cloud gaming, virtual devices, and automated testing.",
+  "logo": "redroid.png",
+  "links": {
+    "github": "https://github.com/remote-android/redroid-doc",
+    "website": "",
+    "docs": "https://github.com/remote-android/redroid-doc/blob/master/deploy/README.md"
+  },
+  "tags": [
+    "android",
+    "emulator",
+    "mobile",
+    "testing",
+    "container"
+  ]
+}

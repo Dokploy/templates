@@ -2,7 +2,7 @@
 # fills the variables and routes the domain to pulse-analytics:8000 with a certificate.
 services:
   pulse-analytics:
-    image: ghcr.io/ciphera-net/pulse-ce:1.0.1
+    image: ghcr.io/ciphera-net/pulse-ce:1.0.2
     restart: unless-stopped
     environment:
       - PUBLIC_URL=${PUBLIC_URL}
@@ -58,7 +58,7 @@ services:
         max-file: "5"
 
   clickhouse:
-    image: ghcr.io/ciphera-net/pulse-ce-clickhouse:1.0.1
+    image: ghcr.io/ciphera-net/pulse-ce-clickhouse:1.0.2
     restart: unless-stopped
     environment:
       - CLICKHOUSE_USER=pulse
@@ -100,7 +100,7 @@ services:
   # Headless Chrome for the page pictures and the install check. Every request goes through the runner's own proxy,
   # which refuses any address that is not public.
   pulse-runner:
-    image: ghcr.io/ciphera-net/pulse-ce-runner:1.0.1
+    image: ghcr.io/ciphera-net/pulse-ce-runner:1.0.2
     restart: unless-stopped
     environment:
       - RUNNER_MODE=lighthouse
@@ -119,7 +119,7 @@ services:
         max-file: "5"
 
   pulse-runner-picture:
-    image: ghcr.io/ciphera-net/pulse-ce-runner:1.0.1
+    image: ghcr.io/ciphera-net/pulse-ce-runner:1.0.2
     restart: unless-stopped
     environment:
       - RUNNER_MODE=picture

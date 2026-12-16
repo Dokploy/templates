@@ -1,6 +1,6 @@
 services:
   marqius-kern:
-    image: marqius/kern:latest
+    image: marqius/kern:0.12.20
     restart: unless-stopped
     environment:
       # Optional. Without a licence the server works and logs that it has none.

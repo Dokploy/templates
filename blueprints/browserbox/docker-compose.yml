@@ -5,6 +5,8 @@ services:
     shm_size: 1gb
     cap_add:
       - SYS_NICE
+    security_opt:
+      - seccomp=../files/chrome-seccomp.json
     stop_grace_period: 5m
     expose:
       - "8080"

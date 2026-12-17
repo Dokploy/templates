@@ -1,7 +1,7 @@
 {
   "id": "trackhop",
   "name": "Trackhop",
-  "version": "2.3.12",
+  "version": "2.4.0",
   "description": "Trackhop keeps your playlists in sync between music services (Spotify, YouTube Music, TIDAL, Navidrome, Jellyfin, Plex, Last.fm and more), one way or both ways, on a schedule, from a web page on your server. Open source.",
   "logo": "trackhop.png",
   "links": {

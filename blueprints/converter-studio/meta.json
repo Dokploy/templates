@@ -1,0 +1,18 @@
+{
+  "id": "converter-studio",
+  "name": "Converter Studio Workbench",
+  "version": "1.0.0",
+  "description": "Self-hosted file conversion workbench with offline tabular and CLI conversions, watched-folder NAS automation, and optional Converter Studio Cloud API support for 615 formats.",
+  "logo": "converter-studio.svg",
+  "links": {
+    "github": "https://github.com/tariksucu/converter-studio-workbench",
+    "website": "https://converter.studio",
+    "docs": "https://converter.studio/developers"
+  },
+  "tags": [
+    "pdf",
+    "tools",
+    "productivity",
+    "file-conversion"
+  ]
+}

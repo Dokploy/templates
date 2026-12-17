@@ -1,0 +1,16 @@
+services:
+  lead-follow-up-board:
+    image: ghcr.io/faasss/lead-follow-up-board:0.1.0
+    restart: unless-stopped
+    environment:
+      - PORT=8000
+    expose:
+      - 8000
+
+
+
+
+
+
+
+

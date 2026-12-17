@@ -6,9 +6,8 @@ services:
       - BASE_URL=https://${DOMAIN}
       - PORT=8080
       - USE_PROXY=true
-      # New installs select strict in template.toml. Preserve existing installs without a mode.
+      # Dokploy assigns Traefik a dynamic private IP.
       - PROXY_TRUST_MODE=${PROXY_TRUST_MODE:-legacy}
-      # Check Admin > Diagnostics > Proxy trust against Docker after Traefik is recreated.
       - ADDITIONAL_PROXIES=${ADDITIONAL_PROXIES:-}
       - SSO_SECRET=${SSO_SECRET}
       - ATTACHMENT_PATH=/data/attachments

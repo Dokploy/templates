@@ -1,0 +1,52 @@
+services:
+  writefreely-init:
+    image: ghcr.io/writefreely/writefreely:v0.17.3
+    restart: "no"
+    user: "0:0"
+    entrypoint: /bin/sh
+    environment:
+      - APP_URL=${app_url}
+    command:
+      - -c
+      - |
+        set -e
+        mkdir -p /data/keys
+        if [ ! -f /data/config.ini ]; then
+          cat > /data/config.ini <<EOF
+        [server]
+        port = 8080
+        bind = 0.0.0.0
+        keys_parent_dir = /data
+        [database]
+        type = sqlite3
+        filename = /data/writefreely.db
+        [app]
+        site_name = WriteFreely
+        host = $$APP_URL
+        single_user = false
+        open_registration = true
+        federation = false
+        EOF
+        fi
+        if [ ! -f /data/writefreely.db ]; then
+          cmd/writefreely/writefreely -c /data/config.ini db init
+        fi
+        if [ -z "$$(ls -A /data/keys 2>/dev/null)" ]; then
+          cmd/writefreely/writefreely -c /data/config.ini keys generate
+        fi
+        chown -R 2:2 /data
+    volumes:
+      - writefreely-data:/data
+  writefreely:
+    image: ghcr.io/writefreely/writefreely:v0.17.3
+    restart: unless-stopped
+    command: ["-c", "/data/config.ini"]
+    expose:
+      - "8080"
+    volumes:
+      - writefreely-data:/data
+    depends_on:
+      writefreely-init:
+        condition: service_completed_successfully
+volumes:
+  writefreely-data:

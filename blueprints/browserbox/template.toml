@@ -8,7 +8,6 @@
 # audio, documents, devtools). All four must be distinct and reach this service.
 # Sign-in needs HTTPS: turn HTTPS on for all four domains, or attach your own
 # domains and update the four BBX_HOST_* values to match.
-# Dokploy makes each generated domain <project name>-browserbox-<6 hex>-<server IP>.sslip.io, and BrowserBox stops at start (Nginx: "could not build server_names_hash") if any of its four host names is over 46 characters, so keep the Dokploy project name short (about 5 characters on a 13-character IP) or attach your own shorter domains.
 
 [variables]
 main_domain = "${domain}"

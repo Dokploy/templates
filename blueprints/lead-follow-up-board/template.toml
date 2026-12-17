@@ -1,0 +1,16 @@
+[variables]
+main_domain = "${domain}"
+
+[config]
+
+[[config.domains]]
+serviceName = "lead-follow-up-board"
+port = 8000
+host = "${main_domain}"
+
+[config.env]
+
+
+
+
+

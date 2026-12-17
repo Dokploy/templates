@@ -6,6 +6,11 @@ db_password = "${password:32}"
 [config]
 env = [
   "DOMAIN=${main_domain}",
+  "# PROXY_TRUST_MODE=strict ignores forwarded client IPs and HTTPS until you list Traefik's IP.",
+  "PROXY_TRUST_MODE=strict",
+  "# Verify Traefik's IP on the Windshift network: docker inspect --format='{{json .NetworkSettings.Networks}}' dokploy-traefik",
+  "# Set ADDITIONAL_PROXIES=<verified IPs, comma-separated> and redeploy. Recheck Admin > Diagnostics > Proxy trust after Traefik updates.",
+  "ADDITIONAL_PROXIES=",
   "SSO_SECRET=${sso_secret}",
   "POSTGRES_USER=windshift",
   "POSTGRES_PASSWORD=${db_password}",

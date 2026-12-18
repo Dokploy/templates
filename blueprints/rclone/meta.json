@@ -1,0 +1,17 @@
+{
+  "description": "Sync files to and from cloud storage, with the rclone web GUI for managing remotes and transfers.",
+  "id": "rclone",
+  "links": {
+    "docs": "https://rclone.org/docs/",
+    "github": "https://github.com/rclone/rclone",
+    "website": "https://rclone.org"
+  },
+  "logo": "rclone.svg",
+  "name": "Rclone",
+  "tags": [
+    "storage",
+    "sync",
+    "files"
+  ],
+  "version": "1.76.0"
+}

@@ -1,0 +1,16 @@
+[variables]
+main_domain = "${domain}"
+admin_password = "${password:16}"
+secret_key_base = "${base64:48}"
+
+[config]
+env = [
+  "admin_password=${admin_password}",
+  "secret_key_base=${secret_key_base}",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "livebook"
+port = 8080
+host = "${main_domain}"

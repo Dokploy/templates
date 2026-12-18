@@ -1,0 +1,17 @@
+{
+  "description": "Self-hosted WebRTC screen sharing for developers, with an integrated TURN server.",
+  "id": "screego",
+  "links": {
+    "docs": "https://github.com/screego/server#readme",
+    "github": "https://github.com/screego/server",
+    "website": "https://screego.net"
+  },
+  "logo": "screego.svg",
+  "name": "Screego",
+  "tags": [
+    "screen-sharing",
+    "webrtc",
+    "collaboration"
+  ],
+  "version": "1.12.6"
+}

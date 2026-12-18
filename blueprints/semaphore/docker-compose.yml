@@ -1,0 +1,19 @@
+services:
+  semaphore:
+    image: semaphoreui/semaphore:v2.20.23
+    restart: unless-stopped
+    expose:
+      - "3000"
+    environment:
+      SEMAPHORE_DB_DIALECT: sqlite
+      SEMAPHORE_DB_PATH: /var/lib/semaphore
+      SEMAPHORE_PLAYBOOK_PATH: /tmp/semaphore/
+      SEMAPHORE_ADMIN: admin
+      SEMAPHORE_ADMIN_NAME: Admin
+      SEMAPHORE_ADMIN_EMAIL: admin@localhost
+      SEMAPHORE_ADMIN_PASSWORD: ${admin_password}
+      SEMAPHORE_ACCESS_KEY_ENCRYPTION: ${access_key_encryption}
+    volumes:
+      - semaphore-data:/var/lib/semaphore
+volumes:
+  semaphore-data:

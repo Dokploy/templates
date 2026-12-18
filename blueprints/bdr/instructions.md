@@ -51,9 +51,18 @@ users. The first start creates the Kopia repository and its certificate; the
 control plane logs `repositorio Kopia accesible por el plano de control` when
 the repository is open.
 
+## API and CLI
+
+The control plane embeds its API reference: open `/api/docs` on the domain
+for the interactive viewer, or fetch `/api/v1/openapi.json` for tooling.
+Issue personal API tokens from the panel (**System → API & CLI**) and log
+the companion `bdrctl` CLI (available from GitHub Releases) in with them to script jobs, restores and agents
+without sharing the admin token. TOTP-protected panel users keep their
+second factor for the CLI login flow too.
+
 ## Connect agents
 
-Panel → **Equipos → Añadir equipo** → pick the platform and copy the one-liner
+Panel → **Agents → Install agent** → pick the platform and copy the one-liner
 on the machine to protect. The agent enrols through the panel URL and then
 talks to the mTLS listener on `BDR_AGENT_PORT`; its backups go to the
 repository server on `BDR_KOPIA_PORT`, pinned by the server certificate's
@@ -65,7 +74,7 @@ fingerprint (a self-signed certificate generated on the first start, valid for
 The control plane and the repository server follow the new host (the
 repository certificate and its fingerprint do not change), but already
 enrolled agents keep pointing at the old mTLS URL and go offline. Reconnect
-each one from its panel page (**Reconectar**): it keeps its identity, groups,
+each one from its panel page (**Reconnect**): it keeps its identity, groups,
 plans and history.
 
 ## Updating and removing

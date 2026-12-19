@@ -3,7 +3,7 @@ services:
     image: postgres:19-alpine
     restart: unless-stopped
     volumes:
-      - postgres19_data:/var/lib/postgresql
+      - postgres_data:/var/lib/postgresql
     environment:
       POSTGRES_DB: postgres
       POSTGRES_USER: postgres
@@ -86,4 +86,4 @@ services:
 
 volumes:
   rustfs_data:
-  postgres19_data:
+  postgres_data:

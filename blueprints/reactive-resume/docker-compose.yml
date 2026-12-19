@@ -67,6 +67,7 @@ services:
       NODE_ENV: production
       APP_URL: https://${APP_DOMAIN}
       AUTH_SECRET: ${AUTH_SECRET}
+      FLAG_DISABLE_SIGNUPS: ${FLAG_DISABLE_SIGNUPS:-false}
       DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD}@postgres:5432/postgres
       SMTP_FROM: ${SMTP_FROM}
       STORAGE_BACKEND: s3

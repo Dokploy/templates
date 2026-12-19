@@ -4,6 +4,7 @@ db_password = "${password:24}"
 
 [config]
 env = [
+  "main_domain=${main_domain}",
   "db_password=${db_password}",
 ]
 mounts = []

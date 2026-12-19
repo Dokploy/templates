@@ -1,0 +1,16 @@
+[variables]
+main_domain = "${domain}"
+admin_password = "${password:16}"
+access_key_encryption = "${base64:32}"
+
+[config]
+env = [
+  "admin_password=${admin_password}",
+  "access_key_encryption=${access_key_encryption}",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "semaphore"
+port = 3000
+host = "${main_domain}"

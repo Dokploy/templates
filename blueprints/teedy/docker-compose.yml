@@ -1,0 +1,33 @@
+services:
+  teedy:
+    image: sismics/docs:v1.12
+    restart: unless-stopped
+    expose:
+      - "8080"
+    environment:
+      DOCS_BASE_URL: https://${main_domain}
+      DATABASE_URL: jdbc:postgresql://teedy-db:5432/teedy
+      DATABASE_USER: teedy
+      DATABASE_PASSWORD: ${db_password}
+    volumes:
+      - teedy-data:/data
+    depends_on:
+      teedy-db:
+        condition: service_healthy
+  teedy-db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: teedy
+      POSTGRES_USER: teedy
+      POSTGRES_PASSWORD: ${db_password}
+    volumes:
+      - teedy-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U teedy -d teedy"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+volumes:
+  teedy-data:
+  teedy-db-data:

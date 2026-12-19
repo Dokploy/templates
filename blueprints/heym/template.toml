@@ -5,7 +5,7 @@ postgres_password = "${hash:64}"
 [config]
 env = [
   "FRONTEND_URL=https://${main_domain}",
-  "HEYM_ADMIN_EMAILS=",
+  "HEYM_ADMIN_EMAILS=${email}",
   "POSTGRES_PASSWORD=${postgres_password}"
 ]
 mounts = []

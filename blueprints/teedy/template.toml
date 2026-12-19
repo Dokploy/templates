@@ -1,0 +1,14 @@
+[variables]
+main_domain = "${domain}"
+db_password = "${password:24}"
+
+[config]
+env = [
+  "db_password=${db_password}",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "teedy"
+port = 8080
+host = "${main_domain}"

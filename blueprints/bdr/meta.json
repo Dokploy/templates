@@ -1,7 +1,7 @@
 {
   "id": "bdr",
   "name": "BDR Self-Hosted",
-  "version": "v0.31.2",
+  "version": "v0.33.0",
   "description": "BDR Self-Hosted is an open source backup and disaster recovery platform: a single control plane with a web panel, agents for Linux, Windows and macOS, and client-side encrypted backups powered by Kopia — files, Proxmox VMs, VMware ESXi/vCenter, SQL Server and PostgreSQL. It ships an OpenAPI 3.1 API with its bdrctl CLI and verifies that restore points are recoverable.",
   "logo": "bdr.svg",
   "links": {

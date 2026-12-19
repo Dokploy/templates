@@ -1,0 +1,20 @@
+services:
+  tubesync:
+    image: ghcr.io/meeb/tubesync:v0.19.4
+    restart: unless-stopped
+    stop_grace_period: 30m
+    expose:
+      - "4848"
+    environment:
+      TZ: Africa/Cairo
+      PUID: "1000"
+      PGID: "1000"
+      HTTP_USER: admin
+      HTTP_PASS: ${admin_password}
+      DJANGO_SECRET_KEY: ${django_secret_key}
+    volumes:
+      - tubesync-config:/config
+      - tubesync-downloads:/downloads
+volumes:
+  tubesync-config:
+  tubesync-downloads:

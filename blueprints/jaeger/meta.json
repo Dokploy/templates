@@ -1,0 +1,16 @@
+{
+  "description": "Distributed tracing platform for monitoring and troubleshooting microservices, with a web UI for searching and visualising traces.",
+  "id": "jaeger",
+  "links": {
+    "docs": "https://www.jaegertracing.io/docs/",
+    "github": "https://github.com/jaegertracing/jaeger",
+    "website": "https://www.jaegertracing.io"
+  },
+  "logo": "jaeger.svg",
+  "name": "Jaeger",
+  "tags": [
+    "observability",
+    "tracing"
+  ],
+  "version": "2.23.0"
+}

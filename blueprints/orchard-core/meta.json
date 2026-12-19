@@ -1,0 +1,17 @@
+{
+  "id": "orchard-core",
+  "name": "Orchard Core",
+  "version": "3.0.1",
+  "description": "Modular, multi-tenant .NET CMS and application framework with a web admin.",
+  "links": {
+    "github": "https://github.com/OrchardCMS/OrchardCore",
+    "website": "https://orchardcore.net",
+    "docs": "https://docs.orchardcore.net"
+  },
+  "logo": "orchard-core.svg",
+  "tags": [
+    "cms",
+    "dotnet",
+    "website"
+  ]
+}

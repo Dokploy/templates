@@ -1,0 +1,17 @@
+{
+  "description": "Cloud-native search engine for logs and traces, with a web UI and REST API.",
+  "id": "quickwit",
+  "links": {
+    "docs": "https://quickwit.io/docs/",
+    "github": "https://github.com/quickwit-oss/quickwit",
+    "website": "https://quickwit.io"
+  },
+  "logo": "quickwit.svg",
+  "name": "Quickwit",
+  "tags": [
+    "search",
+    "observability",
+    "logs"
+  ],
+  "version": "0.9.3"
+}

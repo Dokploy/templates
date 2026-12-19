@@ -1,11 +1,14 @@
 services:
   windshift:
-    image: ghcr.io/windshiftapp/windshift:v0.9.3
+    image: ghcr.io/windshiftapp/windshift:v1.0.0-rc3
     restart: unless-stopped
     environment:
       - BASE_URL=https://${DOMAIN}
       - PORT=8080
       - USE_PROXY=true
+      # Dokploy assigns Traefik a dynamic private IP.
+      - PROXY_TRUST_MODE=${PROXY_TRUST_MODE:-legacy}
+      - ADDITIONAL_PROXIES=${ADDITIONAL_PROXIES:-}
       - SSO_SECRET=${SSO_SECRET}
       - ATTACHMENT_PATH=/data/attachments
       - DB_TYPE=postgres

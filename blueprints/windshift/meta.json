@@ -1,11 +1,11 @@
 {
   "id": "windshift",
   "name": "Windshift",
-  "version": "v0.9.3",
+  "version": "v1.0.0-rc3",
   "description": "Self-hosted work management platform with projects, tasks, sprints, and team collaboration.",
   "logo": "windshift.png",
   "links": {
-    "github": "https://github.com/Windshiftapp/core",
+    "github": "https://github.com/Windshiftapp/windshift",
     "website": "https://windshift.sh/",
     "docs": "https://windshift.sh/docs"
   },

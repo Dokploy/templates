@@ -5,6 +5,7 @@ admin_password = "${password:20}"
 [config]
 env = [
   "admin_password=${admin_password}",
+  "main_domain=${main_domain}",
 ]
 mounts = []
 

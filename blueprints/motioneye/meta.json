@@ -1,0 +1,17 @@
+{
+  "description": "Web frontend for the motion daemon to view and manage cameras, with motion detection and recording.",
+  "id": "motioneye",
+  "links": {
+    "docs": "https://github.com/motioneye-project/motioneye/wiki",
+    "github": "https://github.com/motioneye-project/motioneye",
+    "website": "https://github.com/motioneye-project/motioneye"
+  },
+  "logo": "motioneye.svg",
+  "name": "MotionEye",
+  "tags": [
+    "cameras",
+    "surveillance",
+    "video"
+  ],
+  "version": "0.44.0"
+}

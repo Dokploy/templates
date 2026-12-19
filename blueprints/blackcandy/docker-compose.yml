@@ -1,0 +1,34 @@
+services:
+  blackcandy:
+    image: ghcr.io/blackcandy-org/blackcandy:3.2.2
+    restart: unless-stopped
+    expose:
+      - "80"
+    environment:
+      SECRET_KEY_BASE: ${secret_key_base}
+      MEDIA_PATH: /media_data
+      FORCE_SSL: "true"
+    volumes:
+      - blackcandy-storage:/rails/storage
+      - blackcandy-media:/media_data
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - blackcandy
+    expose:
+      - "8080"
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        cat > /etc/caddy/Caddyfile <<'EOF'
+        :8080 {
+            reverse_proxy blackcandy:80 {
+                header_up X-Forwarded-Proto https
+            }
+        }
+        EOF
+        exec caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
+volumes:
+  blackcandy-storage:
+  blackcandy-media:

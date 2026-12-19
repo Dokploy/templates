@@ -1,65 +1,82 @@
 services:
   postgres:
-    image: postgres:16-alpine
+    image: postgres:19-alpine
+    restart: unless-stopped
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - postgres19_data:/var/lib/postgresql
     environment:
       POSTGRES_DB: postgres
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d postgres"]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d postgres"]
       interval: 10s
       timeout: 5s
-      retries: 5
+      retries: 10
 
-  minio:
-    image: minio/minio:latest
-    command: server /data
+  rustfs:
+    image: rustfs/rustfs:1.0.7
+    restart: unless-stopped
+    command: /data
     volumes:
-      - minio_data:/data
+      - rustfs_data:/data
     environment:
-      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
-      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+      RUSTFS_ACCESS_KEY: ${RUSTFS_ACCESS_KEY}
+      RUSTFS_SECRET_KEY: ${RUSTFS_SECRET_KEY}
+      RUSTFS_ADDRESS: ":9000"
+      RUSTFS_CONSOLE_ADDRESS: ":9001"
+      RUSTFS_CONSOLE_ENABLE: "true"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9000/health/ready"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
 
-  chrome:
-    image: ghcr.io/browserless/chromium:v2.18.0
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
-    environment:
-      TIMEOUT: 10000
-      CONCURRENT: 10
-      TOKEN: ${CHROME_TOKEN}
-      EXIT_ON_HEALTH_FAILURE: "true"
-      PRE_REQUEST_HEALTH_CHECK: "true"
-
-  app:
-    image: amruthpillai/reactive-resume:latest
+  rustfs_create_bucket:
+    image: amazon/aws-cli:2.44.3
+    restart: on-failure
     depends_on:
-      - postgres
-      - minio
-      - chrome
+      rustfs:
+        condition: service_healthy
+    environment:
+      AWS_ACCESS_KEY_ID: ${RUSTFS_ACCESS_KEY}
+      AWS_SECRET_ACCESS_KEY: ${RUSTFS_SECRET_KEY}
+      AWS_DEFAULT_REGION: us-east-1
+      AWS_EC2_METADATA_DISABLED: "true"
+      AWS_PAGER: ""
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        aws --endpoint-url http://rustfs:9000 s3api head-bucket --bucket default ||
+          aws --endpoint-url http://rustfs:9000 s3api create-bucket --bucket default
+
+  reactive-resume:
+    image: amruthpillai/reactive-resume:v6
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rustfs:
+        condition: service_healthy
+      rustfs_create_bucket:
+        condition: service_completed_successfully
     environment:
       PORT: 3000
       NODE_ENV: production
-      PUBLIC_URL: https://${APP_DOMAIN}
-      STORAGE_URL: https://${APP_DOMAIN}/default
-      CHROME_TOKEN: ${CHROME_TOKEN}
-      CHROME_URL: ws://chrome:3000
+      APP_URL: https://${APP_DOMAIN}
+      AUTH_SECRET: ${AUTH_SECRET}
       DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD}@postgres:5432/postgres
-      ACCESS_TOKEN_SECRET: ${ACCESS_TOKEN_SECRET}
-      REFRESH_TOKEN_SECRET: ${REFRESH_TOKEN_SECRET}
-      MAIL_FROM: ${MAIL_FROM}
-      STORAGE_ENDPOINT: minio
-      STORAGE_PORT: 9000
-      STORAGE_REGION: us-east-1
-      STORAGE_BUCKET: default
-      STORAGE_ACCESS_KEY: ${MINIO_ROOT_USER}
-      STORAGE_SECRET_KEY: ${MINIO_ROOT_PASSWORD}
-      STORAGE_USE_SSL: "false"
-      STORAGE_SKIP_BUCKET_CHECK: "false"
-
+      SMTP_FROM: ${SMTP_FROM}
+      STORAGE_BACKEND: s3
+      S3_ENDPOINT: http://rustfs:9000
+      S3_REGION: us-east-1
+      S3_BUCKET: default
+      S3_ACCESS_KEY_ID: ${RUSTFS_ACCESS_KEY}
+      S3_SECRET_ACCESS_KEY: ${RUSTFS_SECRET_KEY}
+      S3_FORCE_PATH_STYLE: "true"
 
 volumes:
-  minio_data:
-  postgres_data:
+  rustfs_data:
+  postgres19_data:

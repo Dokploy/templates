@@ -1,0 +1,16 @@
+[variables]
+main_domain = "${domain}"
+api_key = "${password:32}"
+
+[config]
+mounts = []
+
+[[config.domains]]
+serviceName = "framecrawl"
+port = 8_000
+host = "${main_domain}"
+
+[config.env]
+FRAMECRAWL_API_KEY = "${api_key}"
+OPENAI_API_KEY = ""
+FRAMECRAWL_MAX_UPLOAD_MB = "100"

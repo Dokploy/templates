@@ -1,0 +1,23 @@
+services:
+  framecrawl:
+    image: ghcr.io/jonfr0/framecrawl:0.1.0
+    restart: unless-stopped
+    expose:
+      - 8000
+    environment:
+      - FRAMECRAWL_API_KEY=${FRAMECRAWL_API_KEY}
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - FRAMECRAWL_MAX_UPLOAD_MB=${FRAMECRAWL_MAX_UPLOAD_MB}
+      - FRAMECRAWL_CACHE_DB=/data/framecrawl_cache.db
+      - FRAMECRAWL_POT_SERVER_URL=http://bgutil-provider:4416
+    volumes:
+      - framecrawl-data:/data
+    depends_on:
+      - bgutil-provider
+
+  bgutil-provider:
+    image: brainicism/bgutil-ytdlp-pot-provider:2.0.2
+    restart: unless-stopped
+
+volumes:
+  framecrawl-data: {}

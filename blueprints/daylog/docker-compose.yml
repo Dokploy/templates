@@ -1,0 +1,76 @@
+# Dokploy template. Variables come from template.toml; see https://github.com/artifacts-oss/daylog/blob/main/deploy/README.md
+services:
+  daylog:
+    image: davidartifacts/daylog:v1.5.0
+    restart: unless-stopped
+    expose:
+      - 3000
+    environment:
+      - NEXT_PUBLIC_APP_URL=${APP_URL}
+      - INTERNAL_APP_URL=http://127.0.0.1:3000
+      - DATABASE_URL=postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}?schema=public
+      - REDIS_URL=redis://:${REDIS_PASSWORD}@redis:6379
+      - STORAGE_PATH=/app/storage
+      - ENCRYPTION_MASTER_KEY=${ENCRYPTION_MASTER_KEY}
+      - ADMIN_EMAIL=${ADMIN_EMAIL}
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD}
+      - ADMIN_NAME=${ADMIN_NAME}
+      - SETUP_TOKEN=${SETUP_TOKEN}
+      - SMTP_SERVER_HOST=${SMTP_SERVER_HOST}
+      - SMTP_SERVER_PORT=${SMTP_SERVER_PORT}
+      - SMTP_SERVER_USER=${SMTP_SERVER_USER}
+      - SMTP_SERVER_PASS=${SMTP_SERVER_PASS}
+      - S3_ENDPOINT=${S3_ENDPOINT}
+      - S3_REGION=${S3_REGION}
+      - S3_BUCKET=${S3_BUCKET}
+      - S3_ACCESS_KEY_ID=${S3_ACCESS_KEY_ID}
+      - S3_SECRET_ACCESS_KEY=${S3_SECRET_ACCESS_KEY}
+      - UNSPLASH_ACCESS_KEY=${UNSPLASH_ACCESS_KEY}
+      - SHOW_SPONSOR_FOOTER=${SHOW_SPONSOR_FOOTER}
+    volumes:
+      - daylog-storage:/app/storage
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:3000/api/v1/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+
+  postgres:
+    image: postgres:16.16-alpine
+    restart: unless-stopped
+    environment:
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_DB=${POSTGRES_DB}
+    volumes:
+      - daylog-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7.4.12-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD}"]
+    environment:
+      - REDISCLI_AUTH=${REDIS_PASSWORD}
+    volumes:
+      - daylog-redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  daylog-storage:
+  daylog-postgres:
+  daylog-redis:

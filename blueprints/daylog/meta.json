@@ -1,0 +1,13 @@
+{
+  "id": "daylog",
+  "name": "daylog",
+  "version": "1.5.0",
+  "description": "Self-hosted notes and boards with markdown, sharing and real-time collaboration.",
+  "logo": "daylog.svg",
+  "links": {
+    "github": "https://github.com/artifacts-oss/daylog",
+    "website": "https://daylog.artifacts.mx",
+    "docs": "https://github.com/artifacts-oss/daylog/tree/main/deploy"
+  },
+  "tags": ["notes", "productivity", "collaboration", "markdown"]
+}

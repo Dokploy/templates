@@ -1,0 +1,17 @@
+[variables]
+main_domain = "${domain}"
+setup_code = "${password:16}"
+
+[config]
+# After you turn on HTTPS for the domain, change SUDOPAY_PUBLIC_URL to https://:
+# checkout links and webhooks are built from it.
+env = [
+  "SUDOPAY_PUBLIC_URL=http://${main_domain}",
+  "SUDOPAY_SETUP_CODE=${setup_code}",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "sudopay"
+port = 8080
+host = "${main_domain}"

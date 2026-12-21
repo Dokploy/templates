@@ -1,0 +1,13 @@
+{
+  "id": "lead-follow-up-board",
+  "name": "Lead Follow-Up Board",
+  "version": "0.1.0",
+  "description": "A small board for sent quotes: enter a client and the quote date, see the Day 2, Day 5 and Day 9 follow-up dates, and copy a ready message for each step.",
+  "logo": "logo.svg",
+  "links": {
+    "github": "https://github.com/faasss/lead-follow-up-board",
+    "website": "https://faasss.github.io/faasss/tools/",
+    "docs": "https://github.com/faasss/lead-follow-up-board#readme"
+  },
+  "tags": ["productivity", "crm"]
+}

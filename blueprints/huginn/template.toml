@@ -1,0 +1,18 @@
+[variables]
+main_domain = "${domain}"
+admin_password = "${password:20}"
+invitation_code = "${password:16}"
+app_secret = "${base64:64}"
+
+[config]
+env = [
+  "admin_password=${admin_password}",
+  "invitation_code=${invitation_code}",
+  "app_secret=${app_secret}"
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "proxy"
+port = 8080
+host = "${main_domain}"

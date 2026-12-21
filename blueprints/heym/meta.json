@@ -1,7 +1,7 @@
 {
   "id": "heym",
   "name": "Heym Core",
-  "version": "0.0.188",
+  "version": "latest",
   "description": "Heym Core is a free, source-available runtime for AI agents. Build visual workflows, connect models and tools, and inspect each run on your own infrastructure.",
   "logo": "logo.svg",
   "links": {

@@ -3,7 +3,7 @@
 # cd /app/backend && .venv/bin/python -m app.bootstrap_admin "$HEYM_ADMIN_EMAILS"
 services:
   heym:
-    image: ghcr.io/heymrun/heym:0.0.188
+    image: ghcr.io/heymrun/heym:latest
     restart: unless-stopped
     depends_on:
       postgres:

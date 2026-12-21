@@ -1,0 +1,17 @@
+{
+  "id": "wealthfolio",
+  "name": "Wealthfolio",
+  "version": "3.13.1",
+  "description": "Private investment, net-worth and spending tracker with a self-hosted web app.",
+  "links": {
+    "github": "https://github.com/wealthfolio/wealthfolio",
+    "website": "https://wealthfolio.ai",
+    "docs": "https://wealthfolio.ai/docs/guide/self-hosting/docker-compose/"
+  },
+  "logo": "wealthfolio.png",
+  "tags": [
+    "finance",
+    "investments",
+    "portfolio"
+  ]
+}

@@ -1,7 +1,7 @@
 {
   "id": "chatwoot",
   "name": "Chatwoot",
-  "version": "v4.12.1",
+  "version": "v4.20.3",
   "description": "Chatwoot is an open-source customer support and engagement platform with a shared inbox and live chat. Self-host it on your own server with Dokploy, which deploys Chatwoot as a Docker Compose service in a few clicks.",
   "logo": "chatwoot.svg",
   "links": {

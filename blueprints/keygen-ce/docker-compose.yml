@@ -1,0 +1,106 @@
+x-keygen: &keygen
+  image: keygen/api:v1.7.5@sha256:278c5db64340d23a0b5b594aa101afa76668e93c550b4dad395e2119b1914031
+  environment: &keygen-env
+    DATABASE_URL: postgres://keygen:${POSTGRES_PASSWORD:?required}@postgres:5432/keygen
+    REDIS_URL: redis://:${REDIS_PASSWORD:?required}@redis:6379/0
+    SECRET_KEY_BASE: ${SECRET_KEY_BASE:?required}
+    ENCRYPTION_PRIMARY_KEY: ${ENCRYPTION_PRIMARY_KEY:?required}
+    ENCRYPTION_DETERMINISTIC_KEY: ${ENCRYPTION_DETERMINISTIC_KEY:?required}
+    ENCRYPTION_KEY_DERIVATION_SALT: ${ENCRYPTION_KEY_DERIVATION_SALT:?required}
+    KEYGEN_HOST: ${KEYGEN_HOST:?required}
+    KEYGEN_PORTAL_HOST: ${KEYGEN_PORTAL_HOST:?required}
+    KEYGEN_ACCOUNT_ID: ${KEYGEN_ACCOUNT_ID:?required}
+    KEYGEN_EDITION: CE
+    KEYGEN_MODE: singleplayer
+    NO_WORKOS: "1"
+    NO_CRONITOR: "1"
+    NO_SENDGRID: "1"
+  depends_on:
+    postgres:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+
+services:
+  postgres:
+    image: postgres:17.12-alpine@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: keygen
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:?required}
+      KEYGEN_DB_PASSWORD: ${POSTGRES_PASSWORD:?required}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ${TEMPLATE_ASSET_DIR:-.}/scripts/postgres-init.sh:/docker-entrypoint-initdb.d/10-keygen.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d keygen"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+  redis:
+    image: redis:7.4.12-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+    restart: unless-stopped
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?required}
+    command: ["sh", "-c", "exec redis-server --appendonly yes --maxmemory-policy noeviction --requirepass \"$$REDIS_PASSWORD\""]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=\"$$REDIS_PASSWORD\" redis-cli ping | grep -q PONG"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+  setup:
+    <<: *keygen
+    environment:
+      <<: *keygen-env
+      KEYGEN_ADMIN_EMAIL: ${KEYGEN_ADMIN_EMAIL:-}
+      KEYGEN_ADMIN_PASSWORD: ${KEYGEN_ADMIN_PASSWORD:-}
+    entrypoint: ["bundle", "exec", "ruby", "/opt/keygen/database.rb"]
+    volumes:
+      - ${TEMPLATE_ASSET_DIR:-.}/scripts/database.rb:/opt/keygen/database.rb:ro
+    restart: "no"
+  migrate:
+    <<: *keygen
+    profiles: ["maintenance"]
+    entrypoint: ["bundle", "exec", "ruby", "/opt/keygen/database.rb"]
+    command: ["migrate"]
+    volumes:
+      - ${TEMPLATE_ASSET_DIR:-.}/scripts/database.rb:/opt/keygen/database.rb:ro
+    restart: "no"
+  web:
+    <<: *keygen
+    command: ["web"]
+    restart: unless-stopped
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:3000/v1/health"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 30s
+  worker:
+    <<: *keygen
+    command: ["worker"]
+    restart: unless-stopped
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+  portal:
+    build:
+      context: ${TEMPLATE_ASSET_DIR:-.}/portal
+      args:
+        VITE_KEYGEN_HOST: ${KEYGEN_HOST:?required}
+        VITE_KEYGEN_ACCOUNT_ID: ${KEYGEN_ACCOUNT_ID:?required}
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+volumes:
+  postgres-data:
+  redis-data:

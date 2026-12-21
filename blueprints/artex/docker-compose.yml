@@ -1,0 +1,72 @@
+services:
+  artex:
+    image: ghcr.io/baarai/artex:0.7.1
+    restart: unless-stopped
+    security_opt:
+      - "no-new-privileges:true"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      artex-runner:
+        condition: service_healthy
+    environment:
+      - ARTEX_PG_HOST=postgres
+      - ARTEX_PG_PORT=5432
+      - ARTEX_PG_USER=artex
+      - ARTEX_PG_PASSWORD=${POSTGRES_PASSWORD}
+      - ARTEX_PG_DBNAME=artex
+      - ARTEX_PG_SSLMODE=disable
+      - ARTEX_JWT_KEY_DIR=/app/keys
+      - ARTEX_SANDBOX=required
+      - ARTEX_RUNNER_URL=http://artex-runner:8789
+      - ARTEX_RUNNER_TOKEN=${ARTEX_RUNNER_TOKEN}
+    expose:
+      - "8787"
+    volumes:
+      - artex_data:/app/data
+      - artex_keys:/app/keys
+  artex-runner:
+    image: ghcr.io/baarai/artex-runner:0.7.1
+    restart: unless-stopped
+    environment:
+      - DOCKER_SOCK=/var/run/docker.sock
+      - ARTEX_RUNNER_TOKEN=${ARTEX_RUNNER_TOKEN}
+      - ARTEX_WORKER_IMAGE=ghcr.io/baarai/artex-worker:0.7.1
+      - ARTEX_EGRESS_PROXY_IMAGE=ghcr.io/baarai/artex-egress-proxy:0.7.1
+      - ARTEX_WORKSPACE_ROOT=/app/data/tasks
+      - ARTEX_HOST_WORKSPACE_ROOT=./data/tasks
+      - ARTEX_AUDIT_ROOT=/app/data/egress-audit
+      - ARTEX_HOST_AUDIT_ROOT=./data/egress-audit
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - artex_data:/app/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS -H \"Authorization: Bearer $$ARTEX_RUNNER_TOKEN\" http://127.0.0.1:8789/v1/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      - POSTGRES_USER=artex
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_DB=artex
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U artex -d artex"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  artex-worker:
+    image: ghcr.io/baarai/artex-worker:0.7.1
+    profiles: ["build-only"]
+  artex-egress-proxy:
+    image: ghcr.io/baarai/artex-egress-proxy:0.7.1
+    profiles: ["build-only"]
+
+volumes:
+  artex_data:
+  artex_keys:
+  pgdata:

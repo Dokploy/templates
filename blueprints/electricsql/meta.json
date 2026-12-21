@@ -1,0 +1,17 @@
+{
+  "id": "electricsql",
+  "name": "ElectricSQL",
+  "version": "1.8.1",
+  "description": "Electric is the real-time sync engine behind ElectricSQL: it streams changes out of Postgres (via logical replication) to clients over HTTP, so apps can sync data to the edge, browsers and devices with the Shape API.",
+  "logo": "electricsql.png",
+  "links": {
+    "docs": "https://electric-sql.com/docs",
+    "github": "https://github.com/neondatabase/electric",
+    "website": "https://electric-sql.com"
+  },
+  "tags": [
+    "database",
+    "sync",
+    "postgres"
+  ]
+}

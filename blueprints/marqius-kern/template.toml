@@ -1,0 +1,24 @@
+[variables]
+main_domain = "${domain}"
+# (not "username" or "password": Dokploy replaces ${username} and ${password} with its own helpers first)
+api_username = "gotenberg"
+api_password = "${password:32}"
+# 8.40.0, or 9.10.3 for code written for Gotenberg 9.
+gotenberg_version = "8.40.0"
+
+[config]
+# Create does not deploy: the licence key goes in Environment before the first Deploy (left empty,
+# the server runs and logs that it has none). The comment line below is what users see there.
+env = [
+  "GOTENBERG_API_BASIC_AUTH_USERNAME=${api_username}",
+  "GOTENBERG_API_BASIC_AUTH_PASSWORD=${api_password}",
+  "# Licence (optional): paste your key after MARQIUS_LICENCE= below, before the first Deploy. Free Community key: https://marqius.com/licence/marqius-kern",
+  "MARQIUS_LICENCE=",
+  "KERN_GOTENBERG_VERSION=${gotenberg_version}",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "marqius-kern"
+port = 3_000
+host = "${main_domain}"

@@ -1,0 +1,17 @@
+{
+  "id": "semaphore",
+  "name": "Semaphore",
+  "version": "2.20.23",
+  "description": "Modern web UI for running Ansible, Terraform, OpenTofu, PowerShell and Bash tasks with schedules and logs.",
+  "links": {
+    "github": "https://github.com/ansible-semaphore/semaphore",
+    "website": "https://semaphoreui.com",
+    "docs": "https://semaphoreui.com/docs"
+  },
+  "logo": "semaphore.svg",
+  "tags": [
+    "automation",
+    "ansible",
+    "devops"
+  ]
+}

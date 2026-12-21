@@ -1,0 +1,17 @@
+{
+  "id": "bludit",
+  "name": "Bludit",
+  "version": "3.20.0",
+  "description": "Bludit is a flat-file CMS - a fast, simple and extensible content management system and blog engine that stores everything in JSON files, with no database to manage.",
+  "logo": "bludit.png",
+  "links": {
+    "github": "https://github.com/bludit/bludit",
+    "website": "https://www.bludit.com/",
+    "docs": "https://docs.bludit.com/"
+  },
+  "tags": [
+    "cms",
+    "blog",
+    "website"
+  ]
+}

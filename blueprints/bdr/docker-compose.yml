@@ -1,7 +1,7 @@
 # dokploy: allow-host-ports — the bdr-agents reach the control plane and the Kopia Repository Server directly, not through the HTTP proxy: the agent listener is strict mTLS on TCP 8443 (client certificates issued by the control's own CA) and the repository server is TLS with a pinned self-signed certificate on TCP 51515.
 services:
   bdr:
-    image: ghcr.io/juansoler/bdr-control:v0.16.59
+    image: ghcr.io/juansoler/bdr-control:v0.33.0
     restart: unless-stopped
     # bdr-control closes its HTTP listeners (up to 10 s each) and then the
     # store after SIGTERM: the default 10 s grace can cut that short.
@@ -15,6 +15,8 @@ services:
       - BDR_PUBLIC_URL=${BDR_PUBLIC_URL}
       - BDR_AGENT_PORT=${BDR_AGENT_PORT:-8443}
       - BDR_KOPIA_PORT=${BDR_KOPIA_PORT:-51515}
+      - BDR_ADMIN_EMAIL=${BDR_ADMIN_EMAIL:-}
+      - BDR_ADMIN_PASSWORD=${BDR_ADMIN_PASSWORD:-}
     # The wrapper loads the fingerprint of the repository server certificate
     # and hands over to bdr-control, which reads its configuration from the
     # environment once at startup.
@@ -41,7 +43,8 @@ services:
           --agent-tls-names "$$BDR_PUBLIC_HOST,localhost" \
           --data-dir /data \
           --downloads-dir /opt/bdr/agents \
-          --kopia-binary /opt/bdr/bin/kopia
+          --kopia-binary /opt/bdr/bin/kopia \
+          --trust-proxy
     ports:
       - "${BDR_AGENT_PORT:-8443}:8443"
     expose:
@@ -62,7 +65,7 @@ services:
   # only sees its own snapshots. It ships in the control image, on the same
   # Kopia version the control plane drives, and shares the /data volume.
   kopia-server:
-    image: ghcr.io/juansoler/bdr-control:v0.16.59
+    image: ghcr.io/juansoler/bdr-control:v0.33.0
     restart: unless-stopped
     environment:
       - BDR_KOPIA_PASSWORD=${BDR_KOPIA_PASSWORD}

@@ -1,0 +1,17 @@
+services:
+  lidarr:
+    image: linuxserver/lidarr:3.1.6
+    restart: unless-stopped
+    expose:
+      - 8686
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=Africa/Cairo
+    volumes:
+      - config:/config
+      - ${MUSIC_PATH}:/music
+      - ${DOWNLOADS_PATH}:/downloads
+
+volumes:
+  config: {}

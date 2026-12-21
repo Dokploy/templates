@@ -1,0 +1,22 @@
+[variables]
+main_domain = "${domain}"
+db_password = "${password:32}"
+secret_key = "${password:50}"
+aes_key = "${password:32}"
+admin_password = "${password:16}"
+
+[config]
+env = [
+  "DD_DATABASE_PASSWORD=${db_password}",
+  "DD_SECRET_KEY=${secret_key}",
+  "DD_CREDENTIAL_AES_256_KEY=${aes_key}",
+  "DD_ADMIN_PASSWORD=${admin_password}",
+  "DD_ALLOWED_HOSTS=${main_domain}",
+  "DD_CSRF_TRUSTED_ORIGINS=https://${main_domain}",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "nginx"
+port = 8080
+host = "${main_domain}"

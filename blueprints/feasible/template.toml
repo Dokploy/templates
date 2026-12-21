@@ -1,0 +1,15 @@
+[variables]
+main_domain = "${domain}"
+ingest_salt = "${password:64}"
+
+[config]
+[[config.domains]]
+serviceName = "feasible"
+port = 19301
+host = "${main_domain}"
+
+[config.env]
+FEASIBLE_APP_BASE_URL = "http://${main_domain}"
+FEASIBLE_OPERATOR_EMAIL = "admin@${main_domain}"
+FEASIBLE_INGEST_SALT = "${ingest_salt}"
+FEASIBLE_INGEST_TRUSTED_PROXIES = "10.0.0.0/8,172.16.0.0/12"

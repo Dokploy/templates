@@ -1,0 +1,16 @@
+{
+  "description": "LANraragi is a web application for archival and reading of manga and comics. Upload comic archives (zip, rar, 7z, cbz, cbr and more), browse them in a responsive library, and read them in the browser. Redis is bundled in the image.",
+  "id": "lanraragi",
+  "links": {
+    "docs": "https://sugoi.gitbook.io/lanraragi",
+    "github": "https://github.com/Difegue/LANraragi",
+    "website": "https://lanraragi.info"
+  },
+  "logo": "lanraragi.svg",
+  "name": "LANraragi",
+  "tags": [
+    "manga",
+    "comics"
+  ],
+  "version": "0.9.82"
+}

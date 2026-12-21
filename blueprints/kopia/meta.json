@@ -1,0 +1,16 @@
+{
+  "description": "Fast, encrypted, deduplicated backups with a web UI for snapshots, policies and restores.",
+  "id": "kopia",
+  "links": {
+    "docs": "https://kopia.io/docs/",
+    "github": "https://github.com/kopia/kopia",
+    "website": "https://kopia.io"
+  },
+  "logo": "kopia.svg",
+  "name": "Kopia",
+  "tags": [
+    "backup",
+    "storage"
+  ],
+  "version": "0.23.1"
+}

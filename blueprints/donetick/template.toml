@@ -1,0 +1,14 @@
+[variables]
+main_domain = "${domain}"
+
+[config]
+env = [
+  "app_url=http://${main_domain}",
+  "jwt_secret=${base64:64}",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "donetick"
+port = 2021
+host = "${main_domain}"

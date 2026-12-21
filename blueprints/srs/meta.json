@@ -1,0 +1,16 @@
+{
+  "description": "Simple high-efficiency live streaming server for RTMP, WebRTC, HLS, HTTP-FLV and SRT, with a built-in web console and players.",
+  "id": "srs",
+  "links": {
+    "docs": "https://ossrs.io/lts/en-us/docs/v6/doc/getting-started",
+    "github": "https://github.com/ossrs/srs",
+    "website": "https://ossrs.io"
+  },
+  "logo": "srs.svg",
+  "name": "SRS",
+  "tags": [
+    "streaming",
+    "media"
+  ],
+  "version": "6.0-r4"
+}

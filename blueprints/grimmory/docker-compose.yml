@@ -1,0 +1,39 @@
+services:
+  grimmory:
+    image: grimmory/grimmory:v3.5.1
+    restart: unless-stopped
+    environment:
+      USER_ID: "1000"
+      GROUP_ID: "1000"
+      TZ: ${TZ}
+      DATABASE_URL: jdbc:mariadb://mariadb:3306/grimmory?useSSL=false&allowPublicKeyRetrieval=true
+      DATABASE_USERNAME: grimmory
+      # Password of the bundled MariaDB (grimmory user) — Dokploy generates it at deploy time (see the DB_PASSWORD variable in this template's environment in Dokploy).
+      DATABASE_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - grimmory-data:/app/data
+      - grimmory-books:/books
+      - grimmory-bookdrop:/bookdrop
+    depends_on:
+      - mariadb
+  mariadb:
+    image: lscr.io/linuxserver/mariadb:11.4.5
+    restart: unless-stopped
+    environment:
+      PUID: "1000"
+      PGID: "1000"
+      TZ: ${TZ}
+      # Root password of the bundled MariaDB — Dokploy generates it at deploy time (see the DB_ROOT_PASSWORD variable in this template's environment in Dokploy).
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MYSQL_DATABASE: grimmory
+      MYSQL_USER: grimmory
+      # Password of the bundled MariaDB (grimmory user) — Dokploy generates it at deploy time (see the DB_PASSWORD variable in this template's environment in Dokploy).
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - grimmory-mariadb:/config
+
+volumes:
+  grimmory-data:
+  grimmory-books:
+  grimmory-bookdrop:
+  grimmory-mariadb:

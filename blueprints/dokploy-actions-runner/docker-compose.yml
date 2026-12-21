@@ -1,7 +1,7 @@
 services:
   dokploy-actions-runner:
     # First-party release pinned by its multi-architecture index digest.
-    image: ghcr.io/simplarix/dokploy-actions-runner:2.338.2-node24.22.3-ubuntu-noble-r3@sha256:1213cbb5567a6ac138f12bd8a0163b4f73fef95a3ab5d2590bc676c896bed75f
+    image: ghcr.io/simplarix/dokploy-actions-runner:2.338.2-node24.22.3-ubuntu-noble-r4@sha256:d9e6df72e9b9b7dc0616e61c4a9fb4459f22b1b90d0be0b37986862d1fc817f3
     restart: unless-stopped
     user: runner
     init: true

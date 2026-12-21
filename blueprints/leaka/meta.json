@@ -1,0 +1,17 @@
+{
+  "id": "leaka",
+  "name": "Leaka",
+  "version": "0.1.1",
+  "description": "Leaka is an open-source AI testing platform for web apps. Describe a test in plain English, and an AI runs it in a real browser and shows what broke, with screenshots.",
+  "logo": "leaka.png",
+  "links": {
+    "github": "https://github.com/Ary0520/Leaka-AI",
+    "website": "https://www.leaka.live/",
+    "docs": "https://github.com/Ary0520/Leaka-AI#readme"
+  },
+  "tags": [
+    "ai",
+    "testing",
+    "automation"
+  ]
+}

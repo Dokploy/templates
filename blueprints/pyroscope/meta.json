@@ -1,0 +1,16 @@
+{
+  "description": "Continuous profiling platform that finds CPU and memory hot paths down to the line of code, with flame-graph visualisation.",
+  "id": "pyroscope",
+  "links": {
+    "docs": "https://grafana.com/docs/pyroscope/latest/",
+    "github": "https://github.com/grafana/pyroscope",
+    "website": "https://grafana.com/oss/pyroscope/"
+  },
+  "logo": "pyroscope.svg",
+  "name": "Pyroscope",
+  "tags": [
+    "observability",
+    "profiling"
+  ],
+  "version": "1.18.1"
+}

@@ -1,0 +1,17 @@
+{
+  "description": "Web interface for Beancount double-entry accounting with charts and reports.",
+  "id": "fava",
+  "links": {
+    "docs": "https://beancount.github.io/fava/",
+    "github": "https://github.com/beancount/fava",
+    "website": "https://beancount.github.io/fava/"
+  },
+  "logo": "fava.svg",
+  "name": "Fava",
+  "tags": [
+    "accounting",
+    "finance",
+    "beancount"
+  ],
+  "version": "v1.30"
+}

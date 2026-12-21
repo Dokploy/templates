@@ -1,0 +1,13 @@
+services:
+  autotouch-webhook-starter:
+    image: ghcr.io/autotouch-ai/autotouch-webhook-starter:0.1.0
+    restart: unless-stopped
+    expose:
+      - "8080"
+    environment:
+      - PORT=8080
+      - AUTOTOUCH_API_KEY=${AUTOTOUCH_API_KEY:-}
+      - AUTOTOUCH_API_BASE_URL=${AUTOTOUCH_API_BASE_URL:-https://app.autotouch.ai/api}
+      - WEBHOOK_SIGNING_SECRET=${WEBHOOK_SIGNING_SECRET:-}
+      - SYNC_COMPANIES=${SYNC_COMPANIES:-true}
+      - DRY_RUN=${DRY_RUN:-false}

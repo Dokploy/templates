@@ -1,0 +1,16 @@
+[variables]
+main_domain = "${domain}"
+
+[config]
+env = [
+  "app_url=http://${main_domain}",
+  "user_password=${password:16}",
+  "db_password=${password:16}",
+  "session_secret=${base64:64}",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "tududi"
+port = 3002
+host = "${main_domain}"

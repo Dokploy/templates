@@ -1,0 +1,34 @@
+services:
+  kuzzle:
+    image: kuzzleio/kuzzle:2.63.1
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      kuzzle_services__storageEngine__client__node: http://elasticsearch:9200
+      kuzzle_services__internalCache__node__host: redis
+      kuzzle_services__memoryStorage__node__host: redis
+    depends_on:
+      - elasticsearch
+      - redis
+    expose:
+      - "7512"
+
+  elasticsearch:
+    image: kuzzleio/elasticsearch:7.17.29
+    restart: unless-stopped
+    environment:
+      discovery.type: single-node
+      cluster.name: kuzzle
+      ES_JAVA_OPTS: -Xms512m -Xmx512m
+    volumes:
+      - kuzzle-esdata:/usr/share/elasticsearch/data
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    volumes:
+      - kuzzle-redis:/data
+
+volumes:
+  kuzzle-esdata:
+  kuzzle-redis:

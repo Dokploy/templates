@@ -1,0 +1,16 @@
+[variables]
+main_domain = "${domain}"
+postgres_password = "${password:32}"
+runner_token = "${password:32}"
+
+[config]
+env = [
+  "POSTGRES_PASSWORD=${postgres_password}",
+  "ARTEX_RUNNER_TOKEN=${runner_token}"
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "artex"
+port = 8787
+host = "${main_domain}"

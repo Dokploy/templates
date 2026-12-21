@@ -1,0 +1,26 @@
+services:
+  livebook-init:
+    image: busybox:1.37
+    restart: "no"
+    user: "0:0"
+    command: ["sh", "-c", "mkdir -p /data/.livebook && chown -R 1000:1000 /data"]
+    volumes:
+      - livebook-data:/data
+  livebook:
+    image: ghcr.io/livebook-dev/livebook:0.19.10
+    restart: unless-stopped
+    expose:
+      - "8080"
+    environment:
+      LIVEBOOK_PASSWORD: ${admin_password}
+      LIVEBOOK_SECRET_KEY_BASE: ${secret_key_base}
+      LIVEBOOK_HOME: /data
+      LIVEBOOK_DATA_PATH: /data/.livebook
+      LIVEBOOK_PROXY_HEADERS: x-forwarded-for,x-forwarded-proto
+    volumes:
+      - livebook-data:/data
+    depends_on:
+      livebook-init:
+        condition: service_completed_successfully
+volumes:
+  livebook-data:

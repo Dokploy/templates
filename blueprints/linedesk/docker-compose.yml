@@ -1,0 +1,159 @@
+# dokploy: allow-host-ports — phone calls need SIP (5060/tcp) and RTP media (UDP 10000-10100, WebRTC 7881/tcp and 7882/udp) on the host; Traefik cannot route SIP or RTP.
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    command: ["postgres", "-c", "wal_level=logical", "-c", "shared_buffers=64MB"]
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - linedesk-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  electric:
+    image: electricsql/electric:1.8.1
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}?sslmode=disable
+      ELECTRIC_SECRET: ${ELECTRIC_SECRET}
+      ELECTRIC_USAGE_REPORTING: "false"
+      ELECTRIC_DB_POOL_SIZE: "10"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:3000/v1/health | grep -q active"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  api:
+    image: ghcr.io/linedesk/linedesk/api:v0.2.15
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      ELECTRIC_URL: http://electric:3000
+      ELECTRIC_SECRET: ${ELECTRIC_SECRET}
+      PORT: "3100"
+      PUBLIC_URL: ${PUBLIC_URL}
+      WEB_ORIGIN: ${PUBLIC_URL}
+      BETTER_AUTH_URL: ${PUBLIC_URL}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET}
+      SECRETS_KEY: ${SECRETS_KEY}
+      AGENT_API_TOKEN: ${AGENT_API_TOKEN}
+      LIVEKIT_API_KEY: ${LIVEKIT_API_KEY}
+      LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET}
+      LIVEKIT_URL: ws://livekit:7880
+      LIVEKIT_SIP_ENDPOINT: ${LIVEKIT_NODE_IP}
+      TRUSTED_PROXIES: 172.16.0.0/12,10.0.0.0/8,192.168.0.0/16
+      RECORDINGS_DIR: /recordings
+    user: "1001:1000"
+    volumes:
+      - linedesk-recordings:/recordings
+    depends_on:
+      postgres:
+        condition: service_healthy
+      electric:
+        condition: service_healthy
+
+  web:
+    image: ghcr.io/linedesk/linedesk/web:v0.2.15
+    restart: unless-stopped
+
+  proxy:
+    image: ghcr.io/linedesk/linedesk/proxy:v0.2.15
+    restart: unless-stopped
+    expose:
+      - 80
+    environment:
+      LINEDESK_TRUSTED_PROXY_RANGES: "172.16.0.0/12 10.0.0.0/8 192.168.0.0/16"
+    volumes:
+      - linedesk-caddy-data:/data
+    depends_on:
+      - api
+      - web
+      - livekit
+
+  redis:
+    image: valkey/valkey:9.1.3-alpine
+    restart: unless-stopped
+    command: ["valkey-server", "--appendonly", "yes", "--appendfsync", "everysec"]
+    user: "999:1000"
+    volumes:
+      - linedesk-redis-data:/data
+
+  livekit:
+    image: livekit/livekit-server:v1.13.11
+    restart: unless-stopped
+    command: ["--node-ip", "${LIVEKIT_NODE_IP}"]
+    user: "1000:1000"
+    environment:
+      LIVEKIT_CONFIG: |
+        port: 7880
+        rtc:
+          tcp_port: 7881
+          udp_port: 7882
+          use_external_ip: ${LIVEKIT_USE_EXTERNAL_IP}
+        redis:
+          address: redis:6379
+        agents:
+          target_load: 1.01
+        keys:
+          ${LIVEKIT_API_KEY}: ${LIVEKIT_API_SECRET}
+    ports:
+      - "7881:7881"
+      - "7882:7882/udp"
+      - "5060:5060/tcp"
+      - "10000-10100:10000-10100/udp"
+    depends_on:
+      - redis
+
+  livekit-sip:
+    image: livekit/sip:v1.23.0
+    restart: unless-stopped
+    network_mode: "service:livekit"
+    user: "1000:1000"
+    environment:
+      SIP_CONFIG_BODY: |
+        api_key: ${LIVEKIT_API_KEY}
+        api_secret: ${LIVEKIT_API_SECRET}
+        ws_url: ws://localhost:7880
+        redis:
+          address: redis:6379
+        sip_port: 5060
+        rtp_port: 10000-10100
+        use_external_ip: ${LIVEKIT_USE_EXTERNAL_IP}
+    depends_on:
+      - livekit
+      - redis
+
+  agent:
+    image: ghcr.io/linedesk/linedesk/agent:v0.2.15
+    restart: unless-stopped
+    environment:
+      AGENT_API_TOKEN: ${AGENT_API_TOKEN}
+      LIVEKIT_API_KEY: ${LIVEKIT_API_KEY}
+      LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET}
+      LINEDESK_API_URL: http://proxy:3100
+      LIVEKIT_URL: ws://livekit:7880
+      AGENT_IDLE_PROCESSES: "1"
+      GREETING_CACHE_DIR: /var/cache/linedesk/greetings
+    volumes:
+      - linedesk-greetings:/var/cache/linedesk/greetings
+    depends_on:
+      - api
+      - proxy
+      - livekit
+
+volumes:
+  linedesk-pgdata:
+  linedesk-redis-data:
+  linedesk-caddy-data:
+  linedesk-recordings:
+  linedesk-greetings:

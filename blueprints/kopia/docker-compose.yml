@@ -1,0 +1,28 @@
+services:
+  kopia:
+    image: kopia/kopia:0.23.1
+    hostname: kopia
+    restart: unless-stopped
+    expose:
+      - "51515"
+    command:
+      - server
+      - start
+      - --insecure
+      - --address=0.0.0.0:51515
+      - --server-username=admin
+      - --server-password=${server_password}
+    environment:
+      KOPIA_PASSWORD: ${repository_password}
+    volumes:
+      - kopia-config:/app/config
+      - kopia-cache:/app/cache
+      - kopia-logs:/app/logs
+      - kopia-repository:/repository
+      - kopia-data:/data
+volumes:
+  kopia-config:
+  kopia-cache:
+  kopia-logs:
+  kopia-repository:
+  kopia-data:

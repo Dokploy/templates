@@ -1,0 +1,13 @@
+{
+  "id": "tessera",
+  "name": "Tessera",
+  "version": "1.0.1",
+  "description": "Self-hosted file and note sharing that cleans up after itself. Expiring links, optional passwords and download limits, with an admin panel built in.",
+  "logo": "tessera.svg",
+  "links": {
+    "github": "https://github.com/Limatura/tessera",
+    "website": "https://github.com/Limatura/tessera",
+    "docs": "https://tessera-docs-three.vercel.app"
+  },
+  "tags": ["file-sharing", "storage"]
+}

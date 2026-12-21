@@ -1,0 +1,10 @@
+services:
+  zoraxy:
+    image: zoraxydocker/zoraxy:v3.3.5
+    restart: unless-stopped
+    expose:
+      - "8000"
+    volumes:
+      - zoraxy-config:/opt/zoraxy/config
+volumes:
+  zoraxy-config:

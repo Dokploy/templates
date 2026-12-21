@@ -1,0 +1,17 @@
+{
+  "id": "pwpush",
+  "name": "Password Pusher",
+  "version": "2.20.0",
+  "description": "Password Pusher is an application for securely sharing passwords and other sensitive data - push a secret, share its one-time URL, and it expires after a set number of views or days.",
+  "logo": "pwpush.png",
+  "links": {
+    "github": "https://github.com/pglombardo/PasswordPusher",
+    "website": "https://pwpush.com/",
+    "docs": "https://docs.pwpush.com/"
+  },
+  "tags": [
+    "passwords",
+    "security",
+    "sharing"
+  ]
+}

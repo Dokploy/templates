@@ -1,6 +1,6 @@
 # Environment variables
 
-These settings were checked against Dossier **v1.5.0**: [environment validation](https://github.com/AienTech/dossier/blob/v1.5.0/src/lib/env.ts), [example environment](https://github.com/AienTech/dossier/blob/v1.5.0/.env.example), and [production Compose](https://github.com/AienTech/dossier/blob/v1.5.0/compose.production.yml).
+These settings were checked against Dossier **v1.16.0**: [environment validation](https://github.com/AienTech/dossier/blob/v1.16.0/src/lib/env.ts), [example environment](https://github.com/AienTech/dossier/blob/v1.16.0/.env.example), and [production Compose](https://github.com/AienTech/dossier/blob/v1.16.0/compose.production.yml).
 
 Add optional values to Dokploy's Environment tab and redeploy. The app loads that environment through an optional `.env` file. Blank optional values count as unset. Required credentials are checked explicitly by Compose; the app validates their format on startup. App settings saved in the database override AI and job search environment defaults.
 
@@ -8,7 +8,7 @@ Add optional values to Dokploy's Environment tab and redeploy. The app loads tha
 
 | Variable | Template value | Purpose |
 | --- | --- | --- |
-| `DOSSIER_PASSWORD` | Empty; you must set it | Login password **hash** from `docker run --rm -it ghcr.io/aientech/dossier:v1.5.0 hash-password`. Paste the complete `argon2id:...` output, never plaintext or a standard PHC hash. |
+| `DOSSIER_PASSWORD` | Empty; you must set it | Login password **hash** from `docker run --rm -it ghcr.io/aientech/dossier:v1.16.0 hash-password`. Paste the complete `argon2id:...` output, never plaintext or a standard PHC hash. |
 | `DOSSIER_SECRET` | Generated random hexadecimal string | At least 32 characters. Signs sessions and encrypts saved provider keys. Preserve across redeployments and backups. |
 | `POSTGRES_PASSWORD` | Generated random hexadecimal string | Required by both services. Used in the connection URL; a replacement must be URL-safe. |
 | `DATABASE_URL` | Constructed by Compose | `postgresql://dossier:<generated password>@dossier-postgres:5432/dossier`. No manual value is needed. |
@@ -21,7 +21,7 @@ Add optional values to Dokploy's Environment tab and redeploy. The app loads tha
 | --- | --- | --- |
 | `DOSSIER_TELEMETRY` | Template `off`; upstream `on` | `on` or `off`. Controls the daily usage ping, independently of update checks. |
 | `DOSSIER_BACKUP_RETENTION_DAYS` | `14` | Whole number, at least 1. Retention of nightly backups. |
-| `TZ` | `UTC` | Time zone for the app and its 03:00 backup schedule. See the v1.5.0 dashboard caveat in [instructions.md](instructions.md) before changing it. |
+| `TZ` | `UTC` | Time zone for the app and its 03:00 backup schedule. See the v1.16.0 dashboard caveat in [instructions.md](instructions.md) before changing it. |
 | `DOSSIER_DATA_DIR` | `/data`, fixed by Compose | Mounted persistent directory. If customizing, change the volume target and this value together in Compose. |
 
 ## Optional AI defaults

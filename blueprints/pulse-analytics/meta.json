@@ -1,0 +1,16 @@
+{
+  "id": "pulse-analytics",
+  "name": "Pulse Analytics",
+  "version": "1.0.2",
+  "description": "Web analytics without cookies, from Ciphera. Self-host it to keep your visitors' data on your own server.",
+  "logo": "logo.svg",
+  "links": {
+    "github": "https://github.com/ciphera-net/pulse-ce",
+    "website": "https://pulse.ciphera.net/self-hosted",
+    "docs": "https://docs.ciphera.net/pulse/self-hosting/install"
+  },
+  "tags": [
+    "analytics",
+    "privacy"
+  ]
+}

@@ -1,0 +1,14 @@
+services:
+  pyroscope:
+    image: grafana/pyroscope:1.18.1
+    restart: unless-stopped
+    command:
+      - -storage.backend=filesystem
+      - -storage.filesystem.dir=/data
+      - -self-profiling.disable-push=true
+    expose:
+      - "4040"
+    volumes:
+      - pyroscope-data:/data
+volumes:
+  pyroscope-data:

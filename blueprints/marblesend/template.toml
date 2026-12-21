@@ -1,0 +1,15 @@
+[variables]
+main_domain = "${domain}"
+db_password = "${password:32}"
+setup_token = "${password:32}"
+
+[config]
+env = [
+  "DB_PASSWORD=${db_password}",
+  "SETUP_TOKEN=${setup_token}",
+]
+
+[[config.domains]]
+serviceName = "marblesend"
+port = 80
+host = "${main_domain}"

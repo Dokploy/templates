@@ -1,0 +1,15 @@
+[variables]
+main_domain = "${domain}"
+secret = "${base64:32}"
+
+[config]
+env = [
+  "main_domain=${main_domain}",
+  "secret=${secret}",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "screego"
+port = 5050
+host = "${main_domain}"

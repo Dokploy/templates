@@ -29,7 +29,7 @@ services:
         restart: true
 
   silentsuite-web:
-    image: ghcr.io/silent-suite/silentsuite-web-selfhost:v0.5.22-beta@sha256:0684fdde0c71e5b849c10f5f4992b307cabf19f311fa865d9cda5939e1bc4cb2
+    image: ghcr.io/silentsuite-io/silentsuite-web-selfhost:v0.5.26-beta@sha256:ad1bfe6c08a6b2d54f7162ac38eaf828b3c5d066ea488a94bd3a82ce2e755a53
     restart: unless-stopped
     expose:
       - "3000"
@@ -37,7 +37,7 @@ services:
   silentsuite-init:
     # One-shot: gives the server image's user its data directories and writes the
     # private server INI with the database password. It makes no network calls.
-    image: ghcr.io/silent-suite/silentsuite-server:v0.5.22-beta@sha256:e6db5a437a7c5ec6d64289037ab1dce19616ea5feee9cee068fe91c2a39130a0
+    image: ghcr.io/silentsuite-io/silentsuite-server:v0.5.26-beta@sha256:7feaaae98cfea326ac9c7dc417d87671aeeddeed53ed3e0fbe5c5990ae06e0c9
     user: "0:0"
     restart: "no"
     entrypoint: ["/bin/sh", "/bootstrap/init.sh"]
@@ -49,7 +49,7 @@ services:
       - silentsuite-server-config:/config
 
   silentsuite-server:
-    image: ghcr.io/silent-suite/silentsuite-server:v0.5.22-beta@sha256:e6db5a437a7c5ec6d64289037ab1dce19616ea5feee9cee068fe91c2a39130a0
+    image: ghcr.io/silentsuite-io/silentsuite-server:v0.5.26-beta@sha256:7feaaae98cfea326ac9c7dc417d87671aeeddeed53ed3e0fbe5c5990ae06e0c9
     restart: unless-stopped
     # Same collectstatic/migrate/uvicorn lifecycle as the image entrypoint, with
     # access logging off and a private umask for first-boot files.

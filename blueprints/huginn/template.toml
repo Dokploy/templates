@@ -6,6 +6,7 @@ app_secret = "${base64:64}"
 
 [config]
 env = [
+  "main_domain=${main_domain}",
   "admin_password=${admin_password}",
   "invitation_code=${invitation_code}",
   "app_secret=${app_secret}"

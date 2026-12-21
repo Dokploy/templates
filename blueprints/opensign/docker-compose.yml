@@ -1,6 +1,6 @@
 services:
   opensign-server:
-    image: opensign/opensignserver:main
+    image: opensign/opensignserver:main@sha256:9ea5502a34abf73a1f592f16a6528fe5780ccfe0facbe6569cd60991276a7940
     restart: unless-stopped
     depends_on:
       - opensign-mongo
@@ -28,7 +28,7 @@ services:
     volumes:
       - opensign-mongo-data:/data/db
   opensign-client:
-    image: opensign/opensign:main
+    image: opensign/opensign:main@sha256:af9cb6173cdb40cba70f9608be33a032e37973f34996de0ca70777cef659c1dc
     restart: unless-stopped
     depends_on:
       - opensign-server

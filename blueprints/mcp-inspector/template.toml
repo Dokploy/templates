@@ -4,6 +4,7 @@ api_token = "${password:24}"
 
 [config]
 env = [
+  "main_domain=${main_domain}",
   "api_token=${api_token}"
 ]
 mounts = []

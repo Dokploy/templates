@@ -1,0 +1,17 @@
+{
+  "id": "keila",
+  "name": "Keila",
+  "version": "0.40.2",
+  "description": "Open-source newsletter tool to manage contacts, build sign-up forms and send email campaigns.",
+  "links": {
+    "github": "https://github.com/pentacent/keila",
+    "website": "https://www.keila.io",
+    "docs": "https://www.keila.io/docs/installation"
+  },
+  "logo": "keila.svg",
+  "tags": [
+    "newsletter",
+    "email",
+    "marketing"
+  ]
+}

@@ -1,6 +1,6 @@
 [variables]
 main_domain = "${domain}"
-sandbox_domain = "sandbox-${domain}"
+sandbox_domain = "${domain}"
 
 [config]
 env = [

@@ -2,7 +2,9 @@
 main_domain = "${domain}"
 
 [config]
-env = []
+env = [
+  "main_domain=${main_domain}",
+]
 mounts = []
 
 [[config.domains]]

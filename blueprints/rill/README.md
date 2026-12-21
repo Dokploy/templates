@@ -8,7 +8,8 @@ contents with an existing Rill project.
 
 ## Authentication
 
-**No login.** Rill Developer is a single-user local tool; anyone who can
-reach the domain can view and edit the project. Only expose it behind
-your own authentication / private network. Sharing, auth and scheduled
-deploys are Rill Cloud features.
+Rill Developer is a single-user local tool with no login of its own, so the
+template puts a small Caddy proxy with HTTP basic auth in front of it. The
+username and password are `rill_username` / `rill_password` in the
+template's environment. Sharing, SSO and scheduled deploys are Rill Cloud
+features.

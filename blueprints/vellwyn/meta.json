@@ -1,0 +1,13 @@
+{
+  "id": "vellwyn",
+  "name": "Vellwyn",
+  "version": "0.14.1",
+  "description": "Vellwyn is a self-hosted, local-first note app with end-to-end encrypted sync and offline support. Ships with PostgreSQL + pgvector and optional AI, email, and Google sign-in.",
+  "logo": "vellwyn.svg",
+  "links": {
+    "github": "https://github.com/vellwyn/selfhost",
+    "website": "https://vellwyn.com",
+    "docs": "https://github.com/vellwyn/selfhost#readme"
+  },
+  "tags": ["notes", "knowledge-base", "self-hosted"]
+}

@@ -8,6 +8,7 @@ web_password = "${password:20}"
 
 [config]
 env = [
+  "main_domain=${main_domain}",
   "github_user=${github_user}",
   "github_token=${github_token}",
   "webhook_secret=${webhook_secret}",

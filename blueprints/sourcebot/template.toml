@@ -6,6 +6,7 @@ postgres_password = "${password:20}"
 
 [config]
 env = [
+  "main_domain=${main_domain}",
   "auth_secret=${auth_secret}",
   "encryption_key=${encryption_key}",
   "postgres_password=${postgres_password}"

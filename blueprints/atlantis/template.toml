@@ -1,0 +1,23 @@
+[variables]
+main_domain = "${domain}"
+github_user = "atlantis-bot"
+github_token = "${password:20}"
+webhook_secret = "${password:24}"
+repo_allowlist = "github.com/example/*"
+web_password = "${password:20}"
+
+[config]
+env = [
+  "main_domain=${main_domain}",
+  "github_user=${github_user}",
+  "github_token=${github_token}",
+  "webhook_secret=${webhook_secret}",
+  "repo_allowlist=${repo_allowlist}",
+  "web_password=${web_password}"
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "atlantis"
+port = 4141
+host = "${main_domain}"

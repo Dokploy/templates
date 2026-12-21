@@ -6,6 +6,7 @@ admin_password = "${password:20}"
 
 [config]
 env = [
+  "main_domain=${main_domain}",
 "db_password=${db_password}",
 "secret_key_base=${secret_key_base}",
 "admin_password=${admin_password}"

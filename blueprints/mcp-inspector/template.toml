@@ -1,0 +1,14 @@
+[variables]
+main_domain = "${domain}"
+api_token = "${password:24}"
+
+[config]
+env = [
+  "api_token=${api_token}"
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "mcp-inspector"
+port = 6274
+host = "${main_domain}"

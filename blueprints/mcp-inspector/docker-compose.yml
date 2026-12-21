@@ -1,0 +1,11 @@
+services:
+  mcp-inspector:
+    image: ghcr.io/modelcontextprotocol/inspector:2.18.0
+    restart: unless-stopped
+    expose:
+      - "6274"
+      - "6275"
+    environment:
+      HOST: 0.0.0.0
+      MCP_INSPECTOR_API_TOKEN: ${api_token}
+      ALLOWED_ORIGINS: https://${main_domain}

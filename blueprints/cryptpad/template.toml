@@ -4,7 +4,8 @@ sandbox_domain = "sandbox-${domain}"
 
 [config]
 env = [
-  
+  "main_domain=${main_domain}",
+  "sandbox_domain=${sandbox_domain}",
 ]
 mounts = []
 

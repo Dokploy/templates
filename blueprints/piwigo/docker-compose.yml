@@ -1,0 +1,35 @@
+services:
+  piwigo:
+    image: piwigo/piwigo:16.5.0b
+    restart: unless-stopped
+    depends_on:
+      piwigo-mariadb:
+        condition: service_healthy
+    expose:
+      - "80"
+    environment:
+      TZ: Etc/UTC
+      PIWIGO_UID: "1000"
+      PIWIGO_GID: "1000"
+    volumes:
+      - piwigo-data:/var/www/html/piwigo/
+      - piwigo-scripts:/usr/local/bin/scripts/
+  piwigo-mariadb:
+    image: mariadb:11.8
+    restart: unless-stopped
+    environment:
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+      MARIADB_DATABASE: piwigodb
+      MARIADB_USER: piwigodb_user
+      MARIADB_PASSWORD: ${db_password}
+    volumes:
+      - piwigo-mariadb-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+volumes:
+  piwigo-data:
+  piwigo-scripts:
+  piwigo-mariadb-data:

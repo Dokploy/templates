@@ -1,0 +1,17 @@
+{
+  "id": "piwigo",
+  "name": "Piwigo",
+  "version": "16.5.0",
+  "description": "Open-source photo gallery software to publish and manage picture collections on your own server.",
+  "links": {
+    "github": "https://github.com/Piwigo/Piwigo",
+    "website": "https://piwigo.org",
+    "docs": "https://doc.piwigo.org"
+  },
+  "logo": "piwigo.svg",
+  "tags": [
+    "photos",
+    "gallery",
+    "media"
+  ]
+}

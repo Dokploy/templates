@@ -23,27 +23,3 @@ services:
 
 volumes:
   kwant-data: {}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

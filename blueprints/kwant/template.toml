@@ -14,17 +14,3 @@ mounts = []
 serviceName = "kwant"
 port = 8799
 host = "${main_domain}"
-
-
-
-
-
-
-
-
-
-
-
-
-
-

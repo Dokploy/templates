@@ -1,0 +1,16 @@
+[variables]
+main_domain = "${domain}"
+master_key = "${password:24}"
+mongo_password = "${password:20}"
+
+[config]
+env = [
+  "master_key=${master_key}",
+  "mongo_password=${mongo_password}"
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "opensign-ingress"
+port = 3001
+host = "${main_domain}"

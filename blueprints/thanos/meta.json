@@ -1,0 +1,17 @@
+{
+  "id": "thanos",
+  "name": "Thanos",
+  "version": "0.42.5",
+  "description": "Highly available Prometheus setup with long-term storage and a global query view.",
+  "links": {
+    "github": "https://github.com/thanos-io/thanos",
+    "website": "https://thanos.io",
+    "docs": "https://thanos.io/tip/thanos/getting-started.md/"
+  },
+  "logo": "thanos.svg",
+  "tags": [
+    "prometheus",
+    "monitoring",
+    "observability"
+  ]
+}

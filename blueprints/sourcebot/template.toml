@@ -1,0 +1,19 @@
+[variables]
+main_domain = "${domain}"
+auth_secret = "${base64:33}"
+encryption_key = "${base64:24}"
+postgres_password = "${password:20}"
+
+[config]
+env = [
+  "main_domain=${main_domain}",
+  "auth_secret=${auth_secret}",
+  "encryption_key=${encryption_key}",
+  "postgres_password=${postgres_password}"
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "sourcebot"
+port = 3000
+host = "${main_domain}"

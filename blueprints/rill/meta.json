@@ -1,0 +1,17 @@
+{
+  "id": "rill",
+  "name": "Rill",
+  "version": "0.93.7",
+  "description": "Fast operational BI on DuckDB: SQL models and YAML metrics become interactive dashboards.",
+  "links": {
+    "github": "https://github.com/rilldata/rill",
+    "website": "https://www.rilldata.com",
+    "docs": "https://docs.rilldata.com"
+  },
+  "logo": "rill.svg",
+  "tags": [
+    "bi",
+    "analytics",
+    "duckdb"
+  ]
+}

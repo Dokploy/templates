@@ -1,0 +1,17 @@
+{
+  "id": "mediawiki",
+  "name": "MediaWiki",
+  "version": "1.47.0",
+  "description": "Free and open-source wiki software, the platform behind Wikipedia, for collaborative knowledge bases.",
+  "links": {
+    "github": "https://github.com/wikimedia/mediawiki",
+    "website": "https://www.mediawiki.org",
+    "docs": "https://www.mediawiki.org"
+  },
+  "logo": "mediawiki.svg",
+  "tags": [
+    "wiki",
+    "knowledge-base",
+    "collaboration"
+  ]
+}

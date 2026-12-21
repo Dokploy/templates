@@ -1,0 +1,17 @@
+{
+  "id": "koel",
+  "name": "Koel",
+  "version": "10.0.0",
+  "description": "Personal music streaming server: stream your own music library from a web player and companion apps.",
+  "links": {
+    "github": "https://github.com/koel/koel",
+    "website": "https://koel.dev",
+    "docs": "https://docs.koel.dev"
+  },
+  "logo": "koel.svg",
+  "tags": [
+    "music",
+    "streaming",
+    "media"
+  ]
+}

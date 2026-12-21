@@ -1,0 +1,45 @@
+services:
+  cryptpad-init:
+    image: busybox:1.37.0
+    user: "0:0"
+    entrypoint: ["sh", "-c", "chown -R 4001:4001 /cryptpad/blob /cryptpad/block /cryptpad/customize /cryptpad/data /cryptpad/datastore /cryptpad/config"]
+    volumes:
+      - cryptpad-blob:/cryptpad/blob
+      - cryptpad-block:/cryptpad/block
+      - cryptpad-customize:/cryptpad/customize
+      - cryptpad-data:/cryptpad/data
+      - cryptpad-datastore:/cryptpad/datastore
+      - cryptpad-config:/cryptpad/config
+  cryptpad:
+    image: cryptpad/cryptpad:version-2026.10.2
+    restart: unless-stopped
+    hostname: cryptpad
+    read_only: true
+    depends_on:
+      cryptpad-init:
+        condition: service_completed_successfully
+    expose:
+      - "3000"
+    environment:
+      CPAD_MAIN_DOMAIN: https://${main_domain}
+      CPAD_SANDBOX_DOMAIN: https://${sandbox_domain}
+    volumes:
+      - cryptpad-blob:/cryptpad/blob
+      - cryptpad-block:/cryptpad/block
+      - cryptpad-customize:/cryptpad/customize
+      - cryptpad-data:/cryptpad/data
+      - cryptpad-datastore:/cryptpad/datastore
+      - cryptpad-config:/cryptpad/config
+      - type: tmpfs
+        target: /tmp
+    ulimits:
+      nofile:
+        soft: 1000000
+        hard: 1000000
+volumes:
+  cryptpad-blob:
+  cryptpad-block:
+  cryptpad-customize:
+  cryptpad-data:
+  cryptpad-datastore:
+  cryptpad-config:

@@ -1,0 +1,13 @@
+{
+  "id": "framecrawl",
+  "name": "Framecrawl",
+  "version": "0.1.0",
+  "description": "Self-hosted transcription API and MCP server. Finds videos on web pages, reads captions or runs Whisper, and returns timestamped segments and Markdown.",
+  "logo": "framecrawl.svg",
+  "links": {
+    "github": "https://github.com/Jonfr0/framecrawl",
+    "website": "https://framecrawl.com/",
+    "docs": "https://github.com/Jonfr0/framecrawl/blob/main/docs/self-hosting.md"
+  },
+  "tags": ["ai", "transcription", "api", "mcp"]
+}

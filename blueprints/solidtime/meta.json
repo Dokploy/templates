@@ -1,0 +1,17 @@
+{
+  "id": "solidtime",
+  "name": "solidtime",
+  "version": "0.24.0",
+  "description": "Modern open-source time tracking for freelancers and agencies, with projects, clients and billable rates.",
+  "links": {
+    "github": "https://github.com/solidtime-io/solidtime",
+    "website": "https://solidtime.io",
+    "docs": "https://docs.solidtime.io"
+  },
+  "logo": "solidtime.svg",
+  "tags": [
+    "time-tracking",
+    "productivity",
+    "invoicing"
+  ]
+}

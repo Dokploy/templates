@@ -1,0 +1,33 @@
+services:
+  wekan:
+    image: ghcr.io/wekan/wekan:v13.64
+    restart: unless-stopped
+    depends_on:
+      wekan-mongo:
+        condition: service_healthy
+    expose:
+      - "8080"
+    environment:
+      WRITABLE_PATH: /data
+      MONGO_URL: mongodb://wekan-mongo:27017/wekan?directConnection=true
+      ROOT_URL: https://${main_domain}
+      WITH_API: "true"
+      BROWSER_POLICY_ENABLED: "true"
+      METEOR_REACTIVITY_ORDER: polling
+      DDP_TRANSPORT: sockjs
+    volumes:
+      - wekan-data:/data
+  wekan-mongo:
+    image: mongo:7
+    restart: unless-stopped
+    command: mongod --oplogSize 128 --quiet
+    volumes:
+      - wekan-mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+volumes:
+  wekan-data:
+  wekan-mongo-data:

@@ -1,0 +1,13 @@
+[variables]
+main_domain = "${domain}"
+
+[config]
+env = [
+  
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "rill"
+port = 9009
+host = "${main_domain}"

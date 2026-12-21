@@ -1,0 +1,20 @@
+services:
+  rill-init:
+    image: busybox:1.37.0
+    user: "0:0"
+    entrypoint: ["sh", "-c", "chown -R 1001:1001 /project"]
+    volumes:
+      - rill-project:/project
+  rill:
+    image: rilldata/rill:v0.93.7
+    restart: unless-stopped
+    depends_on:
+      rill-init:
+        condition: service_completed_successfully
+    command: ["start", "--no-open", "--port", "9009", "--allowed-origins", "https://${main_domain}", "/project"]
+    expose:
+      - "9009"
+    volumes:
+      - rill-project:/project
+volumes:
+  rill-project:

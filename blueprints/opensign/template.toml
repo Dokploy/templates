@@ -5,6 +5,7 @@ mongo_password = "${password:20}"
 
 [config]
 env = [
+  "main_domain=${main_domain}",
   "master_key=${master_key}",
   "mongo_password=${mongo_password}"
 ]

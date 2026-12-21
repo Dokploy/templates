@@ -1,0 +1,17 @@
+{
+  "id": "sourcebot",
+  "name": "Sourcebot",
+  "version": "4.0.1",
+  "description": "Self-hosted code search and codebase Q&A across GitHub, GitLab, Bitbucket and Gitea.",
+  "links": {
+    "github": "https://github.com/sourcebot-dev/sourcebot",
+    "website": "https://sourcebot.dev",
+    "docs": "https://docs.sourcebot.dev"
+  },
+  "logo": "sourcebot.svg",
+  "tags": [
+    "code-search",
+    "developer-tools",
+    "ai"
+  ]
+}

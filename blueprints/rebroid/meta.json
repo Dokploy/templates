@@ -1,0 +1,23 @@
+{
+  "id": "rebroid",
+  "name": "Rebroid",
+  "version": "v0.4.1",
+  "description": "Rebroid is a self-hosted Android workspace: run virtual Android devices in Docker, open a live screen in the browser, upload APKs, and automate taps/typing with workflows.",
+  "logo": "rebroid.png",
+  "links": {
+    "github": "https://github.com/maeek/rebroid",
+    "website": "",
+    "docs": "https://github.com/maeek/rebroid/blob/main/docs/deployment.md"
+  },
+  "tags": [
+    "android",
+    "emulator",
+    "automation",
+    "testing",
+    "mobile",
+    "docker"
+  ],
+  "newConfig": true,
+  "seoTitle": "Rebroid Docker Compose Setup",
+  "seoDescription": "Deploy Rebroid with Docker Compose on Dokploy - self-hosted Android devices in the browser with APK upload, live display, and workflow automation."
+}

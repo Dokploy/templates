@@ -1,0 +1,17 @@
+{
+  "id": "unmanic",
+  "name": "Unmanic",
+  "version": "0.4.1",
+  "description": "Library optimiser that transcodes and processes media files with configurable plugins.",
+  "links": {
+    "github": "https://github.com/Unmanic/unmanic",
+    "website": "https://unmanic.app",
+    "docs": "https://docs.unmanic.app"
+  },
+  "logo": "unmanic.png",
+  "tags": [
+    "media",
+    "transcoding",
+    "library"
+  ]
+}

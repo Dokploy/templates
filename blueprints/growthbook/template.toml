@@ -1,0 +1,24 @@
+[variables]
+main_domain = "${domain}"
+api_domain = "api-${domain}"
+db_password = "${password:20}"
+jwt_secret = "${base64:32}"
+encryption_key = "${base64:32}"
+
+[config]
+env = [
+  "db_password=${db_password}",
+  "jwt_secret=${jwt_secret}",
+  "encryption_key=${encryption_key}",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "growthbook"
+port = 3000
+host = "${main_domain}"
+
+[[config.domains]]
+serviceName = "growthbook"
+port = 3100
+host = "${api_domain}"

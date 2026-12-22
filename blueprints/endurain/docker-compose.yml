@@ -1,0 +1,60 @@
+services:
+  endurain-init:
+    image: busybox:1.37
+    command: ["sh", "-c", "mkdir -p /data /logs && chown -R 1000:1000 /data /logs"]
+    volumes:
+      - endurain-data:/data
+      - endurain-logs:/logs
+  endurain:
+    image: ghcr.io/endurain-project/endurain:v0.22.0
+    restart: unless-stopped
+    environment:
+      TZ: UTC
+      ENDURAIN_HOST: https://${main_domain}
+      BEHIND_PROXY: "true"
+      TRUSTED_PROXIES: "10.0.0.0/8,172.16.0.0/12,192.168.0.0/16"
+      DB_HOST: endurain-postgres
+      DB_PORT: "5432"
+      DB_USER: endurain
+      DB_PASSWORD: ${db_password}
+      DB_DATABASE: endurain
+      SECRET_KEY: ${secret_key}
+      FERNET_KEY: ${fernet_key}
+      ENVIRONMENT: production
+    volumes:
+      - endurain-data:/app/backend/data
+      - endurain-logs:/app/backend/logs
+    depends_on:
+      endurain-init:
+        condition: service_completed_successfully
+      endurain-postgres:
+        condition: service_healthy
+    expose:
+      - "8080"
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8080/',timeout=3).status<500 else 1)"]
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 40s
+  endurain-postgres:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: endurain
+      POSTGRES_USER: endurain
+      POSTGRES_PASSWORD: ${db_password}
+    volumes:
+      - endurain-postgres-data:/var/lib/postgresql
+    expose:
+      - "5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U endurain -d endurain"]
+      interval: 5s
+      timeout: 5s
+      retries: 18
+      start_period: 20s
+volumes:
+  endurain-data:
+  endurain-logs:
+  endurain-postgres-data:

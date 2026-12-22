@@ -1,0 +1,16 @@
+[variables]
+main_domain = "${domain}"
+admin_password = "${password:20}"
+secret_key = "${base64:32}"
+
+[config]
+env = [
+  "admin_password=${admin_password}",
+  "secret_key=${secret_key}",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "mlflow"
+port = 5000
+host = "${main_domain}"

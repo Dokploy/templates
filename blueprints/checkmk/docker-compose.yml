@@ -1,0 +1,51 @@
+services:
+  checkmk:
+    image: checkmk/check-mk-raw:2.4.0p42
+    restart: unless-stopped
+    environment:
+      CMK_SITE_ID: cmk
+      # Password of the cmkadmin user, applied when the site is created
+      # on first start. Generated per deployment (stack env admin_password).
+      CMK_PASSWORD: ${admin_password}
+      TZ: UTC
+    volumes:
+      - checkmk-sites:/omd/sites
+    tmpfs:
+      - /opt/omd/sites/cmk/tmp:uid=1000,gid=1000
+    expose:
+      - "5000"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS -o /dev/null http://127.0.0.1:5000/cmk/check_mk/login.py || wget -q -O /dev/null http://127.0.0.1:5000/cmk/check_mk/login.py"]
+      interval: 15s
+      timeout: 5s
+      retries: 30
+      start_period: 120s
+  checkmk-proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - checkmk
+    expose:
+      - "8080"
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        cat > /etc/caddy/Caddyfile <<'EOF'
+        :8080 {
+            reverse_proxy checkmk:5000 {
+                header_up X-Forwarded-Proto https
+                header_up X-Forwarded-Host {host}
+                header_up X-Forwarded-Port 443
+                header_down Location "^http://([^/]+)(.*)$$" "https://$$1$$2"
+            }
+        }
+        EOF
+        exec caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:2019/config/"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+volumes:
+  checkmk-sites:

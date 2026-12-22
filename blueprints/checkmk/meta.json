@@ -1,0 +1,16 @@
+{
+  "id": "checkmk",
+  "name": "Checkmk",
+  "version": "2.4.0p42",
+  "description": "Checkmk Raw infrastructure monitoring (single container, site cmk).",
+  "links": {
+    "github": "https://github.com/Checkmk/checkmk",
+    "website": "https://checkmk.com",
+    "docs": "https://docs.checkmk.com"
+  },
+  "logo": "checkmk.svg",
+  "tags": [
+    "monitoring",
+    "infrastructure"
+  ]
+}

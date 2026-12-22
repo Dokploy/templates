@@ -1,0 +1,18 @@
+{
+  "id": "mongonaut",
+  "name": "Mongonaut",
+  "version": "1.4.0",
+  "description": "Mongonaut is an open-source web interface for managing MongoDB databases. Self-host it on your own server with Dokploy, which deploys Mongonaut and MongoDB as a Docker Compose stack in a few clicks.",
+  "logo": "mongonaut.svg",
+  "links": {
+    "github": "https://github.com/withzu/mongonaut",
+    "website": "https://mongonaut.org",
+    "docs": "https://mongonaut.org/installation"
+  },
+  "tags": [
+    "database"
+  ],
+  "seoTitle": "Mongonaut Docker Compose Setup",
+  "seoDescription": "Web interface for managing MongoDB databases. Deploy Mongonaut with Docker Compose on Dokploy in minutes – free, open source, self-hosted.",
+  "newConfig": true
+}

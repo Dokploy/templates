@@ -1,0 +1,41 @@
+[variables]
+main_domain = "${domain}"
+mongo_password = "${password:32}"
+auth_secret = "${password:64}"
+static_password = "${password:24}"
+
+[config]
+mounts = []
+env = [
+    "MONGO_USER=mongonaut",
+    "MONGO_PASSWORD=${mongo_password}",
+    "MONGONAUT_EXTERNAL_URL=http://${main_domain}",
+    "MONGONAUT_READONLY=false",
+    "",
+    "# Authentication mode: ACCOUNT, STATIC_PASSWORD, OIDC or NONE (no login at all)",
+    "MONGONAUT_AUTH_MODE=ACCOUNT",
+    "MONGONAUT_AUTH_SECRET=${auth_secret}",
+    "MONGONAUT_SESSION_TTL=86400",
+    "",
+    "# Only for STATIC_PASSWORD: the shared password",
+    "MONGONAUT_AUTH_PASSWORD=${static_password}",
+    "",
+    "# Only for OIDC: issuer, client id and client secret are required",
+    "# Callback URL to register: MONGONAUT_EXTERNAL_URL followed by /api/auth/oidc/callback",
+    "MONGONAUT_OIDC_ISSUER=",
+    "MONGONAUT_OIDC_CLIENT_ID=",
+    "MONGONAUT_OIDC_CLIENT_SECRET=",
+    "MONGONAUT_OIDC_SCOPES=openid profile email",
+    "MONGONAUT_OIDC_REDIRECT_URL=",
+    "# Optional access rules, comma separated. Without any of them every user of the provider is admin",
+    "MONGONAUT_OIDC_ALLOWED_EMAILS=",
+    "MONGONAUT_OIDC_GROUP_CLAIM=groups",
+    "MONGONAUT_OIDC_ADMIN_GROUPS=",
+    "# JSON in one line, mapping group names to database and collection grants",
+    "MONGONAUT_OIDC_GROUP_GRANTS=",
+]
+
+[[config.domains]]
+serviceName = "mongonaut"
+port = 8081
+host = "${main_domain}"

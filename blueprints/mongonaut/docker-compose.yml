@@ -1,0 +1,44 @@
+services:
+  mongodb:
+    image: mongo:7.0.50
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_USER}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD}
+    volumes:
+      - mongodb_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+      start_period: 30s
+
+  mongonaut:
+    image: ghcr.io/withzu/mongonaut:1.4.0
+    restart: unless-stopped
+    environment:
+      MONGO_CONNECTION_URL: mongodb://${MONGO_USER}:${MONGO_PASSWORD}@mongodb:27017/?authSource=admin
+      MONGONAUT_EXTERNAL_URL: ${MONGONAUT_EXTERNAL_URL}
+      MONGONAUT_TRUSTED_PROXY_HOPS: 1
+      MONGONAUT_READONLY: ${MONGONAUT_READONLY}
+      MONGONAUT_AUTH_MODE: ${MONGONAUT_AUTH_MODE}
+      MONGONAUT_AUTH_SECRET: ${MONGONAUT_AUTH_SECRET}
+      MONGONAUT_SESSION_TTL: ${MONGONAUT_SESSION_TTL}
+      MONGONAUT_AUTH_PASSWORD: ${MONGONAUT_AUTH_PASSWORD}
+      MONGONAUT_OIDC_ISSUER: ${MONGONAUT_OIDC_ISSUER}
+      MONGONAUT_OIDC_CLIENT_ID: ${MONGONAUT_OIDC_CLIENT_ID}
+      MONGONAUT_OIDC_CLIENT_SECRET: ${MONGONAUT_OIDC_CLIENT_SECRET}
+      MONGONAUT_OIDC_SCOPES: ${MONGONAUT_OIDC_SCOPES:-openid profile email}
+      MONGONAUT_OIDC_REDIRECT_URL: ${MONGONAUT_OIDC_REDIRECT_URL}
+      MONGONAUT_OIDC_ALLOWED_EMAILS: ${MONGONAUT_OIDC_ALLOWED_EMAILS}
+      MONGONAUT_OIDC_GROUP_CLAIM: ${MONGONAUT_OIDC_GROUP_CLAIM}
+      MONGONAUT_OIDC_ADMIN_GROUPS: ${MONGONAUT_OIDC_ADMIN_GROUPS}
+      MONGONAUT_OIDC_GROUP_GRANTS: ${MONGONAUT_OIDC_GROUP_GRANTS}
+    depends_on:
+      mongodb:
+        condition: service_healthy
+
+volumes:
+  mongodb_data:
+    driver: local

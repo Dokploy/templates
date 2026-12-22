@@ -1,7 +1,7 @@
 {
   "id": "hodler",
   "name": "Hodler",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Self-hosted, Bitcoin-only portfolio tracker. One ledger for watch-only wallets, exchange history and manual trades, with profit and loss, yearly performance and the tax-free amount calculated on your own server.",
   "logo": "hodler.svg",
   "links": {

@@ -14,5 +14,5 @@ DB_PASSWORD = "${password:32}"
 JWT_SECRET_KEY = "${password:64}"
 API_KEY_ENCRYPTION_KEY = "${password:64}"
 # Any Esplora-compatible API; point it at your own mempool/Esplora for privacy.
-BITCOIN_BLOCKSTREAM_URL = "https://blockstream.info/api"
+BITCOIN_ESPLORA_URL = "https://mempool.space/api"
 MARKET_FEEDS_ENABLED = "true"

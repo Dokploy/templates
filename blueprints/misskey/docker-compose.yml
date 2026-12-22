@@ -1,0 +1,68 @@
+services:
+  misskey:
+    image: misskey/misskey:2026.12.0
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+    volumes:
+      # Dokploy file mount (see template.toml [[config.mounts]]): default.yml
+      # with the instance URL (immutable after first start), database/Redis
+      # settings and the generated setupPassword for the first admin account.
+      - ../files/default.yml:/misskey/.config/default.yml:ro
+      - misskey-files:/misskey/files
+    depends_on:
+      misskey-init:
+        condition: service_completed_successfully
+      misskey-postgres:
+        condition: service_healthy
+      misskey-redis:
+        condition: service_healthy
+    expose:
+      - "3000"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 30
+      start_period: 120s
+  misskey-init:
+    image: busybox:1.37
+    volumes:
+      - misskey-files:/misskey/files
+    entrypoint: ["/bin/sh", "-c", "chown -R 991:991 /misskey/files"]
+  misskey-postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: misskey
+      POSTGRES_USER: misskey
+      POSTGRES_PASSWORD: ${db_password}
+    shm_size: 256mb
+    volumes:
+      - misskey-postgres-data:/var/lib/postgresql/data
+    expose:
+      - "5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U misskey -d misskey"]
+      interval: 5s
+      timeout: 5s
+      retries: 18
+      start_period: 20s
+  misskey-redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - misskey-redis-data:/data
+    expose:
+      - "6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+volumes:
+  misskey-files:
+  misskey-postgres-data:
+  misskey-redis-data:

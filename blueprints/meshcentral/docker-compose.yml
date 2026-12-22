@@ -1,0 +1,63 @@
+services:
+  meshcentral:
+    image: ghcr.io/ylianst/meshcentral:1.3.2
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      DYNAMIC_CONFIG: 'true'
+      HOSTNAME: ${main_domain}
+      PORT: '443'
+      REDIR_PORT: '8080'
+      ALLOW_NEW_ACCOUNTS: 'false'
+      ALLOW_PLUGINS: 'false'
+      WEBRTC: 'false'
+      IFRAME: 'false'
+      REVERSE_PROXY: ${main_domain}
+      REVERSE_PROXY_TLS_PORT: '443'
+      TLS_OFFLOAD: 0.0.0.0/0
+      TRUSTED_PROXY: all
+      REGEN_SESSIONKEY: 'true'
+    volumes:
+    - meshcentral-data:/opt/meshcentral/meshcentral-data
+    - meshcentral-files:/opt/meshcentral/meshcentral-files
+    - meshcentral-backups:/opt/meshcentral/meshcentral-backups
+    expose:
+    - '443'
+    healthcheck:
+      test:
+      - CMD
+      - node
+      - -e
+      - require('http').get({host:'127.0.0.1',port:443,path:'/',headers:{Host:'${main_domain}'}},r=>process.exit(r.statusCode<500?0:1)).on('error',()=>process.exit(1))
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 30s
+  meshcentral-proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+    - meshcentral
+    expose:
+    - '8080'
+    entrypoint:
+    - /bin/sh
+    - -c
+    command:
+    - "cat > /etc/caddy/Caddyfile <<'EOF'\n:8080 {\n    reverse_proxy meshcentral:443 {\n        header_up X-Forwarded-Proto https\n        header_up X-Forwarded-Host {host}\n        header_up X-Forwarded-Port 443\n    }\n}\nEOF\nexec caddy run --config /etc/caddy/Caddyfile --adapter caddyfile\n"
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -q
+      - -O
+      - /dev/null
+      - http://127.0.0.1:2019/config/
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+volumes:
+  meshcentral-data: null
+  meshcentral-files: null
+  meshcentral-backups: null

@@ -1,0 +1,17 @@
+{
+  "id": "endurain",
+  "name": "Endurain",
+  "version": "0.22.0",
+  "description": "Self-hosted fitness tracking service for activities, routes and training data with Strava and Garmin integration.",
+  "links": {
+    "github": "https://github.com/endurain-project/endurain",
+    "website": "https://endurain.com",
+    "docs": "https://docs.endurain.com"
+  },
+  "logo": "endurain.svg",
+  "tags": [
+    "fitness",
+    "health",
+    "activity-tracking"
+  ]
+}

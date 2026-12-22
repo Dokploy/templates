@@ -1,7 +1,7 @@
 {
   "id": "bottlecrm",
   "name": "BottleCRM",
-  "version": "1.45.0",
+  "version": "1.45.2",
   "description": "BottleCRM is an open-source CRM with leads, deals, tickets, invoices and a mobile app. It keeps each organization's data apart with PostgreSQL row-level security.",
   "logo": "bottlecrm.png",
   "links": {

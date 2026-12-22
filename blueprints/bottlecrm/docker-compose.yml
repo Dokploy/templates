@@ -1,5 +1,5 @@
 x-backend: &backend
-  image: ghcr.io/django-crm/bottlecrm-backend:1.45.0
+  image: ghcr.io/django-crm/bottlecrm-backend:1.45.2
   restart: unless-stopped
   environment:
     DEBUG: "False"
@@ -32,7 +32,7 @@ x-backend: &backend
 
 services:
   bottlecrm:
-    image: ghcr.io/django-crm/bottlecrm-frontend:1.45.0
+    image: ghcr.io/django-crm/bottlecrm-frontend:1.45.2
     restart: unless-stopped
     environment:
       PUBLIC_DJANGO_API_URL: http://bottlecrm-api:8000

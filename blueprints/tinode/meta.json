@@ -1,0 +1,17 @@
+{
+  "id": "tinode",
+  "name": "Tinode",
+  "version": "0.25.3",
+  "description": "Instant-messaging server with a bundled web app, backed by PostgreSQL.",
+  "links": {
+    "github": "https://github.com/tinode/chat",
+    "website": "https://tinode.co",
+    "docs": "https://github.com/tinode/chat/blob/master/INSTALL.md"
+  },
+  "logo": "tinode.png",
+  "tags": [
+    "chat",
+    "messaging",
+    "websocket"
+  ]
+}

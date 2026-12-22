@@ -1,0 +1,17 @@
+{
+  "id": "rstudio",
+  "name": "RStudio",
+  "version": "4.6.2",
+  "description": "RStudio Server (Rocker image, R 4.6.2) with a persistent home volume.",
+  "links": {
+    "github": "https://github.com/rocker-org/rocker-versioned2",
+    "website": "https://rocker-project.org",
+    "docs": "https://docs.posit.co/ide/server-pro/"
+  },
+  "logo": "rstudio.svg",
+  "tags": [
+    "r",
+    "ide",
+    "data-science"
+  ]
+}

@@ -1,0 +1,40 @@
+[variables]
+main_domain = "${domain}"
+db_password = "${password:20}"
+setup_password = "${password:20}"
+
+[config]
+env = [
+  "db_password=${db_password}",
+  "setup_password=${setup_password}",
+]
+
+[[config.domains]]
+serviceName = "misskey"
+port = 3000
+host = "${main_domain}"
+
+[[config.mounts]]
+filePath = "default.yml"
+content = """
+# Misskey instance URL. This is baked into every ActivityPub ID and
+# CANNOT be changed after the instance has started.
+url: https://${main_domain}/
+port: 3000
+trustProxy: true
+db:
+  host: misskey-postgres
+  port: 5432
+  db: misskey
+  user: misskey
+  pass: ${db_password}
+redis:
+  host: misskey-redis
+  port: 6379
+fulltextSearch:
+  provider: sqlLike
+id: 'aidx'
+# Generated password required to create the first (admin) account.
+# It is also in the stack environment as setup_password.
+setupPassword: ${setup_password}
+"""

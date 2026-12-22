@@ -1,0 +1,82 @@
+services:
+  prestashop:
+    image: prestashop/prestashop:9.2.1-apache
+    restart: unless-stopped
+    environment:
+      DB_SERVER: prestashop-mariadb
+      DB_PORT: "3306"
+      DB_NAME: prestashop
+      DB_USER: prestashop
+      DB_PASSWD: ${db_password}
+      PS_INSTALL_AUTO: "1"
+      PS_DOMAIN: ${main_domain}
+      PS_ENABLE_SSL: "1"
+      # Trust Dokploy/Caddy proxy headers (private ranges) or the back
+      # office throws "Infinite redirection detected" behind HTTPS proxy.
+      PS_TRUSTED_PROXIES: "127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16"
+      PS_LANGUAGE: en
+      PS_COUNTRY: US
+      PS_DEV_MODE: "0"
+      ADMIN_MAIL: admin@example.com
+      ADMIN_PASSWD: ${admin_password}
+    volumes:
+      - prestashop-data:/var/www/html
+    depends_on:
+      prestashop-mariadb:
+        condition: service_healthy
+    expose:
+      - "80"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -s -o /dev/null http://127.0.0.1/ || wget -q -O /dev/null http://127.0.0.1/"]
+      interval: 15s
+      timeout: 5s
+      retries: 40
+      start_period: 180s
+  prestashop-mariadb:
+    image: mariadb:11.8
+    restart: unless-stopped
+    command: ["mariadbd", "--character-set-server=utf8mb4"]
+    environment:
+      MARIADB_ROOT_PASSWORD: ${db_root_password}
+      MARIADB_DATABASE: prestashop
+      MARIADB_USER: prestashop
+      MARIADB_PASSWORD: ${db_password}
+    volumes:
+      - prestashop-mariadb-data:/var/lib/mysql
+    expose:
+      - "3306"
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+      start_period: 30s
+  prestashop-proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - prestashop
+    expose:
+      - "8080"
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        cat > /etc/caddy/Caddyfile <<'EOF'
+        :8080 {
+            reverse_proxy prestashop:80 {
+                header_up X-Forwarded-Proto https
+                header_up X-Forwarded-Host {host}
+                header_up X-Forwarded-Port 443
+            }
+        }
+        EOF
+        exec caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:2019/config/"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+volumes:
+  prestashop-data:
+  prestashop-mariadb-data:

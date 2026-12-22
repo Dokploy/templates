@@ -1,0 +1,18 @@
+[variables]
+main_domain = "${domain}"
+db_password = "${password:20}"
+db_root_password = "${password:20}"
+admin_password = "${password:20}"
+
+[config]
+env = [
+  "db_password=${db_password}",
+  "db_root_password=${db_root_password}",
+  "admin_password=${admin_password}",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "prestashop-proxy"
+port = 8080
+host = "${main_domain}"

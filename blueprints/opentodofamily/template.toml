@@ -1,0 +1,17 @@
+# Written by scripts/deploy.mjs.
+[variables]
+main_domain = "${domain}"
+setup_code = "${password:24}"
+
+[config]
+mounts = []
+
+[[config.domains]]
+serviceName = "opentodofamily"
+port = 8080
+host = "${main_domain}"
+
+[config.env]
+OTF_SETUP_CODE = "${setup_code}"
+OTF_PUBLIC_URL = ""
+TZ = "UTC"

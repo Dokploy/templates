@@ -1,0 +1,49 @@
+services:
+  rstudio:
+    image: rocker/rstudio:4.6.2
+    restart: unless-stopped
+    environment:
+      # Login user rstudio; password generated per deployment
+      # (stack env admin_password).
+      USER: rstudio
+      PASSWORD: ${admin_password}
+      ROOT: "false"
+    volumes:
+      - rstudio-home:/home/rstudio
+    expose:
+      - "8787"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS -o /dev/null http://127.0.0.1:8787/ || wget -q -O /dev/null http://127.0.0.1:8787/"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 60s
+  rstudio-proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - rstudio
+    expose:
+      - "8080"
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        cat > /etc/caddy/Caddyfile <<'EOF'
+        :8080 {
+            reverse_proxy rstudio:8787 {
+                header_up X-Forwarded-Proto https
+                header_up X-Forwarded-Host {host}
+                header_up X-Forwarded-Port 443
+                header_down Location "^http://([^/]+)(.*)$$" "https://$$1$$2"
+            }
+        }
+        EOF
+        exec caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:2019/config/"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+volumes:
+  rstudio-home:

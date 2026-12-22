@@ -1,0 +1,16 @@
+[variables]
+main_domain = "${domain}"
+db_password = "${password:20}"
+secret_key = "${base64:48}"
+
+[config]
+env = [
+  "db_password=${db_password}",
+  "secret_key=${secret_key}",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "mathesar-proxy"
+port = 8080
+host = "${main_domain}"

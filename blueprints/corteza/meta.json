@@ -1,0 +1,17 @@
+{
+  "id": "corteza",
+  "name": "Corteza",
+  "version": "2026.9",
+  "description": "Low-code platform for records-based business applications, with PostgreSQL.",
+  "links": {
+    "github": "https://github.com/cortezaproject/corteza",
+    "website": "https://cortezaproject.org",
+    "docs": "https://docs.cortezaproject.org"
+  },
+  "logo": "corteza.png",
+  "tags": [
+    "low-code",
+    "crm",
+    "platform"
+  ]
+}

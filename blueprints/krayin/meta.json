@@ -1,0 +1,17 @@
+{
+  "id": "krayin",
+  "name": "Krayin CRM",
+  "version": "2.2.0",
+  "description": "Open-source Laravel CRM for leads, contacts, organisations, quotes and sales pipelines.",
+  "links": {
+    "github": "https://github.com/krayin/laravel-crm",
+    "website": "https://krayincrm.com",
+    "docs": "https://devdocs.krayincrm.com"
+  },
+  "logo": "krayin.svg",
+  "tags": [
+    "crm",
+    "laravel",
+    "sales"
+  ]
+}

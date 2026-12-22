@@ -1,0 +1,118 @@
+services:
+  krayin:
+    image: webkul/krayin:2.2.0
+    restart: unless-stopped
+    environment:
+      APP_NAME: Krayin CRM
+      APP_ENV: production
+      APP_DEBUG: 'false'
+      APP_URL: https://${main_domain}
+      APP_KEY: ${app_key}
+      DB_CONNECTION: mysql
+      DB_HOST: krayin-mysql
+      DB_PORT: '3306'
+      DB_DATABASE: krayin
+      DB_USERNAME: krayin
+      DB_PASSWORD: ${db_password}
+      MYSQL_AUTOSTART: 'false'
+      TRUSTED_PROXIES: '*'
+      CACHE_DRIVER: file
+      CACHE_STORE: file
+      SESSION_DRIVER: file
+      QUEUE_CONNECTION: database
+      MAIL_MAILER: log
+      APP_FORCE_HTTPS: 'true'
+      FORCE_HTTPS: 'true'
+    depends_on:
+      krayin-init:
+        condition: service_completed_successfully
+      krayin-mysql:
+        condition: service_healthy
+    expose:
+    - '80'
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - 'curl -s -o /dev/null -H ''Host: ${main_domain}'' http://127.0.0.1/admin/login'
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 60s
+  krayin-proxy:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    depends_on:
+    - krayin
+    expose:
+    - '8080'
+    entrypoint:
+    - /bin/sh
+    - -c
+    command:
+    - "cat > /etc/nginx/conf.d/default.conf <<'EOF'\nserver {\n    listen 8080;\n    client_max_body_size 64m;\n    location / {\n        proxy_pass http://krayin:80;\n        proxy_set_header Host $$host;\n        proxy_set_header X-Real-IP $$remote_addr;\n        proxy_set_header X-Forwarded-For $$proxy_add_x_forwarded_for;\n        proxy_set_header X-Forwarded-Proto https;\n        proxy_set_header X-Forwarded-Host $$host;\n        proxy_set_header X-Forwarded-Port 443;\n        proxy_set_header Accept-Encoding \"\";\n        proxy_redirect http:// https://;\n        sub_filter 'http://$$host' 'https://$$host';\n        sub_filter_once off;\n        sub_filter_types text/html;\n    }\n}\nEOF\nexec nginx -g 'daemon off;'\n"
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - 'wget -q -O /dev/null --header="Host: ${main_domain}" http://127.0.0.1:8080/admin/login'
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 15s
+  krayin-mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${db_root_password}
+      MYSQL_DATABASE: krayin
+      MYSQL_USER: krayin
+      MYSQL_PASSWORD: ${db_password}
+    volumes:
+    - krayin-mysql-data:/var/lib/mysql
+    expose:
+    - '3306'
+    healthcheck:
+      test:
+      - CMD
+      - mysqladmin
+      - ping
+      - -h
+      - localhost
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 30s
+  krayin-init:
+    image: webkul/krayin:2.2.0
+    environment:
+      APP_NAME: Krayin CRM
+      APP_ENV: production
+      APP_DEBUG: 'false'
+      APP_URL: https://${main_domain}
+      APP_KEY: ${app_key}
+      DB_CONNECTION: mysql
+      DB_HOST: krayin-mysql
+      DB_PORT: '3306'
+      DB_DATABASE: krayin
+      DB_USERNAME: krayin
+      DB_PASSWORD: ${db_password}
+      MYSQL_AUTOSTART: 'false'
+      TRUSTED_PROXIES: '*'
+      CACHE_DRIVER: file
+      CACHE_STORE: file
+      SESSION_DRIVER: file
+      QUEUE_CONNECTION: database
+      MAIL_MAILER: log
+      APP_FORCE_HTTPS: 'true'
+      FORCE_HTTPS: 'true'
+    depends_on:
+      krayin-mysql:
+        condition: service_healthy
+    entrypoint:
+    - /bin/sh
+    - -c
+    command:
+    - 'for d in /var/www/krayin /var/www/html /var/www/html/krayin /app /var/www; do if [ -f "$$d/artisan" ]; then cd "$$d"; break; fi; done; echo "app dir: $$(pwd)"; ls artisan; php artisan migrate --force && php artisan db:seed --force
+
+      '
+volumes:
+  krayin-mysql-data: null

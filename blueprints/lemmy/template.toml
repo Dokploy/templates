@@ -1,0 +1,48 @@
+[variables]
+main_domain = "${domain}"
+db_password = "${password:20}"
+pictrs_api_key = "${password:32}"
+admin_password = "${password:20}"
+
+[config]
+env = [
+  "db_password=${db_password}",
+  "pictrs_api_key=${pictrs_api_key}",
+  "admin_password=${admin_password}",
+]
+
+[[config.domains]]
+serviceName = "lemmy-proxy"
+port = 8080
+host = "${main_domain}"
+
+[[config.mounts]]
+filePath = "lemmy.hjson"
+content = """
+{
+  database: {
+    host: "lemmy-postgres"
+    port: 5432
+    database: "lemmy"
+    user: "lemmy"
+    password: "${db_password}"
+    pool_size: 10
+  }
+  hostname: "${main_domain}"
+  bind: "0.0.0.0"
+  port: 8536
+  tls_enabled: true
+  pictrs: {
+    url: "http://lemmy-pictrs:8080/"
+    api_key: "${pictrs_api_key}"
+  }
+  federation: {
+    enabled: true
+  }
+  setup: {
+    admin_username: "admin"
+    admin_password: "${admin_password}"
+    site_name: "Lemmy"
+  }
+}
+"""

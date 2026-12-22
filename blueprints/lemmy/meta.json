@@ -1,0 +1,17 @@
+{
+  "id": "lemmy",
+  "name": "Lemmy",
+  "version": "0.19.21",
+  "description": "Federated link aggregator and forum for the Fediverse, with the web UI, pict-rs image hosting and PostgreSQL.",
+  "links": {
+    "github": "https://github.com/LemmyNet/lemmy",
+    "website": "https://join-lemmy.org",
+    "docs": "https://join-lemmy.org/docs"
+  },
+  "logo": "lemmy.svg",
+  "tags": [
+    "fediverse",
+    "forum",
+    "social"
+  ]
+}

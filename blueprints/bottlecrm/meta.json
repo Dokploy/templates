@@ -1,0 +1,13 @@
+{
+  "id": "bottlecrm",
+  "name": "BottleCRM",
+  "version": "1.45.0",
+  "description": "BottleCRM is an open-source CRM with leads, deals, tickets, invoices and a mobile app. It keeps each organization's data apart with PostgreSQL row-level security.",
+  "logo": "bottlecrm.png",
+  "links": {
+    "github": "https://github.com/django-crm/Django-CRM",
+    "website": "https://bottlecrm.io",
+    "docs": "https://github.com/django-crm/Django-CRM/tree/master/docs"
+  },
+  "tags": ["crm", "sales", "business"]
+}

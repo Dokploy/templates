@@ -1,0 +1,17 @@
+{
+  "id": "dependency-track",
+  "name": "Dependency-Track",
+  "version": "5.2.3",
+  "description": "OWASP Dependency-Track SBOM / software composition analysis platform with PostgreSQL.",
+  "links": {
+    "github": "https://github.com/DependencyTrack/dependency-track",
+    "website": "https://dependencytrack.org",
+    "docs": "https://docs.dependencytrack.org"
+  },
+  "logo": "dependency-track.svg",
+  "tags": [
+    "sbom",
+    "security",
+    "sca"
+  ]
+}

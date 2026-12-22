@@ -1,0 +1,91 @@
+services:
+  dependency-track-apiserver:
+    image: ghcr.io/dependencytrack/apiserver:5.2.3
+    restart: unless-stopped
+    environment:
+      DT_DATASOURCE_URL: jdbc:postgresql://dependency-track-postgres:5432/dtrack
+      DT_DATASOURCE_USERNAME: dtrack
+      DT_DATASOURCE_PASSWORD: ${db_password}
+    deploy:
+      resources:
+        limits:
+          memory: 2g
+    volumes:
+      - dependency-track-data:/data
+    depends_on:
+      dependency-track-postgres:
+        condition: service_healthy
+    expose:
+      - "8080"
+  dependency-track-frontend:
+    image: ghcr.io/dependencytrack/frontend:5.2.3
+    restart: unless-stopped
+    environment:
+      # Empty = relative API calls on the same domain; the Caddy sidecar
+      # routes /api/* to the API server, so one domain serves UI + API.
+      API_BASE_URL: ""
+    expose:
+      - "8080"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/ || curl -fsS -o /dev/null http://127.0.0.1:8080/"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+  dependency-track-proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - dependency-track-frontend
+      - dependency-track-apiserver
+    expose:
+      - "8080"
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        cat > /etc/caddy/Caddyfile <<'EOF'
+        :8080 {
+            handle /api/* {
+                reverse_proxy dependency-track-apiserver:8080 {
+                    header_up X-Forwarded-Proto https
+                    header_up X-Forwarded-Host {host}
+                    header_up X-Forwarded-Port 443
+                }
+            }
+            handle {
+                reverse_proxy dependency-track-frontend:8080 {
+                    header_up X-Forwarded-Proto https
+                    header_up X-Forwarded-Host {host}
+                    header_up X-Forwarded-Port 443
+                }
+            }
+        }
+        EOF
+        exec caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:2019/config/"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+  dependency-track-postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: dtrack
+      POSTGRES_USER: dtrack
+      POSTGRES_PASSWORD: ${db_password}
+    shm_size: 256mb
+    volumes:
+      - dependency-track-postgres-data:/var/lib/postgresql/data
+    expose:
+      - "5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dtrack -d dtrack"]
+      interval: 5s
+      timeout: 5s
+      retries: 18
+      start_period: 20s
+volumes:
+  dependency-track-data:
+  dependency-track-postgres-data:

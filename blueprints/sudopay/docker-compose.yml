@@ -1,0 +1,16 @@
+services:
+  sudopay:
+    image: ghcr.io/foundervoskres/sudopay:1.3.1
+    restart: unless-stopped
+    expose:
+      - 8080
+    environment:
+      SUDOPAY_PUBLIC_URL: ${SUDOPAY_PUBLIC_URL}
+      SUDOPAY_SETUP_CODE: ${SUDOPAY_SETUP_CODE}
+      # Dokploy's Traefik is in front: the real client IP, and Secure cookies on HTTPS
+      SUDOPAY_TRUST_PROXY: "1"
+    volumes:
+      - sudopay-data:/data
+
+volumes:
+  sudopay-data:

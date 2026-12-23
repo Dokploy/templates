@@ -1,6 +1,6 @@
 services:
   psitransfer:
-    image: ghcr.io/psi-4ward/psitransfer:v2.4.6
+    image: ghcr.io/psi-4ward/psitransfer:v2.4.8
     restart: unless-stopped
     expose:
       - "3000"

@@ -1,6 +1,6 @@
 services:
   semaphore:
-    image: semaphoreui/semaphore:v2.20.23
+    image: semaphoreui/semaphore:v2.20.26
     restart: unless-stopped
     expose:
       - "3000"

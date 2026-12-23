@@ -4,7 +4,7 @@ auth_secret = "${password:64}"
 
 [config]
 env = [
-  "AUTH_SECRET=<redacted>",
+  "AUTH_SECRET=${auth_secret}",
   "SERVER_BASE_URL=https://${main_domain}",
 ]
 mounts = []

@@ -7,7 +7,7 @@ services:
       PGID: "1000"
       TZ: ${TZ}
       # Web UI login password for user "abc" — Dokploy generates it at deploy time (see the PASSWORD variable in this template's environment in Dokploy).
-      PASSWORD: <redacted>
+      PASSWORD: ${PASSWORD}
     volumes:
       - libreoffice-config:/config
     expose:

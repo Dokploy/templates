@@ -1,6 +1,6 @@
 services:
   wizarr:
-    image: ghcr.io/wizarrrr/wizarr:v2026.12.0
+    image: ghcr.io/wizarrrr/wizarr:v2026.12.2
     restart: unless-stopped
     expose:
       - "5690"

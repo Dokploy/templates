@@ -1,6 +1,6 @@
 services:
   rclone:
-    image: rclone/rclone:1.76.0
+    image: rclone/rclone:1.76.1
     restart: unless-stopped
     expose:
       - "5572"

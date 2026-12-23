@@ -1,7 +1,7 @@
 {
   "id": "homer",
   "name": "Homer",
-  "version": "26.12.1",
+  "version": "26.12.3",
   "description": "Homer is a very simple static homepage for your server - a dead-simple, fast dashboard for all your services, configured with a single YAML file and searchable from the keyboard.",
   "logo": "homer.png",
   "links": {

@@ -15,7 +15,7 @@ services:
       timeout: 5s
       retries: 10
   invoiceplane:
-    image: mhzawadi/invoiceplane:1.7.2.6
+    image: mhzawadi/invoiceplane:1.7.2.7
     restart: unless-stopped
     expose:
       - "80"

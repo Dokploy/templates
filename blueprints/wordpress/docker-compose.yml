@@ -5,21 +5,21 @@ services:
     # server's public IP. Loopback requests (REST API, WP-Cron, Site Health)
     # otherwise depend on hairpin NAT, which times out on many hosts
     # (cURL error 28). See https://github.com/Dokploy/templates/issues/128
+    # Keep checking, because Traefik can get a new IP when it is recreated.
     command:
       - bash
       - -c
       - |
         if [ -n "$$WP_DOMAIN" ]; then
-          (
-            for i in $$(seq 1 60); do
-              TRAEFIK_IP="$$(getent hosts dokploy-traefik | awk '{print $$1; exit}')"
-              if [ -n "$$TRAEFIK_IP" ]; then
-                grep -q "[[:space:]]$$WP_DOMAIN\$$" /etc/hosts || echo "$$TRAEFIK_IP $$WP_DOMAIN" >> /etc/hosts
-                break
-              fi
-              sleep 2
-            done
-          ) &
+          while true; do
+            TRAEFIK_IP="$$(getent hosts dokploy-traefik | awk '{print $$1; exit}')"
+            if [ -n "$$TRAEFIK_IP" ] && ! grep -qxF "$$TRAEFIK_IP $$WP_DOMAIN" /etc/hosts; then
+              # /etc/hosts is a bind mount, so rewrite it in place
+              HOSTS="$$(grep -v "[[:space:]]$$WP_DOMAIN\$$" /etc/hosts)"
+              printf '%s\n' "$$HOSTS" "$$TRAEFIK_IP $$WP_DOMAIN" > /etc/hosts
+            fi
+            sleep 5
+          done &
         fi
         exec docker-entrypoint.sh apache2-foreground
     volumes:

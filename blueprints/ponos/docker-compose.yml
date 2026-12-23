@@ -1,6 +1,6 @@
 services:
   ponos:
-    image: ghcr.io/hermez-agency/ponos:0.2.0
+    image: ghcr.io/hermez-agency/ponos:1.0.1
     restart: unless-stopped
     # The image's own user, said again so that nothing runs it as root: Claude
     # Code refuses bypassPermissions to root.
@@ -17,7 +17,6 @@ services:
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
       OPENROUTER_API_KEY: ${OPENROUTER_API_KEY}
       GH_TOKEN: ${GH_TOKEN}
-      PONOS_NOTION_TOKEN: ${PONOS_NOTION_TOKEN}
       PONOS_TELEGRAM_TOKEN: ${PONOS_TELEGRAM_TOKEN}
       PONOS_SLACK_TOKEN: ${PONOS_SLACK_TOKEN}
     volumes:

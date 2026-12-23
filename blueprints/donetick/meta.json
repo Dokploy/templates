@@ -2,7 +2,7 @@
   "description": "A chore and task manager for households with recurring tasks and points.",
   "id": "donetick",
   "links": {
-    "docs": "",
+    "docs": "https://docs.donetick.com",
     "github": "https://github.com/donetick/donetick",
     "website": "https://donetick.com"
   },

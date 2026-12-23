@@ -4,7 +4,7 @@
   "links": {
     "docs": "https://flower.readthedocs.io",
     "github": "https://github.com/mher/flower",
-    "website": ""
+    "website": "https://flower.readthedocs.io"
   },
   "logo": "flower.svg",
   "name": "Flower",

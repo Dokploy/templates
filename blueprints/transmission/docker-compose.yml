@@ -1,6 +1,6 @@
 services:
   transmission:
-    image: linuxserver/transmission:4.0.6
+    image: linuxserver/transmission:4.1.5
     restart: unless-stopped
     expose:
       - "9091"

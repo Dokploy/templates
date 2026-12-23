@@ -1,7 +1,7 @@
 {
   "id": "wealthfolio",
   "name": "Wealthfolio",
-  "version": "3.13.1",
+  "version": "3.14.1",
   "description": "Private investment, net-worth and spending tracker with a self-hosted web app.",
   "links": {
     "github": "https://github.com/wealthfolio/wealthfolio",

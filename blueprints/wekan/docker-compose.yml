@@ -1,6 +1,6 @@
 services:
   wekan:
-    image: ghcr.io/wekan/wekan:v13.64
+    image: ghcr.io/wekan/wekan:v13.79
     restart: unless-stopped
     depends_on:
       wekan-mongo:

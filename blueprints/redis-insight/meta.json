@@ -6,7 +6,7 @@
   "logo": "redis-insight.svg",
   "links": {
     "docs": "https://redis.io/insight/",
-    "github": "https://github.com/RedisInsight/RedisInsight",
+    "github": "https://github.com/redis/RedisInsight",
     "website": "https://redis.io/insight/"
   },
   "tags": ["redis", "database", "monitoring", "gui"]

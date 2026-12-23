@@ -1,0 +1,33 @@
+services:
+  redix:
+    build:
+      context: "https://github.com/redixhq/redix.git#e4e5405fd43b4d65fb2df1a2afb5eaa5b00d8aec"
+    restart: unless-stopped
+    expose:
+      - "6380"
+    environment:
+      REDISCLI_AUTH: ${REDIX_PASSWORD:?Set REDIX_PASSWORD}
+    command:
+      - --port
+      - "6380"
+      - --bind
+      - 0.0.0.0
+      - --dir
+      - /data
+      - --shards
+      - "4"
+      - --journal
+      - /data/data.rrj
+      - --requirepass
+      - ${REDIX_PASSWORD:?Set REDIX_PASSWORD}
+    volumes:
+      - redix-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -h 127.0.0.1 -p 6380 PING | grep -qx PONG"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+
+volumes:
+  redix-data: {}

@@ -5,7 +5,7 @@ admin_password = "${password:24}"
 [config]
 env = [
   "MICROBIN_AUTH_USERNAME=admin",
-  "MICROBIN_AUTH_PASSWORD=<redacted>",
+  "MICROBIN_AUTH_PASSWORD=${admin_password}",
 ]
 mounts = []
 

@@ -1,6 +1,6 @@
 services:
   lychee:
-    image: ghcr.io/lycheeorg/lychee:v7.13.1
+    image: ghcr.io/lycheeorg/lychee:v7.13.2
     restart: unless-stopped
     depends_on:
       lychee-mariadb:
@@ -29,7 +29,7 @@ services:
       - lychee-logs:/app/storage/logs
       - lychee-tmp:/app/storage/tmp
   lychee-worker:
-    image: ghcr.io/lycheeorg/lychee:v7.13.1
+    image: ghcr.io/lycheeorg/lychee:v7.13.2
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "true"]

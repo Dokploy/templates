@@ -1,6 +1,6 @@
 services:
   moodle:
-    image: erseco/alpine-moodle:5.3
+    image: erseco/alpine-moodle:5.3.2
     restart: unless-stopped
     depends_on:
       - db

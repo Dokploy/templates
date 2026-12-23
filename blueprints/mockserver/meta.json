@@ -1,7 +1,7 @@
 {
   "id": "mockserver",
   "name": "MockServer",
-  "version": "9.4.0",
+  "version": "9.4.1",
   "description": "HTTP mock server and proxy for testing APIs, with a live dashboard of requests and expectations.",
   "links": {
     "github": "https://github.com/mock-server/mockserver",

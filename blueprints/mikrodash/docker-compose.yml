@@ -1,6 +1,6 @@
 services:
   mikrodash:
-    image: ghcr.io/secops-7/mikrodash:0.9.4
+    image: ghcr.io/secops-7/mikrodash:0.9.5
     restart: unless-stopped
     expose:
       - "3081"

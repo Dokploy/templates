@@ -1,6 +1,6 @@
 services:
   mockserver:
-    image: mockserver/mockserver:9.4.0
+    image: mockserver/mockserver:9.4.1
     restart: unless-stopped
     expose:
       - "1080"

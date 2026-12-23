@@ -1,6 +1,6 @@
 services:
   siyuan:
-    image: b3log/siyuan:v3.8.12
+    image: b3log/siyuan:v3.9.0
     restart: unless-stopped
     command: serve --workspace=/siyuan/workspace/ --accessAuthCode=${ACCESS_AUTH_CODE}
     environment:

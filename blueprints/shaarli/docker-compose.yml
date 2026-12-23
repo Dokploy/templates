@@ -1,6 +1,6 @@
 services:
   shaarli:
-    image: shaarli/shaarli:v0.16.11
+    image: shaarli/shaarli:v0.17.0
     restart: unless-stopped
     expose:
       - "80"

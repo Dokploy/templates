@@ -1,7 +1,7 @@
 {
   "id": "mcp-inspector",
   "name": "MCP Inspector",
-  "version": "2.18.0",
+  "version": "2.20.0",
   "description": "Visual testing tool for Model Context Protocol servers, with a web UI to inspect tools, resources and prompts.",
   "links": {
     "github": "https://github.com/modelcontextprotocol/inspector",

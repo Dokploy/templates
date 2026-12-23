@@ -1,6 +1,6 @@
 services:
   newapi:
-    image: calciumion/new-api:v0.9.3.0
+    image: calciumion/new-api:v0.13.2
     restart: unless-stopped
     expose:
       - "3000"

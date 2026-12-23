@@ -1,6 +1,6 @@
 services:
   pgbackweb:
-    image: eduardolat/pgbackweb:0.5.2
+    image: eduardolat/pgbackweb:0.6.2
     restart: unless-stopped
     depends_on:
       postgres:

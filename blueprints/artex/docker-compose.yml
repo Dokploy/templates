@@ -1,6 +1,6 @@
 services:
   artex:
-    image: ghcr.io/baarai/artex:0.7.1
+    image: ghcr.io/baarai/artex:0.7.2
     restart: unless-stopped
     security_opt:
       - "no-new-privileges:true"
@@ -26,7 +26,7 @@ services:
       - artex_data:/app/data
       - artex_keys:/app/keys
   artex-runner:
-    image: ghcr.io/baarai/artex-runner:0.7.1
+    image: ghcr.io/baarai/artex-runner:0.7.2
     restart: unless-stopped
     environment:
       - DOCKER_SOCK=/var/run/docker.sock
@@ -60,10 +60,10 @@ services:
       timeout: 3s
       retries: 10
   artex-worker:
-    image: ghcr.io/baarai/artex-worker:0.7.1
+    image: ghcr.io/baarai/artex-worker:0.7.2
     profiles: ["build-only"]
   artex-egress-proxy:
-    image: ghcr.io/baarai/artex-egress-proxy:0.7.1
+    image: ghcr.io/baarai/artex-egress-proxy:0.7.2
     profiles: ["build-only"]
 
 volumes:

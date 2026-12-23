@@ -1,6 +1,6 @@
 services:
   donetick:
-    image: donetick/donetick:v0.1.79
+    image: donetick/donetick:v0.1.91
     restart: unless-stopped
     expose:
       - "2021"

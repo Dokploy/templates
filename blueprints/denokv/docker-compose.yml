@@ -1,6 +1,6 @@
 services:
   denokv:
-    image: ghcr.io/denoland/denokv:0.14.0
+    image: ghcr.io/denoland/denokv:0.14.2
     restart: unless-stopped
     command:
       - --sqlite-path

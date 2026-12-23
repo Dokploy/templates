@@ -1,6 +1,6 @@
 services:
   dokuwiki:
-    image: linuxserver/dokuwiki:version-2026-07-14c
+    image: linuxserver/dokuwiki:version-2026-07-14d
     restart: unless-stopped
     environment:
       - PUID=1000

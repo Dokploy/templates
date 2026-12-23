@@ -1,6 +1,6 @@
 services:
   espocrm:
-    image: espocrm:10.1.4-apache
+    image: espocrm:10.1.8-apache
     restart: unless-stopped
     depends_on:
       - db
@@ -20,7 +20,7 @@ services:
       - "80"
 
   espocrm-daemon:
-    image: espocrm:10.1.4-apache
+    image: espocrm:10.1.8-apache
     restart: unless-stopped
     depends_on:
       - espocrm

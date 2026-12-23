@@ -1,6 +1,6 @@
 services:
   ghostfolio:
-    image: ghostfolio/ghostfolio:3.100.0
+    image: ghostfolio/ghostfolio:3.108.0
     restart: unless-stopped
     expose:
       - 3333

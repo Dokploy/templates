@@ -6,7 +6,7 @@ services:
     volumes:
       - huginn-mysql:/var/lib/mysql
   huginn:
-    image: ghcr.io/huginn/huginn:v2026.11.30
+    image: ghcr.io/huginn/huginn:v2026.12.21
     restart: unless-stopped
     depends_on:
       huginn-init:

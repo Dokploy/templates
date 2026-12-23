@@ -1,0 +1,13 @@
+{
+  "id": "redix",
+  "name": "Redix",
+  "version": "latest",
+  "description": "A Redis-compatible in-memory database written in Rust with shard-per-core execution, persistent journaling and support for Redis clients.",
+  "logo": "redix.svg",
+  "links": {
+    "github": "https://github.com/redixhq/redix",
+    "website": "https://redixdb.com",
+    "docs": "https://github.com/redixhq/redix/blob/main/docs/start/01-getting-started.md"
+  },
+  "tags": ["database", "cache", "redis", "in-memory", "rust"]
+}

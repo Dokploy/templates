@@ -2,7 +2,7 @@
   "description": "Transfer.sh is easy file sharing from the command line and the web: upload a file and get a shareable download link. Uploaded files are stored in a persistent volume.",
   "id": "transfer-sh",
   "links": {
-    "docs": "",
+    "docs": "https://github.com/dutchcoders/transfer.sh",
     "github": "https://github.com/dutchcoders/transfer.sh",
     "website": "https://transfer.sh"
   },

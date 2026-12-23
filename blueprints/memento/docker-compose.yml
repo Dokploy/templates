@@ -1,0 +1,63 @@
+services:
+  memento:
+    image: ghcr.io/serameza/memento:1.0.2
+    restart: unless-stopped
+    environment:
+      - DATABASE_URL=postgresql://memento:${POSTGRES_PASSWORD}@postgres:5432/memento
+      - REDIS_URL=redis://redis:6379
+      - MCP_INTERNAL_URL=http://mcp:3001
+      - MCP_SERVER_MODE=sse
+      - NEXTAUTH_URL=${NEXTAUTH_URL}
+      - NEXTAUTH_SECRET=${NEXTAUTH_SECRET}
+      - MASTER_ENCRYPTION_KEY=${MASTER_ENCRYPTION_KEY}
+      - CRON_SECRET=${CRON_SECRET}
+    expose:
+      - 3000
+    volumes:
+      - uploads:/app/data/uploads
+      - backups:/app/data/backups
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+  mcp:
+    image: ghcr.io/serameza/memento-mcp:1.0.2
+    restart: unless-stopped
+    environment:
+      - DATABASE_URL=postgresql://memento:${POSTGRES_PASSWORD}@postgres:5432/memento
+      - APP_BASE_URL=http://memento:3000
+      - MCP_MODE=sse
+      - MCP_REQUIRE_AUTH=true
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  postgres:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    environment:
+      - POSTGRES_USER=memento
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_DB=memento
+    volumes:
+      - database:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U memento"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    volumes:
+      - redis:/data
+
+volumes:
+  database:
+  redis:
+  uploads:
+  backups:

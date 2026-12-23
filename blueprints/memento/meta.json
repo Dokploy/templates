@@ -1,0 +1,21 @@
+{
+  "id": "memento",
+  "name": "Memento",
+  "version": "1.0.2",
+  "description": "Memento is a note-taking app with optional AI: search by meaning, suggested titles and labels, tasks, flashcards and answers taken from your notes. It includes an MCP server for Claude and other assistants.",
+  "logo": "memento.png",
+  "links": {
+    "github": "https://github.com/serameza/memento",
+    "website": "https://memento-note.com/",
+    "docs": "https://github.com/serameza/memento#readme"
+  },
+  "tags": [
+    "notes",
+    "productivity",
+    "ai",
+    "mcp",
+    "self-hosted"
+  ],
+  "seoTitle": "Self-Host Memento in minutes",
+  "seoDescription": "Note-taking app with optional AI and search by meaning. Self-host Memento on Dokploy in minutes – no manual setup needed."
+}

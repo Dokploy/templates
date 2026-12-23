@@ -1,0 +1,23 @@
+[variables]
+main_domain = "${domain}"
+postgres_password = "${password:48}"
+session_secret = "${password:64}"
+encryption_key = "${password:64}"
+cron_secret = "${password:64}"
+
+[config]
+mounts = []
+
+[[config.domains]]
+serviceName = "memento"
+port = 3000
+host = "${main_domain}"
+
+[config.env]
+# Change this address when you change the domain or turn on HTTPS.
+NEXTAUTH_URL = "http://${main_domain}"
+POSTGRES_PASSWORD = "${postgres_password}"
+NEXTAUTH_SECRET = "${session_secret}"
+# Never change this one: it encrypts the API keys that users save.
+MASTER_ENCRYPTION_KEY = "${encryption_key}"
+CRON_SECRET = "${cron_secret}"

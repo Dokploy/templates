@@ -1,6 +1,6 @@
 services:
   super-productivity:
-    image: johannesjo/super-productivity:v20.3.2
+    image: johannesjo/super-productivity:v20.4.0
     restart: unless-stopped
     expose:
       - "80"

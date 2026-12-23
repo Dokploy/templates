@@ -1,7 +1,7 @@
 {
   "id": "bulwarkmail",
   "name": "Bulwark Webmail",
-  "version": "1.21.2",
+  "version": "1.25.0",
   "description": "Bulwark is a self-hosted webmail client for JMAP mail servers such as Stalwart: mail, calendar, contacts, and files behind one login, plus an admin dashboard. You bring your own mail server; Bulwark is the interface.",
   "logo": "bulwarkmail.png",
   "links": {

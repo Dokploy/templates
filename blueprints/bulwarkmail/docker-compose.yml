@@ -1,6 +1,6 @@
 services:
   bulwarkmail:
-    image: ghcr.io/bulwarkmail/webmail:1.21.2
+    image: ghcr.io/bulwarkmail/webmail:1.25.0
     restart: unless-stopped
     environment:
       - HOSTNAME=${HOSTNAME}

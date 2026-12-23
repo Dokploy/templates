@@ -1,7 +1,7 @@
 {
   "id": "ejabberd",
   "name": "ejabberd",
-  "version": "26.09",
+  "version": "26.12",
   "description": "Robust, scalable XMPP instant messaging server with a web admin console, MQTT broker and SIP service.",
   "links": {
     "github": "https://github.com/processone/ejabberd",

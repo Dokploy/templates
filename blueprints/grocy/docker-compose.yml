@@ -1,6 +1,6 @@
 services:
   grocy:
-    image: linuxserver/grocy:4.7.1
+    image: linuxserver/grocy:4.8.0
     restart: unless-stopped
     expose:
       - 80

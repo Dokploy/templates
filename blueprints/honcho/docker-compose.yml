@@ -1,6 +1,6 @@
 services:
   honcho:
-    image: ghcr.io/plastic-labs/honcho:v3.0.12
+    image: ghcr.io/plastic-labs/honcho:v3.10.0
     restart: unless-stopped
     entrypoint: ["sh", "docker/entrypoint.sh"]
     depends_on:
@@ -22,7 +22,7 @@ services:
       - "8000"
 
   deriver:
-    image: ghcr.io/plastic-labs/honcho:v3.0.12
+    image: ghcr.io/plastic-labs/honcho:v3.10.0
     restart: unless-stopped
     entrypoint: ["/app/.venv/bin/python", "-m", "src.deriver"]
     depends_on:

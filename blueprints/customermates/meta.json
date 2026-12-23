@@ -1,7 +1,7 @@
 {
   "id": "customermates",
   "name": "Customermates",
-  "version": "sha-4f4d61c",
+  "version": "1.8.0",
   "description": "Customermates is a CRM for contacts, organizations, deals, services and tasks, with a REST API, webhooks and an MCP endpoint for external AI clients. Self-hosted, it runs on PostgreSQL 16 and uses the Starter feature set.",
   "logo": "customermates.svg",
   "links": {

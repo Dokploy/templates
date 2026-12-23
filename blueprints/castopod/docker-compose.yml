@@ -1,6 +1,6 @@
 services:
   castopod:
-    image: castopod/castopod:1.15.7
+    image: castopod/castopod:1.15.8
     restart: unless-stopped
     depends_on:
       mariadb:

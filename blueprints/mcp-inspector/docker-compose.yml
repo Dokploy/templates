@@ -1,6 +1,6 @@
 services:
   mcp-inspector:
-    image: ghcr.io/modelcontextprotocol/inspector:2.18.0
+    image: ghcr.io/modelcontextprotocol/inspector:2.20.0
     restart: unless-stopped
     expose:
       - "6274"

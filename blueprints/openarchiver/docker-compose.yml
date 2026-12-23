@@ -1,6 +1,6 @@
 services:
   open-archiver:
-    image: logiclabshq/open-archiver:v0.6.2
+    image: logiclabshq/open-archiver:v0.7.0
     restart: unless-stopped
     environment:
       NODE_ENV: production

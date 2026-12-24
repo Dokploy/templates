@@ -2,7 +2,7 @@
   "id": "zeqqat",
   "name": "Zeqqat",
   "version": "latest",
-  "description": "Give AI agents access to your Dokploy without handing them your API key. Per-tool permissions, team roles and a full log of every call.",
+  "description": "One connection from your AI to your apps, Dokploy included. Zeqqat keeps the API keys, sets what each agent may do and logs every call.",
   "logo": "zeqqat.svg",
   "links": {
     "github": "https://github.com/zeqqat/zeqqat",

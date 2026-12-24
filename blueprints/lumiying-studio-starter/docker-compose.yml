@@ -1,0 +1,14 @@
+services:
+  lumiying-studio-starter:
+    image: ghcr.io/lumiying/lumiying-studio-starter:1.0.0
+    restart: unless-stopped
+    expose:
+      - "3000"
+    environment:
+      PORT: "3000"
+      LUMIYING_API_KEY: ${LUMIYING_API_KEY}
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3

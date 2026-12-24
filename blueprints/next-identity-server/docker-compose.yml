@@ -1,0 +1,35 @@
+services:
+  next-identity-server:
+    image: ghcr.io/sajanv88/auth-server:v1.10.0
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    # The image doesn't migrate on start (Kubernetes runs migrate.mjs as a separate Job), so run it first.
+    command: ["sh", "-c", "node packages/db/dist/migrate.mjs && exec node apps/auth-server/server.js"]
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgres://auth:${POSTGRES_PASSWORD}@postgres:5432/auth-server
+      # Dokploy writes its own APP_NAME (the service's name) into .env, which the server would show as the product name.
+      APP_NAME: ${AUTH_APP_NAME:-}
+    expose:
+      - 3000
+
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: auth
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: auth-server
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U auth -d auth-server"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres-data:

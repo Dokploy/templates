@@ -1,0 +1,19 @@
+{
+  "id": "next-identity-server",
+  "name": "Next-Identity Server",
+  "version": "v1.10.0",
+  "description": "Self-hosted OpenID Connect and OAuth 2.0 identity server for your apps, APIs and MCP servers: sign-in with 2FA, magic links, passkeys and social providers, company SSO, consent, API tokens and token exchange. Requires HTTPS and SMTP.",
+  "logo": "next-identity-server.svg",
+  "links": {
+    "github": "https://github.com/sajanv88/next-identity-server",
+    "website": "https://sajanv88.github.io/next-identity-server/",
+    "docs": "https://sajanv88.github.io/next-identity-server/docs/"
+  },
+  "tags": [
+    "identity",
+    "auth",
+    "oidc",
+    "oauth",
+    "sso"
+  ]
+}

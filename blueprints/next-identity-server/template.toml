@@ -1,0 +1,28 @@
+[variables]
+main_domain = "${domain}"
+postgres_password = "${password:32}"
+auth_secret = "${base64:48}"
+
+[config]
+mounts = []
+# The server refuses to start in production without an https BETTER_AUTH_URL and SMTP:
+# enable HTTPS on the domain and fill in SMTP_HOST, SMTP_USER and SMTP_PASSWORD before deploying.
+env = [
+  "BETTER_AUTH_URL=https://${main_domain}",
+  "BETTER_AUTH_SECRET=${auth_secret}",
+  "POSTGRES_PASSWORD=${postgres_password}",
+  "TRUSTED_ORIGINS=",
+  "TRUSTED_PROXIES=10.0.0.0/8,172.16.0.0/12,192.168.0.0/16",
+  "EMAIL_PROVIDER=smtp",
+  "EMAIL_FROM=Auth <no-reply@${main_domain}>",
+  "SMTP_HOST=",
+  "SMTP_PORT=587",
+  "SMTP_USER=",
+  "SMTP_PASSWORD=",
+  "AUTH_APP_NAME=",
+]
+
+[[config.domains]]
+serviceName = "next-identity-server"
+port = 3000
+host = "${main_domain}"

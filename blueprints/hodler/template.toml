@@ -1,0 +1,18 @@
+[variables]
+main_domain = "${domain}"
+
+[config]
+mounts = []
+
+[[config.domains]]
+serviceName = "hodler"
+port = 8_080
+host = "${main_domain}"
+
+[config.env]
+DB_PASSWORD = "${password:32}"
+JWT_SECRET_KEY = "${password:64}"
+API_KEY_ENCRYPTION_KEY = "${password:64}"
+# Any Esplora-compatible API; point it at your own mempool/Esplora for privacy.
+BITCOIN_ESPLORA_URL = "https://mempool.space/api"
+MARKET_FEEDS_ENABLED = "true"

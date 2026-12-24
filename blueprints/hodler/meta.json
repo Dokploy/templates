@@ -1,0 +1,19 @@
+{
+  "id": "hodler",
+  "name": "Hodler",
+  "version": "1.2.2",
+  "description": "Self-hosted, Bitcoin-only portfolio tracker. One ledger for watch-only wallets, exchange history and manual trades, with profit and loss, yearly performance and the tax-free amount calculated on your own server.",
+  "logo": "hodler.svg",
+  "links": {
+    "github": "https://github.com/upliftedrockband/Hodler",
+    "website": "https://github.com/upliftedrockband/Hodler",
+    "docs": "https://github.com/upliftedrockband/Hodler#readme"
+  },
+  "tags": [
+    "bitcoin",
+    "finance",
+    "portfolio"
+  ],
+  "seoTitle": "Hodler Docker Compose Setup",
+  "seoDescription": "Self-hosted, watch-only Bitcoin portfolio tracker. Deploy Hodler with Docker Compose on Dokploy in minutes – free, open source, private."
+}

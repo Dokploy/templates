@@ -1,0 +1,46 @@
+services:
+  hodler:
+    image: ghcr.io/upliftedrockband/hodler:1.2.2@sha256:99df8bf028e2631d01cbcb8dc292dfea6f8edf2dd95b6c703cc0407831c2a681
+    restart: unless-stopped
+    expose:
+      - 8080
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_PORT: "5432"
+      POSTGRES_USER: hodler
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: hodler
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY}
+      API_KEY_ENCRYPTION_KEY: ${API_KEY_ENCRYPTION_KEY}
+      # The first account becomes the owner; sign-up closes afterwards.
+      REGISTRATION_MODE: FirstUserOnly
+      BITCOIN_ESPLORA_URL: ${BITCOIN_ESPLORA_URL}
+      # Optional third-party news and fear-and-greed feeds (admin can also toggle in Settings).
+      MARKET_FEEDS_ENABLED: ${MARKET_FEEDS_ENABLED}
+    healthcheck:
+      test: ["CMD", "dotnet", "/app/Hodler.ApiService.dll", "--healthcheck"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 90s
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: hodler
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: hodler
+    volumes:
+      - hodler-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  hodler-db:

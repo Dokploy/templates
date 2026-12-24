@@ -19,6 +19,7 @@ env = [
   "SMTP_PORT=587",
   "SMTP_USER=",
   "SMTP_PASSWORD=",
+  "AUTH_APP_NAME=",
 ]
 
 [[config.domains]]

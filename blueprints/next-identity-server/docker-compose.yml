@@ -11,6 +11,8 @@ services:
       - .env
     environment:
       DATABASE_URL: postgres://auth:${POSTGRES_PASSWORD}@postgres:5432/auth-server
+      # Dokploy writes its own APP_NAME (the service's name) into .env, which the server would show as the product name.
+      APP_NAME: ${AUTH_APP_NAME:-}
     expose:
       - 3000
 

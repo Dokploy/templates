@@ -1,0 +1,14 @@
+[variables]
+main_domain = "${domain}"
+
+[config]
+env = [
+  "MASHINA_ORIGIN=http://${main_domain}",
+  "MASHINA_SECURE_COOKIES=0"
+]
+
+[[config.domains]]
+serviceName = "mashina"
+port = 8000
+host = "${main_domain}"
+path = "/"

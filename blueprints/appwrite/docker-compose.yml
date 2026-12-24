@@ -6,7 +6,7 @@ x-logging: &x-logging
       max-size: "10m"
 services:
   appwrite:
-    image: appwrite/appwrite:2.8.1
+    image: appwrite/appwrite:2.8.2
     <<: *x-logging
     restart: unless-stopped
     labels:
@@ -279,12 +279,12 @@ services:
     restart: unless-stopped
     environment:
       - VITE_CONSOLE_PROFILE=self-hosted
-      - VITE_APPWRITE_VERSION=${_APP_VERSION:-2.8.1}
+      - VITE_APPWRITE_VERSION=${_APP_VERSION:-2.8.2}
       - APPWRITE_ENDPOINT_SAME_ORIGIN=true
       - VITE_GROWTH_ENDPOINT=https://growth.appwrite.io/v1
 
   appwrite-realtime:
-    image: appwrite/appwrite:2.8.1
+    image: appwrite/appwrite:2.8.2
     entrypoint: realtime
     <<: *x-logging
     restart: unless-stopped
@@ -343,7 +343,7 @@ services:
       - _APP_LOGGING_FORMAT
 
   appwrite-mqtt:
-    image: appwrite/appwrite:2.8.1
+    image: appwrite/appwrite:2.8.2
     entrypoint: mqtt
     <<: *x-logging
     restart: unless-stopped
@@ -397,7 +397,7 @@ services:
       - _APP_MQTT_MAX_PACKET_SIZE
 
   appwrite-worker:
-    image: appwrite/appwrite:2.8.1
+    image: appwrite/appwrite:2.8.2
     entrypoint: worker
     <<: *x-logging
     restart: unless-stopped
@@ -580,7 +580,7 @@ services:
   # Mails and executions run in dedicated Rust workers; the combined worker
   # above no longer consumes their queues, so these must always run.
   appwrite-worker-mails:
-    image: appwrite/appwrite:2.8.1-worker-mails
+    image: appwrite/appwrite:2.8.2-worker-mails
     <<: *x-logging
     restart: unless-stopped
     depends_on:
@@ -612,7 +612,7 @@ services:
       - _APP_LOGGING_CONFIG
 
   appwrite-worker-executions:
-    image: appwrite/appwrite:2.8.1-worker-executions
+    image: appwrite/appwrite:2.8.2-worker-executions
     <<: *x-logging
     restart: unless-stopped
     depends_on:
@@ -636,7 +636,7 @@ services:
       - _APP_REDIS_PASS
 
   appwrite-task-scheduler:
-    image: appwrite/appwrite:2.8.1
+    image: appwrite/appwrite:2.8.2
     entrypoint: schedule
     <<: *x-logging
     restart: unless-stopped
@@ -692,7 +692,7 @@ services:
       - _APP_LOGGING_FORMAT
 
   appwrite-task-maintenance:
-    image: appwrite/appwrite:2.8.1
+    image: appwrite/appwrite:2.8.2
     entrypoint: maintenance
     <<: *x-logging
     restart: unless-stopped
@@ -742,7 +742,7 @@ services:
       - _APP_LOGGING_FORMAT
 
   appwrite-task-interval:
-    image: appwrite/appwrite:2.8.1
+    image: appwrite/appwrite:2.8.2
     entrypoint: interval
     <<: *x-logging
     restart: unless-stopped

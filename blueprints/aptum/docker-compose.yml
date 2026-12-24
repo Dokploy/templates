@@ -1,0 +1,33 @@
+services:
+  aptum:
+    image: victorcastro/aptum:${APTUM_VERSION}
+    restart: unless-stopped
+    depends_on:
+      aptum-db:
+        condition: service_healthy
+    expose:
+      - 3000
+    environment:
+      APTUM_BUNDLED_DATABASE_URL: postgresql://aptum:${POSTGRES_PASSWORD}@aptum-db:5432/aptum
+      APTUM_SETUP_CODE: ${APTUM_SETUP_CODE}
+    volumes:
+      - data:/data
+
+  aptum-db:
+    image: pgvector/pgvector:pg18
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: aptum
+      POSTGRES_DB: aptum
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - postgres:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "aptum"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  data:
+  postgres:

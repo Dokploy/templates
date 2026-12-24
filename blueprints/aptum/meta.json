@@ -1,0 +1,18 @@
+{
+  "id": "aptum",
+  "name": "Aptum",
+  "version": "0.2.0",
+  "description": "Aptum is a CV builder you host yourself: keep your profiles in one place, export CVs that applicant tracking systems can read, and compare them with job offers.",
+  "logo": "aptum.svg",
+  "links": {
+    "github": "https://github.com/victorcastro/aptum",
+    "website": "https://github.com/victorcastro/aptum",
+    "docs": "https://github.com/victorcastro/aptum#readme"
+  },
+  "tags": [
+    "cv",
+    "resume",
+    "productivity",
+    "self-hosted"
+  ]
+}

@@ -1,0 +1,17 @@
+services:
+  wireseal:
+    image: ghcr.io/arshiaxbt/wireseal:latest
+    restart: unless-stopped
+    environment:
+      ENVIRONMENT: ${ENVIRONMENT:-development}
+      RECEIPT_STORE_DRIVER: ${RECEIPT_STORE_DRIVER:-memory}
+      WIRESEAL_ED25519_PRIVATE_KEY: ${WIRESEAL_ED25519_PRIVATE_KEY}
+      WIRESEAL_BYOK_MASTER_KEY: ${WIRESEAL_BYOK_MASTER_KEY}
+      DATABASE_URL: ${DATABASE_URL}
+    expose:
+      - 8787
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8787/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3

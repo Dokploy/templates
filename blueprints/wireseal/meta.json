@@ -1,0 +1,19 @@
+{
+  "id": "wireseal",
+  "name": "Wireseal",
+  "version": "latest",
+  "description": "Open-source OpenAI, Anthropic, Responses, and MCP AI gateway routing zero-card free providers with Ed25519 receipts, :redact secret scrubbing, :zdr, and 0% BYOK markup.",
+  "logo": "image.png",
+  "links": {
+    "github": "https://github.com/arshiaxbt/wireseal",
+    "website": "https://wireseal.dev",
+    "docs": "https://wireseal.dev/developers"
+  },
+  "tags": [
+    "ai",
+    "gateway",
+    "llm",
+    "mcp",
+    "openai-compatible"
+  ]
+}

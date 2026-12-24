@@ -1,6 +1,6 @@
 services:
   memento:
-    image: ghcr.io/serameza/memento:1.0.2
+    image: ghcr.io/serameza/memento:1.2.2
     restart: unless-stopped
     environment:
       - DATABASE_URL=postgresql://memento:${POSTGRES_PASSWORD}@postgres:5432/memento
@@ -23,7 +23,7 @@ services:
         condition: service_started
 
   mcp:
-    image: ghcr.io/serameza/memento-mcp:1.0.2
+    image: ghcr.io/serameza/memento-mcp:1.2.2
     restart: unless-stopped
     environment:
       - DATABASE_URL=postgresql://memento:${POSTGRES_PASSWORD}@postgres:5432/memento

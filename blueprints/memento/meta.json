@@ -1,7 +1,7 @@
 {
   "id": "memento",
   "name": "Memento",
-  "version": "1.0.2",
+  "version": "1.2.2",
   "description": "Memento is a note-taking app with optional AI: search by meaning, suggested titles and labels, tasks, flashcards and answers taken from your notes. It includes an MCP server for Claude and other assistants.",
   "logo": "memento.png",
   "links": {

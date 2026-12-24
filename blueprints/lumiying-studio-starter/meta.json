@@ -1,0 +1,17 @@
+{
+  "id": "lumiying-studio-starter",
+  "name": "LumiYing Studio Starter",
+  "version": "1.0.0",
+  "description": "Self-hosted AI image and video studio web app powered by the LumiYing REST API v1. Dynamically loads live models, checks credit balance, submits image or video jobs, and polls results under one unified credit balance.",
+  "logo": "lumiying-studio-starter.svg",
+  "links": {
+    "github": "https://github.com/lumiying/lumiying-studio-starter",
+    "website": "https://lumiying.com",
+    "docs": "https://lumiying.com/api/docs"
+  },
+  "tags": [
+    "ai",
+    "video",
+    "image-generation"
+  ]
+}

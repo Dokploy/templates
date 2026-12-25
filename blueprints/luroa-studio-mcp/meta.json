@@ -1,0 +1,18 @@
+{
+  "id": "luroa-studio-mcp",
+  "name": "Luroa Studio MCP Workbench",
+  "version": "1.0.0",
+  "description": "Unlimited AI video & image generator on paid plans: print-sharp pictures and videos that come back with their own sound, and no counter ticking while you work. Self-hosted Node.js Streamable HTTP MCP proxy and interactive storyboard workbench for the Luroa Studio API; set LUROA_API_KEY and ACCESS_PASSWORD.",
+  "logo": "luroa-studio-mcp.png",
+  "links": {
+    "github": "https://github.com/ck1387/luroa-studio-api-mcp",
+    "website": "https://luroa.ai/animate-a-drawing",
+    "docs": "https://luroa.ai/mcp"
+  },
+  "tags": [
+    "ai",
+    "mcp",
+    "video-generation",
+    "image-generation"
+  ]
+}

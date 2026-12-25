@@ -1,0 +1,41 @@
+[variables]
+main_domain = "${domain}"
+postgres_password = "${password:32}"
+events_queue_user_api_key = "${password:32}"
+
+[config]
+env = [
+  "## httpSMS needs YOUR OWN secret keys to work. Deploy first, then fill",
+  "## these in the environment and redeploy (the web UI bakes the Firebase",
+  "## web config in at build time). Sign-in and SMS sending only work",
+  "## once the keys below are set. See the README for the full setup.",
+  "",
+  "## Firebase web SDK config (Firebase console > Project settings)",
+  "FIREBASE_API_KEY=",
+  "FIREBASE_AUTH_DOMAIN=",
+  "FIREBASE_PROJECT_ID=",
+  "FIREBASE_STORAGE_BUCKET=",
+  "FIREBASE_MESSAGING_SENDER_ID=",
+  "FIREBASE_APP_ID=",
+  "FIREBASE_MEASUREMENT_ID=",
+  "",
+  "## Firebase service-account credentials JSON, as a single line",
+  "FIREBASE_CREDENTIALS=",
+  "",
+  "## SMTP server for account/notification emails",
+  "SMTP_HOST=",
+  "SMTP_PORT=2525",
+  "SMTP_USERNAME=",
+  "SMTP_PASSWORD=",
+  "SMTP_FROM_EMAIL=httpsms@local.com",
+  "",
+  "## Cloudflare Turnstile keys (site key for web, secret key for API)",
+  "CLOUDFLARE_TURNSTILE_SITE_KEY=",
+  "CLOUDFLARE_TURNSTILE_SECRET_KEY=",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "httpsms-web"
+port = 3000
+host = "${main_domain}"

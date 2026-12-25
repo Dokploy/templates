@@ -1,0 +1,102 @@
+services:
+  lightdash:
+    image: lightdash/lightdash:3.554.0
+    platform: linux/amd64
+    restart: unless-stopped
+    depends_on:
+      lightdash-db:
+        condition: service_healthy
+      lightdash-minio:
+        condition: service_healthy
+    environment:
+      PGHOST: lightdash-db
+      PGPORT: "5432"
+      PGUSER: postgres
+      PGPASSWORD: ${db_password}
+      PGDATABASE: postgres
+      SECURE_COOKIES: "true"
+      TRUST_PROXY: "true"
+      LIGHTDASH_SECRET: ${lightdash_secret}
+      PORT: "8080"
+      SITE_URL: https://${main_domain}
+      SCHEDULER_ENABLED: "true"
+      ALLOW_MULTIPLE_ORGS: "false"
+      S3_ENDPOINT: http://lightdash-minio:9000
+      S3_REGION: us-east-1
+      S3_BUCKET: default
+      S3_ACCESS_KEY: minioadmin
+      S3_SECRET_KEY: ${minio_password}
+      S3_FORCE_PATH_STYLE: "true"
+    expose:
+      - "8080"
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8080' || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 30
+      start_period: 90s
+  lightdash-db:
+    image: pgvector/pgvector:pg15
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${db_password}
+      POSTGRES_DB: postgres
+    volumes:
+      - lightdash-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+  lightdash-minio:
+    image: coollabsio/minio:RELEASE.2025-10-15T17-29-55Z
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "/init-minio.sh"]
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: ${minio_password}
+      MINIO_DEFAULT_BUCKETS: default
+      MINIO_EXPIRATION_DAYS: "0"
+    volumes:
+      - lightdash-minio-data:/data
+      - ../files/init-minio.sh:/init-minio.sh:ro
+    expose:
+      - "9000"
+    healthcheck:
+      test: ["CMD-SHELL", "mc ready local || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 20s
+  lightdash-proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - lightdash
+    expose:
+      - "8080"
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        cat > /etc/caddy/Caddyfile <<'EOF'
+        :8080 {
+            reverse_proxy lightdash:8080 {
+                header_up X-Forwarded-Proto https
+                header_up X-Forwarded-Host {host}
+                header_up X-Forwarded-Port 443
+                header_down Location "^http://([^/]+)(.*)$$" "https://$$1$$2"
+            }
+        }
+        EOF
+        exec caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:2019/config/"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+volumes:
+  lightdash-db-data:
+  lightdash-minio-data:

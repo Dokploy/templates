@@ -1,0 +1,18 @@
+{
+  "id": "lightdash",
+  "name": "Lightdash",
+  "version": "3.554.0",
+  "description": "dbt-native BI and dashboards with PostgreSQL (pgvector) and MinIO S3 storage.",
+  "links": {
+    "github": "https://github.com/lightdash/lightdash",
+    "website": "https://www.lightdash.com",
+    "docs": "https://docs.lightdash.com"
+  },
+  "logo": "lightdash.svg",
+  "tags": [
+    "analytics",
+    "dashboard",
+    "bi",
+    "dbt"
+  ]
+}

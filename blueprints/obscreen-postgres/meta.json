@@ -1,0 +1,18 @@
+{
+  "id": "obscreen-postgres",
+  "name": "Obscreen with Postgres",
+  "version": "v2026.12.53",
+  "description": "A self-hosted digital signage platform to manage playlists and display images, videos, and web pages on TVs, computers, tablets, or any browser, powered by PostgreSQL.",
+  "logo": "obscreen.png",
+  "links": {
+    "github": "https://github.com/obscreen/obscreen",
+    "website": "https://obscreen.com/",
+    "docs": "https://docs.obscreen.com/"
+  },
+  "tags": [
+    "digital-signage",
+    "media",
+    "display",
+    "postgres"
+  ]
+}

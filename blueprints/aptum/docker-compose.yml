@@ -15,7 +15,7 @@ services:
       - data:/data
 
   aptum-db:
-    image: pgvector/pgvector:pg18
+    image: pgvector/pgvector:1.0.0-pg18
     restart: unless-stopped
     environment:
       POSTGRES_USER: aptum

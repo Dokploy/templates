@@ -1,0 +1,13 @@
+{
+  "id": "simschool",
+  "name": "SIMSchool",
+  "version": "0.1.0-beta.16",
+  "description": "Free and open-source school management system (ERP) with student & teacher data, tuition/SPP billing, attendance, report cards, ANBK-style CBT exams, SPMB admissions, and multi-theme school websites.",
+  "logo": "simschool.svg",
+  "links": {
+    "github": "https://github.com/bozid95/simschool-id",
+    "website": "https://simschool.web.id",
+    "docs": "https://simschool.web.id/panduan"
+  },
+  "tags": ["education", "erp", "cms"]
+}

@@ -1,0 +1,64 @@
+# Dokploy 1-Click Template — SIMSchool (Tanpa GitHub, langsung dari GHCR)
+# Setelah Deploy, buka https://<domain-anda>/ untuk menjalankan Web Setup Wizard di browser.
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-simschool}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD wajib diisi}
+      POSTGRES_DB: ${POSTGRES_DB:-simschool}
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}']
+      interval: 5s
+      timeout: 5s
+      retries: 15
+
+  api:
+    image: ghcr.io/bozid95/simschool-api:${SIMSCHOOL_IMAGE_TAG:-latest}
+    pull_policy: always
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - api_storage:/app/apps/api/storage
+    environment:
+      NODE_ENV: production
+      API_PORT: 4000
+      SELF_HOSTED: 'true'
+      SESSION_TTL_DAYS: ${SESSION_TTL_DAYS:-7}
+      PUBLIC_APP_DOMAIN: ${APP_DOMAIN}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-simschool}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-simschool}?schema=public
+      PLATFORM_ADMIN_EMAILS: ${PLATFORM_ADMIN_EMAILS:-}
+      SIMSCHOOL_TELEMETRY_ENABLED: ${SIMSCHOOL_TELEMETRY_ENABLED:-true}
+      SIMSCHOOL_TELEMETRY_URL: ${SIMSCHOOL_TELEMETRY_URL:-https://simschool.web.id/api/heartbeat}
+      SIMSCHOOL_TELEMETRY_INTERVAL_HOURS: ${SIMSCHOOL_TELEMETRY_INTERVAL_HOURS:-24}
+    healthcheck:
+      test:
+        [
+          'CMD-SHELL',
+          'node -e "fetch(\"http://127.0.0.1:4000/api/health\").then((r)=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"',
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  web:
+    image: ghcr.io/bozid95/simschool-web:${SIMSCHOOL_IMAGE_TAG:-latest}
+    pull_policy: always
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN}
+      SELF_HOSTED: 'true'
+
+volumes:
+  pg_data:
+  api_storage:

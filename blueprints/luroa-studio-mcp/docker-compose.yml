@@ -1,0 +1,17 @@
+services:
+  luroa-studio-mcp:
+    build:
+      context: https://github.com/ck1387/luroa-studio-api-mcp.git#29287edc8debd9d08ab511a6378a9864bb2a1bea
+    restart: unless-stopped
+    expose:
+      - 3000
+    environment:
+      - PORT=3000
+      - LUROA_API_KEY=${LUROA_API_KEY}
+      - ACCESS_PASSWORD=${ACCESS_PASSWORD}
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s

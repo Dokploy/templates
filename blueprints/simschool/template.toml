@@ -1,0 +1,19 @@
+[variables]
+app_domain = "${domain}"
+postgres_password = "${password:32}"
+
+[config]
+[[config.domains]]
+serviceName = "web"
+port = 80
+host = "${app_domain}"
+
+[config.env]
+APP_DOMAIN = ""
+POSTGRES_USER = "simschool"
+POSTGRES_DB = "simschool"
+POSTGRES_PASSWORD = "${postgres_password}"
+SIMSCHOOL_IMAGE_TAG = "latest"
+SIMSCHOOL_TELEMETRY_ENABLED = "true"
+PLATFORM_ADMIN_EMAILS = ""
+

@@ -1,0 +1,71 @@
+services:
+  humhub:
+    image: humhub/humhub:1.19
+    restart: unless-stopped
+    depends_on:
+      humhub-db:
+        condition: service_healthy
+    environment:
+      SERVER_NAME: ":80"
+      HUMHUB_CONFIG__COMPONENTS__DB__DSN: "mysql:host=humhub-db;dbname=humhub"
+      HUMHUB_CONFIG__COMPONENTS__DB__USERNAME: humhub
+      HUMHUB_CONFIG__COMPONENTS__DB__PASSWORD: ${db_password}
+    volumes:
+      - humhub-data:/data
+    expose:
+      - "80"
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/80' || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 60s
+  humhub-db:
+    image: mariadb:11.8
+    restart: unless-stopped
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    environment:
+      MARIADB_ROOT_PASSWORD: ${db_root_password}
+      MARIADB_DATABASE: humhub
+      MARIADB_USER: humhub
+      MARIADB_PASSWORD: ${db_password}
+    volumes:
+      - humhub-db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+  humhub-proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - humhub
+    expose:
+      - "8080"
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        cat > /etc/caddy/Caddyfile <<'EOF'
+        :8080 {
+            reverse_proxy humhub:80 {
+                header_up X-Forwarded-Proto https
+                header_up X-Forwarded-Host {host}
+                header_up X-Forwarded-Port 443
+                header_down Location "^http://([^/]+)(.*)$$" "https://$$1$$2"
+            }
+        }
+        EOF
+        exec caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:2019/config/"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+volumes:
+  humhub-data:
+  humhub-db-data:

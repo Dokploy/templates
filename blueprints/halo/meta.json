@@ -1,0 +1,17 @@
+{
+  "id": "halo",
+  "name": "Halo",
+  "version": "2.28",
+  "description": "Modern open-source blog/CMS (Java) with PostgreSQL.",
+  "links": {
+    "github": "https://github.com/halo-dev/halo",
+    "website": "https://www.halo.run",
+    "docs": "https://docs.halo.run"
+  },
+  "logo": "halo.svg",
+  "tags": [
+    "blog",
+    "cms",
+    "website"
+  ]
+}

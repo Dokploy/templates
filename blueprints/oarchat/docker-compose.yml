@@ -1,0 +1,50 @@
+services:
+  oarchat:
+    image: ghcr.io/oarchat/oarchat:v1.0.5
+    restart: unless-stopped
+    expose:
+      - "8091"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      APP_ENV: production
+      OARCHAT_SELF_HOSTED: "true"
+      DB_MANAGED_CONFIG: "true"
+      PORT: "8091"
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      JWT_SECRET: ${JWT_SECRET}
+      APP_BASE_URL: https://${OARCHAT_DOMAIN}
+      PUBLIC_API_BASE_URL: https://${OARCHAT_DOMAIN}
+      OARCHAT_ADMIN_BIND: 127.0.0.1:9091
+      TRUST_PROXY_HEADERS: "true"
+      TRUSTED_PROXY_CIDRS: 172.16.0.0/12,10.0.0.0/8,192.168.0.0/16,127.0.0.1/32
+      STORAGE_BACKEND: local
+      FILES_DIR: /data/files
+    volumes:
+      - oarchat-files:/data/files
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8091/readyz || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - oarchat-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  oarchat-postgres: {}
+  oarchat-files: {}

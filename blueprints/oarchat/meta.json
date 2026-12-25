@@ -1,0 +1,17 @@
+{
+  "id": "oarchat",
+  "name": "OarChat",
+  "version": "1.0.5",
+  "description": "Open-source Slack alternative written in Rust with unlimited members and history when self-hosted (AGPLv3), PostgreSQL 16 storage, 6-platform imports, and a Zero-Peek Ops Console.",
+  "logo": "oarchat.png",
+  "links": {
+    "github": "https://github.com/OarChat/OarChat",
+    "website": "https://oarchat.com/",
+    "docs": "https://oarchat.com/docs/"
+  },
+  "tags": [
+    "chat",
+    "communication",
+    "self-hosted"
+  ]
+}

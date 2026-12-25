@@ -1,0 +1,17 @@
+{
+  "id": "romm",
+  "name": "RomM",
+  "version": "5.5.2",
+  "description": "Retro game library manager (ROMs) with MariaDB.",
+  "links": {
+    "github": "https://github.com/rommapp/romm",
+    "website": "https://romm.app",
+    "docs": "https://docs.romm.app"
+  },
+  "logo": "romm.svg",
+  "tags": [
+    "games",
+    "library",
+    "media"
+  ]
+}

@@ -1,0 +1,19 @@
+[variables]
+main_domain = "${domain}"
+postgres_password = "${password:32}"
+jwt_secret = "${password:64}"
+
+[config]
+env = [
+  "OARCHAT_DOMAIN=${main_domain}",
+  "POSTGRES_USER=omachat",
+  "POSTGRES_PASSWORD=${postgres_password}",
+  "POSTGRES_DB=omachat",
+  "JWT_SECRET=${jwt_secret}"
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "oarchat"
+port = 8091
+host = "${main_domain}"

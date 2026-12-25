@@ -1,0 +1,19 @@
+[variables]
+main_domain = "${domain}"
+db_password = "${password:20}"
+cookie_secret = "${base64:32}"
+secret_key = "${base64:32}"
+
+[config]
+env = [
+"main_domain=${main_domain}",
+"db_password=${db_password}",
+"cookie_secret=${cookie_secret}",
+"secret_key=${secret_key}",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "redash"
+port = 5000
+host = "${main_domain}"

@@ -1,0 +1,17 @@
+{
+  "id": "zammad",
+  "name": "Zammad",
+  "version": "7.3.1",
+  "description": "Open-source helpdesk / ticketing system (Rails, PostgreSQL, Redis, Memcached; Elasticsearch disabled).",
+  "links": {
+    "github": "https://github.com/zammad/zammad",
+    "website": "https://zammad.org",
+    "docs": "https://docs.zammad.org"
+  },
+  "logo": "zammad.svg",
+  "tags": [
+    "helpdesk",
+    "ticketing",
+    "support"
+  ]
+}

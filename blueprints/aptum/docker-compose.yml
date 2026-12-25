@@ -10,6 +10,7 @@ services:
     environment:
       APTUM_BUNDLED_DATABASE_URL: postgresql://aptum:${POSTGRES_PASSWORD}@aptum-db:5432/aptum
       APTUM_SETUP_CODE: ${APTUM_SETUP_CODE}
+      UPDATE_CHECK: ${UPDATE_CHECK:-true}
     volumes:
       - data:/data
 

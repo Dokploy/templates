@@ -6,7 +6,7 @@ postgres_password = "${password:32}"
 [config]
 env = [
   "APTUM_SETUP_CODE=${setup_code}",
-  "APTUM_VERSION=0.2.0",
+  "APTUM_VERSION=0.1.0",
   "POSTGRES_PASSWORD=${postgres_password}",
 ]
 mounts = []

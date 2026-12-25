@@ -1,0 +1,53 @@
+services:
+  romm:
+    image: rommapp/romm:5.5.2
+    restart: unless-stopped
+    depends_on:
+      romm-db:
+        condition: service_healthy
+    environment:
+      DB_HOST: romm-db
+      DB_NAME: romm
+      DB_USER: romm-user
+      DB_PASSWD: ${db_password}
+      ROMM_AUTH_SECRET_KEY: ${auth_secret}
+      ROMM_BASE_URL: https://${main_domain}
+      ROMM_SESSION_SECURE_COOKIE: "true"
+      HASHEOUS_API_ENABLED: "true"
+    volumes:
+      - romm-resources:/romm/resources
+      - romm-redis-data:/redis-data
+      - romm-library:/romm/library
+      - romm-assets:/romm/assets
+      - romm-config:/romm/config
+    expose:
+      - "8080"
+    healthcheck:
+      test: ["CMD-SHELL", "python3 -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/api/heartbeat', timeout=3)\" || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 60s
+  romm-db:
+    image: mariadb:11.8
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: ${db_root_password}
+      MARIADB_DATABASE: romm
+      MARIADB_USER: romm-user
+      MARIADB_PASSWORD: ${db_password}
+    volumes:
+      - romm-db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+volumes:
+  romm-resources:
+  romm-redis-data:
+  romm-library:
+  romm-assets:
+  romm-config:
+  romm-db-data:

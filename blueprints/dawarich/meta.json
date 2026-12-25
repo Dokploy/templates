@@ -1,0 +1,18 @@
+{
+  "id": "dawarich",
+  "name": "Dawarich",
+  "version": "1.26.1",
+  "description": "Self-hosted location history / timeline (Google Timeline alternative) with PostGIS and Redis.",
+  "links": {
+    "github": "https://github.com/Freika/dawarich",
+    "website": "https://dawarich.app",
+    "docs": "https://dawarich.app/docs/intro"
+  },
+  "logo": "dawarich.svg",
+  "tags": [
+    "location",
+    "timeline",
+    "maps",
+    "privacy"
+  ]
+}

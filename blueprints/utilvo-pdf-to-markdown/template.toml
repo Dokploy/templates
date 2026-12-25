@@ -1,0 +1,12 @@
+[variables]
+main_domain = "${domain}"
+MAX_FILE_SIZE_MB = "50"
+API_KEY = ""
+CORS_ORIGIN = "*"
+
+[config]
+[[config.domains]]
+serviceName = "utilvo-pdf-to-markdown"
+port = 8080
+host = "${main_domain}"
+path = "/"

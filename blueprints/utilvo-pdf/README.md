@@ -1,6 +1,6 @@
 # Utilvo Local PDF
 
-Deploys [Utilvo Local PDF](https://github.com/utilvo/utilvo-pdf) (`ghcr.io/utilvo/utilvo-pdf:1.0.0`) — an air-gapped, client-side PDF toolkit, forensic privacy auditor, and ISO 14289-1 (PDF/UA) inspector served by non-root Alpine Nginx on port `8080`.
+Deploys [Utilvo Local PDF v2.0](https://github.com/utilvo/utilvo-pdf) (`ghcr.io/utilvo/utilvo-pdf:2.0.0`, MIT License, ~21 MB non-root Alpine Nginx) — an air-gapped, client-side PDF toolkit, true pixel-burn redactor, visual/text PDF diff engine, PDF-to-Markdown (RAG) extractor, forensic privacy auditor, and ISO 14289-1 (PDF/UA) inspector on port `8080`.
 
 ## Security & Architecture Highlights
 

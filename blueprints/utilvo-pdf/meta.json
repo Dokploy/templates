@@ -1,8 +1,8 @@
 {
   "id": "utilvo-pdf",
   "name": "Utilvo Local PDF",
-  "version": "1.0.0",
-  "description": "Air-gapped client-side PDF toolkit, forensic privacy auditor, and ISO 14289-1 (PDF/UA) inspector enforcing CSP connect-src 'none' and IETF Client-Only-Processing.",
+  "version": "2.0.0",
+  "description": "MIT-licensed, air-gapped client-side PDF toolkit, true pixel-burn redactor, visual PDF diff, PDF-to-Markdown (RAG), forensic privacy auditor, and ISO 14289-1 (PDF/UA) inspector enforcing CSP connect-src 'none' and IETF Client-Only-Processing.",
   "logo": "logo.svg",
   "links": {
     "github": "https://github.com/utilvo/utilvo-pdf",

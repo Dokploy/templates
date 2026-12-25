@@ -1,6 +1,6 @@
 services:
   utilvo-pdf:
-    image: ghcr.io/utilvo/utilvo-pdf:1.0.0
+    image: ghcr.io/utilvo/utilvo-pdf:2.0.0
     restart: unless-stopped
     expose:
       - 8080

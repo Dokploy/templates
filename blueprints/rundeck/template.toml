@@ -1,0 +1,22 @@
+[variables]
+main_domain = "${domain}"
+db_password = "${password:20}"
+admin_password = "${password:20}"
+
+[config]
+env = [
+"main_domain=${main_domain}",
+"db_password=${db_password}",
+"admin_password=${admin_password}",
+]
+
+[[config.mounts]]
+filePath = "realm.properties"
+content = """
+admin:${admin_password},user,admin,architect,deploy,build
+"""
+
+[[config.domains]]
+serviceName = "rundeck"
+port = 4440
+host = "${main_domain}"

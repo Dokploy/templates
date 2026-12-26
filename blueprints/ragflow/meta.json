@@ -1,0 +1,19 @@
+{
+  "id": "ragflow",
+  "name": "RAGFlow",
+  "version": "1.1.0",
+  "description": "Agent-native retrieval-augmented generation (RAG) engine with document parsing, knowledge bases, and a browser workspace.",
+  "logo": "ragflow-logo.svg",
+  "links": {
+    "github": "https://github.com/infiniflow/ragflow",
+    "website": "https://ragflow.io",
+    "docs": "https://github.com/infiniflow/ragflow/blob/v1.1.0/docker/README.md"
+  },
+  "tags": [
+    "rag",
+    "ai",
+    "knowledge-base",
+    "document-search",
+    "agent"
+  ]
+}

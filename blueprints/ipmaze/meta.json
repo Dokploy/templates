@@ -1,0 +1,18 @@
+{
+  "id": "ipmaze",
+  "name": "IPMaze",
+  "version": "3.23.0",
+  "description": "Self-hosted IP address management for homelabs and small networks: sites, networks, hosts, switches, Wi-Fi, and VPNs with a web UI and REST API.",
+  "logo": "ipmaze.svg",
+  "links": {
+    "github": "https://github.com/amaze-labs/IPMaze",
+    "website": "https://ipmaze.net",
+    "docs": "https://github.com/amaze-labs/IPMaze/blob/master/docs/installation.md"
+  },
+  "tags": [
+    "ipam",
+    "network",
+    "homelab",
+    "inventory"
+  ]
+}

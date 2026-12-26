@@ -1,0 +1,25 @@
+[variables]
+main_domain = "${domain}"
+redis_password = "${password:48}"
+redis_token = "${password:64}"
+relay_shared_secret = "${password:48}"
+session_secret = "${password:64}"
+incidents_cursor_secret = "${password:48}"
+relay_key = "${password:48}"
+operator_api_key = "${password:32}"
+
+[config]
+env = [
+  "REDIS_PASSWORD=${redis_password}",
+  "REDIS_TOKEN=${redis_token}",
+  "RELAY_SHARED_SECRET=${relay_shared_secret}",
+  "WM_SESSION_SECRET=${session_secret}",
+  "INCIDENTS_CURSOR_SECRET=${incidents_cursor_secret}",
+  "WORLDMONITOR_RELAY_KEY=${relay_key}",
+  "WORLDMONITOR_VALID_KEYS=${operator_api_key}",
+]
+
+[[config.domains]]
+serviceName = "worldmonitor"
+port = 8080
+host = "${main_domain}"

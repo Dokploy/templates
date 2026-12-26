@@ -1,7 +1,7 @@
 {
   "id": "teamsay",
   "name": "TeamSay",
-  "version": "0.5.0",
+  "version": "0.7.0",
   "description": "TeamSay is a small, private voice chat for games on your own server, with channels, roles, text chat and apps for Windows and macOS. Built in Rust.",
   "logo": "teamsay.svg",
   "links": {

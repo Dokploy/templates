@@ -1,6 +1,6 @@
 services:
   odysseus:
-    image: ghcr.io/odysseus-dev/odysseus:dev
+    image: ghcr.io/odysseus-dev/odysseus:1.0.4-dev.s1.082ce7e
     restart: unless-stopped
     expose:
       - 7000

@@ -1,8 +1,8 @@
 {
   "id": "odysseus",
   "name": "Odysseus",
-  "version": "dev",
-  "description": "Self-hosted AI workspace for chat, agents, research, documents, email, notes, calendar, and local model workflows. Owner-waived: only mutable upstream tags, 4-service stack, host binds replaced by named volumes; see README.",
+  "version": "1.0.4-dev.s1.082ce7e",
+  "description": "Self-hosted AI workspace for chat, agents, research, documents, email, notes, calendar, and local model workflows.",
   "logo": "odysseus-icon.png",
   "links": {
     "github": "https://github.com/odysseus-dev/odysseus",

@@ -1,0 +1,13 @@
+{
+  "id": "staaash",
+  "name": "Staaash",
+  "version": "v2.2.3",
+  "description": "A free, open-source file drive you run on your own server. Open any file in the browser, share it with a link, and sync folders with your computer.",
+  "logo": "staaash.svg",
+  "links": {
+    "github": "https://github.com/itsmeares/staaash",
+    "website": "https://staaash.org",
+    "docs": "https://staaash.org/docs/"
+  },
+  "tags": ["storage", "cloud", "files", "file-sharing"]
+}

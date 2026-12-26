@@ -1,0 +1,13 @@
+services:
+  gocd:
+    image: gocd/gocd-server:v26.2.0
+    restart: unless-stopped
+    expose:
+      - 8153
+    volumes:
+      - gocd-data:/godata
+      - gocd-home:/home/go
+
+volumes:
+  gocd-data:
+  gocd-home:

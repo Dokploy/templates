@@ -1,0 +1,10 @@
+[variables]
+main_domain = "${domain}"
+
+[config]
+env = []
+
+[[config.domains]]
+serviceName = "gocd"
+port = 8153
+host = "${main_domain}"

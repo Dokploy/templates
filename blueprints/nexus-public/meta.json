@@ -1,0 +1,19 @@
+{
+  "id": "nexus-public",
+  "name": "Sonatype Nexus Repository",
+  "version": "3.98.1",
+  "description": "Universal repository manager for Maven, npm, Docker, PyPI, NuGet, and other software artifacts with a web UI.",
+  "logo": "nexus-public.png",
+  "links": {
+    "github": "https://github.com/sonatype/nexus-public",
+    "website": "https://www.sonatype.com/products/repository-oss-download",
+    "docs": "https://help.sonatype.com/en/sonatype-nexus-repository.html"
+  },
+  "tags": [
+    "artifact-repository",
+    "maven",
+    "npm",
+    "docker-registry",
+    "devops"
+  ]
+}

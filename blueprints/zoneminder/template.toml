@@ -1,0 +1,16 @@
+[variables]
+main_domain = "${domain}"
+zm_db_pass = "${password:32}"
+mariadb_root_password = "${password:32}"
+
+[config]
+env = [
+  "ZM_DB_PASS=${zm_db_pass}",
+  "MARIADB_ROOT_PASSWORD=${mariadb_root_password}",
+  "ZM_PUBLIC_URL=http://${main_domain}",
+]
+
+[[config.domains]]
+serviceName = "zoneminder"
+port = 80
+host = "${main_domain}"

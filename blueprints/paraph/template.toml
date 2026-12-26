@@ -10,7 +10,7 @@ env = [
   "PARAPH__APP__PUBLIC_URL=http://${main_domain}",
   "PARAPH__AUTH__LOCAL_ADMIN_EMAIL=${local_admin_email}",
   "PARAPH__AUTH__LOCAL_ADMIN_PASSWORD=${local_admin_password}",
-  "PARAPH__SERVER__TRUSTED_PROXIES=10.0.0.0/8,172.16.0.0/12,127.0.0.0/8",
+  "PARAPH__SERVER__TRUSTED_PROXIES=10.0.1.0/24",
 ]
 
 [[config.domains]]

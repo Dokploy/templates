@@ -26,9 +26,15 @@ Optional auth-related settings not generated at deploy time:
 
 ## Domain and reverse proxy
 
-`PARAPH__APP__PUBLIC_URL` is set to `http://<domain>` for the domain Dokploy assigns. When changing the domain, update `PARAPH__APP__PUBLIC_URL` and `PARAPH__AUTH__LOCAL_ADMIN_EMAIL` (if it uses the domain part) to match, then redeploy.
+The template sets `PARAPH__APP__PUBLIC_URL=http://<assigned-domain>` so the first deploy and sign-in work on the Dokploy-assigned domain over HTTP. Upstream requires a public **HTTPS** URL in production: Paraph uses it for OIDC callbacks, share links, cookie security (an `https://` public URL enables `__Host-` `Secure` cookies), and the MCP endpoint. Changing the domain in Dokploy alone does not update this value — do all of the following when you move to a custom domain:
 
-`PARAPH__SERVER__TRUSTED_PROXIES` trusts common private Docker/proxy CIDRs so Traefik `X-Forwarded-*` headers work behind Dokploy. Narrow this list if you run Paraph without a controlled reverse proxy.
+1. In Dokploy **Domains**, add your domain for the `paraph` service on port `8080`, enable **HTTPS** with a Let's Encrypt certificate, and point the domain's DNS at the server.
+2. In the **Environment** tab, set `PARAPH__APP__PUBLIC_URL=https://<your-domain>` — change the scheme to `https://`, not only the host, and use no trailing path.
+3. In the same tab, set `PARAPH__AUTH__LOCAL_ADMIN_EMAIL=admin@<your-domain>` so the sign-in email matches the new domain, and leave `PARAPH__AUTH__LOCAL_ADMIN_PASSWORD` unchanged unless you are rotating it. After the redeploy, sign in with the new email. (The email is only a sign-in identifier, so keeping the original address also works — but then keep signing in with that original address.)
+4. **Redeploy** the stack so the containers pick up the new environment (a restart alone keeps the old environment), then open `https://<your-domain>` and sign in again — the old HTTP session does not carry over once `Secure` cookies are enabled.
+5. If you use OIDC, share links, or MCP clients, update their callback/endpoint URLs to the same `https://<your-domain>` base.
+
+`PARAPH__SERVER__TRUSTED_PROXIES` is set to `10.0.1.0/24`, Dokploy's default `dokploy-network` subnet, which is the network Dokploy's Traefik arrives from. Paraph only honours `X-Forwarded-For` / `X-Real-Ip` from trusted proxies, and uses them for per-client login rate limits and audit logs; it does not trust the wider private ranges. If your `dokploy-network` uses a different subnet, or another reverse proxy sits in front of Paraph, replace the value with that proxy's address or subnet (a single `/32` for the Traefik container is narrowest if you can determine it). Leaving it empty also works, but then every client shares the proxy's IP in login rate limits and audit logs. Trust only addresses your own proxies control.
 
 ## Secrets and data
 

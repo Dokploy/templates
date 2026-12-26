@@ -1,0 +1,22 @@
+services:
+  tileserver-gl:
+    image: maptiler/tileserver-gl:v5.8.0
+    restart: unless-stopped
+    expose:
+      - 8080
+    environment:
+      - TILESERVER_GL_ALLOWED_HOSTS=${TILESERVER_GL_ALLOWED_HOSTS}
+      - TILESERVER_GL_FILE=${TILESERVER_GL_FILE}
+    command:
+      - /bin/bash
+      - -c
+      - |
+        if [ -n "$$TILESERVER_GL_FILE" ]; then
+          exec /usr/src/app/docker-entrypoint.sh --file "$$TILESERVER_GL_FILE"
+        fi
+        exec /usr/src/app/docker-entrypoint.sh
+    volumes:
+      - tileserver-gl-data:/data
+
+volumes:
+  tileserver-gl-data:

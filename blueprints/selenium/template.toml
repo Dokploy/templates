@@ -1,0 +1,12 @@
+[variables]
+main_domain = "${domain}"
+
+[config]
+env = [
+  "SE_EXTERNAL_URL=http://${main_domain}",
+]
+
+[[config.domains]]
+serviceName = "selenium"
+port = 4444
+host = "${main_domain}"

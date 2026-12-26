@@ -1,0 +1,37 @@
+services:
+  chrome:
+    image: selenium/node-chrome:4.55.0-20261212
+    platform: linux/amd64
+    shm_size: 2gb
+    restart: unless-stopped
+    depends_on:
+      - selenium
+    environment:
+      - SE_EVENT_BUS_HOST=selenium
+
+  edge:
+    image: selenium/node-edge:4.55.0-20261212
+    platform: linux/amd64
+    shm_size: 2gb
+    restart: unless-stopped
+    depends_on:
+      - selenium
+    environment:
+      - SE_EVENT_BUS_HOST=selenium
+
+  firefox:
+    image: selenium/node-firefox:4.55.0-20261212
+    shm_size: 2gb
+    restart: unless-stopped
+    depends_on:
+      - selenium
+    environment:
+      - SE_EVENT_BUS_HOST=selenium
+
+  selenium:
+    image: selenium/hub:4.55.0-20261212
+    restart: unless-stopped
+    expose:
+      - "4444"
+    environment:
+      - SE_EXTERNAL_URL=${SE_EXTERNAL_URL}

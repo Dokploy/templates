@@ -71,7 +71,7 @@ services:
     depends_on:
       <<: *airflow-common-depends-on
       airflow-init:
-        condition: service_healthy
+        condition: service_completed_successfully
 
   airflow-scheduler:
     <<: *airflow-common
@@ -85,7 +85,7 @@ services:
     depends_on:
       <<: *airflow-common-depends-on
       airflow-init:
-        condition: service_healthy
+        condition: service_completed_successfully
 
   airflow-dag-processor:
     <<: *airflow-common
@@ -99,7 +99,7 @@ services:
     depends_on:
       <<: *airflow-common-depends-on
       airflow-init:
-        condition: service_healthy
+        condition: service_completed_successfully
 
   airflow-worker:
     <<: *airflow-common
@@ -118,7 +118,7 @@ services:
       airflow:
         condition: service_healthy
       airflow-init:
-        condition: service_healthy
+        condition: service_completed_successfully
 
   airflow-triggerer:
     <<: *airflow-common
@@ -132,24 +132,22 @@ services:
     depends_on:
       <<: *airflow-common-depends-on
       airflow-init:
-        condition: service_healthy
+        condition: service_completed_successfully
 
   airflow-init:
     <<: *airflow-common
-    restart: unless-stopped
+    restart: "no"
     user: "0:0"
     entrypoint: /bin/bash
     command:
       - -c
       - |
+        set -e
         mkdir -pv /opt/airflow/logs /opt/airflow/dags /opt/airflow/plugins /opt/airflow/config
         chown -Rv "$${AIRFLOW_UID:-50000}:0" /opt/airflow/logs /opt/airflow/dags /opt/airflow/plugins /opt/airflow/config
         /entrypoint airflow db migrate
         /entrypoint
         gosu airflow airflow db check
-        touch /opt/airflow/config/init-done
-        chown "$${AIRFLOW_UID:-50000}:0" /opt/airflow/config/init-done
-        exec sleep infinity
     environment:
       <<: *airflow-common-env
       _AIRFLOW_DB_MIGRATE: "true"
@@ -157,12 +155,6 @@ services:
       _AIRFLOW_WWW_USER_USERNAME: ${_AIRFLOW_WWW_USER_USERNAME}
       _AIRFLOW_WWW_USER_PASSWORD: ${_AIRFLOW_WWW_USER_PASSWORD}
       _PIP_ADDITIONAL_REQUIREMENTS: ""
-    healthcheck:
-      test: ["CMD-SHELL", "test -f /opt/airflow/config/init-done"]
-      interval: 10s
-      timeout: 5s
-      retries: 30
-      start_period: 180s
 
 volumes:
   postgres-db-volume:

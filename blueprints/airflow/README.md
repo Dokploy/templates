@@ -4,7 +4,7 @@ Apache Airflow is a platform to programmatically author, schedule, and monitor w
 
 ## First Run
 
-On first boot, `airflow-init` creates the named-volume directories, migrates the metadata database, and creates the administrator account. Wait until the API server health check passes, then open the domain. The UI is served on port 8080.
+On every deploy, `airflow-init` runs once before the other Airflow services start: it creates the named-volume directories, migrates the metadata database (idempotent, so redeploys and upgrades re-run it safely), and creates the administrator account if it does not exist yet. The other services wait for it to complete successfully, so an exited `airflow-init` container after a deploy is expected. Wait until the API server health check passes, then open the domain. The UI is served on port 8080.
 
 Example DAGs are loaded (`AIRFLOW__CORE__LOAD_EXAMPLES=true`) and new DAGs start paused.
 
@@ -15,7 +15,7 @@ Login is required.
 - **Username**: `airflow` (`_AIRFLOW_WWW_USER_USERNAME`)
 - **Password**: generated in `_AIRFLOW_WWW_USER_PASSWORD` (find it in the service Environment tab in Dokploy)
 
-Change the password by updating `_AIRFLOW_WWW_USER_PASSWORD` in the Environment tab and recreating the admin user, or by changing it in the Airflow UI after login.
+Change the password in the Airflow UI after login. `_AIRFLOW_WWW_USER_PASSWORD` is only used when the administrator account is first created: updating it in the Environment tab afterwards does not change the existing account's password.
 
 `POSTGRES_PASSWORD`, `FERNET_KEY`, and `AIRFLOW__API_AUTH__JWT_SECRET` are generated internal secrets, not the browser login.
 

@@ -1,0 +1,57 @@
+services:
+  staaash:
+    image: ghcr.io/itsmeares/staaash:v2.2.3
+    restart: unless-stopped
+    expose:
+      - 2113
+    environment:
+      NODE_ENV: production
+      PORT: "2113"
+      DB_PASSWORD: ${DB_PASSWORD}
+      UPLOAD_LOCATION: /data/files
+      STAAASH_PUBLIC_URL: ${STAAASH_PUBLIC_URL:-}
+    volumes:
+      - staaash-files:/data/files
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:2113/api/health/live"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+  worker:
+    image: ghcr.io/itsmeares/staaash:v2.2.3
+    restart: unless-stopped
+    command: ["node", "/worker/dist/index.js"]
+    environment:
+      NODE_ENV: production
+      DB_PASSWORD: ${DB_PASSWORD}
+      UPLOAD_LOCATION: /data/files
+    volumes:
+      - staaash-files:/data/files
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # Staaash looks for its database at the name "db".
+  db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: staaash
+    volumes:
+      - staaash-db:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d staaash"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  staaash-files: {}
+  staaash-db: {}

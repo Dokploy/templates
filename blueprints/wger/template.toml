@@ -8,6 +8,7 @@ site_url = "http://${main_domain}"
 csrf_trusted_origins = "http://${main_domain}"
 wger_instance = "https://wger.de"
 sync_ingredients_dump_url = "https://wger.de/media/ingredients/ingredients.jsonl.gz"
+allow_registration = "True"
 ps_database_uri = "postgres://wger:${postgres_password}@db:5432/wger"
 ps_storage_pg_uri = "postgres://powersync_storage:${powersync_storage_password}@db:5432/wger"
 
@@ -22,6 +23,7 @@ env = [
   "SYNC_INGREDIENTS_DUMP_URL=${sync_ingredients_dump_url}",
   "PS_DATABASE_URI=${ps_database_uri}",
   "PS_STORAGE_PG_URI=${ps_storage_pg_uri}",
+  "ALLOW_REGISTRATION=${allow_registration}",
 ]
 
 [[config.domains]]
@@ -139,6 +141,18 @@ server {
 
     location /media/ {
         alias /wger/media/;
+    }
+
+    # Never serve dotfiles (defense in depth: JWT keys live on a private
+    # volume outside media, but a stray dotfile must not be downloadable)
+    location = /media/.jwt.env {
+        deny all;
+        return 404;
+    }
+
+    location ~ "/\\.(?!well-known)" {
+        deny all;
+        return 404;
     }
 
     # Increase max body size to allow for video uploads

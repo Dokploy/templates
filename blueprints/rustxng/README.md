@@ -10,7 +10,10 @@ Open the assigned domain to use the search UI or call `/search`, `/scrape`, and 
 
 ## Auth
 
-The public web UI and search API have no login by default (`auth.state` is `none`). For internet-facing deployments, enable rate limiting and trusted proxies in `settings.toml` as described in the upstream [deploy README](https://github.com/RustXNG/RustXNG/blob/main/deploy/README.md). To protect Streamable HTTP MCP, set `mcp.http = true`, `mcp.auth_token`, and `mcp.allowed_hosts` in settings.
+> [!WARNING]
+> The public web UI and search API have no login (`auth.state` is `none`). Anyone who can reach the domain can use it. Put the deploy behind access control, or keep the domain private, before exposing it.
+
+The upstream rate limiter is enabled by default in the generated settings (`server.limiter = true`). Behind Dokploy's Traefik proxy the direct peer is not loopback, so forwarded client addresses are not trusted and all clients share one limit; that still caps abuse of a public no-login instance, but busy multi-user deployments may hit `429` responses. For per-client limits, switch to the `[server.limiter]` table form with a narrow `trusted_proxies` list for your proxy address/CIDR, as described in the upstream [deploy README](https://github.com/RustXNG/RustXNG/blob/main/deploy/README.md). Note that the table form applies fixed built-in limits (API formats and `/mcp` share 4 requests per client per hour), so list your own API/MCP clients under `[server.limiter.botdetection.ip_lists]` `pass_ip` to exempt them. To protect Streamable HTTP MCP, set `mcp.http = true`, `mcp.auth_token`, and `mcp.allowed_hosts` in settings.
 
 ## Credentials
 

@@ -1,0 +1,17 @@
+{
+  "id": "rustxng",
+  "name": "RustXNG",
+  "version": "1.5.0",
+  "description": "RustXNG is a self-hosted metasearch and web extraction engine with an HTTP API, web UI, and MCP tools for AI agents.",
+  "logo": "rustxng.png",
+  "links": {
+    "github": "https://github.com/RustXNG/RustXNG",
+    "website": "https://xng.sahen.site/",
+    "docs": "https://github.com/RustXNG/RustXNG/blob/main/docs/README.md"
+  },
+  "tags": [
+    "search",
+    "api",
+    "ai-agents"
+  ]
+}

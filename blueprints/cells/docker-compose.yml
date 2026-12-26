@@ -1,0 +1,66 @@
+services:
+  cells:
+    image: pydio/cells:4.4.19
+    restart: unless-stopped
+    expose:
+      - 8080
+    depends_on:
+      mariadb:
+        condition: service_healthy
+    environment:
+      - CELLS_BIND=0.0.0.0:8080
+      - CELLS_SITE_BIND=0.0.0.0:8080
+      - CELLS_EXTERNAL=${CELLS_EXTERNAL}
+      - CELLS_SITE_EXTERNAL=${CELLS_EXTERNAL}
+      - CELLS_NO_TLS=1
+      - CELLS_SITE_NO_TLS=1
+      - CELLS_WORKING_DIR=/var/cells
+      - MYSQL_PASSWORD=${MYSQL_PASSWORD}
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD}
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        if ! cells admin config check > /dev/null 2>&1; then
+        cat <<EOF > /tmp/install-conf.yml
+        dbconnectiontype: tcp
+        dbtcphostname: mariadb
+        dbtcpport: "3306"
+        dbtcpname: cells
+        dbtcpuser: pydio
+        dbtcppassword: "$${MYSQL_PASSWORD}"
+        dbusedefaults: true
+        frontendlogin: admin
+        frontendpassword: "$${ADMIN_PASSWORD}"
+        frontendapplicationtitle: "Pydio Cells"
+        frontenddefaultlanguage: en-us
+        EOF
+        export CELLS_INSTALL_YAML=/tmp/install-conf.yml
+        fi
+        exec docker-entrypoint.sh cells start
+    volumes:
+      - cells-data:/var/cells
+
+  mariadb:
+    image: mariadb:11.4
+    restart: unless-stopped
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    environment:
+      - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD}
+      - MYSQL_DATABASE=cells
+      - MYSQL_USER=pydio
+      - MYSQL_PASSWORD=${MYSQL_PASSWORD}
+    volumes:
+      - mariadb-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+volumes:
+  cells-data:
+  mariadb-data:

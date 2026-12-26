@@ -15,4 +15,4 @@ All configuration and data are persisted on the `cells-data` and `mariadb-data` 
 
 ## HTTPS
 
-By default `CELLS_EXTERNAL` is set to `http://<domain>` with TLS terminated at the reverse proxy (`CELLS_NO_TLS=1`). When exposing the app over HTTPS on a real domain, update `CELLS_EXTERNAL` to `https://<domain>`.
+By default `CELLS_EXTERNAL` is set to `https://<domain>` with TLS terminated at the reverse proxy (`CELLS_NO_TLS=1`), matching the HTTPS domain Dokploy assigns. If you serve the app over plain HTTP only, update `CELLS_EXTERNAL` to `http://<domain>` so generated URLs and login redirects match.

@@ -16,7 +16,9 @@ Form-based login is used (`AUTH=form`).
 ## Environment
 
 - `INTERNAL_ADDRESS` is set to `http://<your-domain>` so *arr apps can reach Quasarr. If you change the domain in Dokploy, update this URL to match.
-- Optional upstream variables (`EXTERNAL_ADDRESS`, `QUASARR_SECURE_COOKIES`, per-source log levels) can be added in the Environment tab; see upstream `.env.example`.
+- `EXTERNAL_ADDRESS` is wired and defaults to the same `http://<your-domain>`. If you serve the domain over HTTPS, update it in the Environment tab to `https://<your-domain>` (no trailing slash).
+- `QUASARR_SECURE_COOKIES` is wired and defaults to `false` so login works over HTTP. Set it to `true` in the Environment tab only when all browser access uses HTTPS behind a TLS-terminating proxy; over plain HTTP a secure session cookie would not be sent back and login would not stick.
+- `LOG=INFO` sets the base log level and can be changed in the Environment tab.
 
 ## Secrets and data
 

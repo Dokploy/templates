@@ -1,0 +1,15 @@
+# dokploy: allow-host-ports — TeamSay clients connect over raw UDP 7443 (QUIC); Traefik cannot route it, so the port must be published on the host.
+services:
+  teamsay:
+    image: ghcr.io/aloky/teamsay-server:0.5.0
+    restart: unless-stopped
+    command: ["serve", "--server-name", "${SERVER_NAME}"]
+    ports:
+      - "7443:7443/udp"
+    environment:
+      - TEAMSAY_OWNER_TOKEN=${OWNER_TOKEN}
+    volumes:
+      - teamsay-data:/data
+
+volumes:
+  teamsay-data:

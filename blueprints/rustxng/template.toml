@@ -21,7 +21,7 @@ bind_address = "0.0.0.0"
 port = 29483
 secret_key = "${server_secret}"
 base_url = "http://${main_domain}/"
-limiter = false
+limiter = true
 method = "POST"
 
 [search]

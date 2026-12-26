@@ -1,0 +1,20 @@
+{
+  "id": "youpi-pg",
+  "name": "YouPI PG",
+  "version": "2.0.0-405327c",
+  "description": "Self-hosted UPI and cash-on-delivery payment gateway with dynamic QR checkout, single-slot FIFO queue, and bank-alert observation. Experimental research software with no upstream license file or published image; built from source at a pinned commit.",
+  "logo": "youpi-pg.svg",
+  "links": {
+    "github": "https://github.com/youpi-pg/YouPI-PG",
+    "website": "https://github.com/youpi-pg/YouPI-PG",
+    "docs": "https://github.com/youpi-pg/YouPI-PG/blob/main/docs/CONFIGURATION.md"
+  },
+  "tags": [
+    "payments",
+    "upi",
+    "checkout",
+    "payment-gateway",
+    "ecommerce",
+    "self-hosted"
+  ]
+}

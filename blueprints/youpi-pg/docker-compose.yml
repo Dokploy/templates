@@ -1,0 +1,32 @@
+services:
+  youpi-pg:
+    build:
+      context: "https://github.com/youpi-pg/YouPI-PG.git#405327c27d78ae9d0dccdb1e2d2426cefc359477"
+      dockerfile: Dockerfile
+      target: runner
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      YOUPI_MODE: localhost
+      YOUPI_ALLOW_LOCALHOST_MODE: "true"
+      YOUPI_BIND_HOST: "0.0.0.0"
+      BASE_PAYMENT_API_URL: http://localhost:6100
+      BASE_CHECKOUT_URL: http://localhost:7000
+      BASE_ADMIN_URL: http://localhost:6001
+      USE_SQLITE_FALLBACK: "true"
+      SQLITE_DB_PATH: /app/data/youpi_pg.sqlite
+      PAYMENT_API_PORT: 6100
+      CHECKOUT_PORTAL_PORT: 7000
+      MERCHANT_ADMIN_PORT: 6001
+      GMAIL_OBSERVER_PORT: 6003
+      SMS_OBSERVER_PORT: 6002
+      COIN_WALLET_STORE_PORT: 5000
+      CONTROL_CENTER_PORT: 8090
+      ADMIN_API_TOKEN: ${ADMIN_API_TOKEN}
+    expose:
+      - "6001"
+    volumes:
+      - youpi-data:/app/data
+
+volumes:
+  youpi-data:

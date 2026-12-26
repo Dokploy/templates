@@ -1,0 +1,14 @@
+[variables]
+main_domain = "${domain}"
+admin_api_token = "${password:48}"
+
+[config]
+env = [
+  "ADMIN_API_TOKEN=${admin_api_token}"
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "youpi-pg"
+port = 6001
+host = "${main_domain}"

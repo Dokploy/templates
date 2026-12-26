@@ -1,0 +1,19 @@
+{
+  "id": "librenms",
+  "name": "LibreNMS",
+  "version": "26.12.2",
+  "description": "Auto-discovering community-based network monitoring system supporting SNMP, alerting, graphing, and a full web dashboard.",
+  "logo": "librenms.svg",
+  "links": {
+    "github": "https://github.com/librenms/librenms",
+    "website": "https://www.librenms.org",
+    "docs": "https://docs.librenms.org"
+  },
+  "tags": [
+    "monitoring",
+    "network",
+    "snmp",
+    "alerting",
+    "observability"
+  ]
+}

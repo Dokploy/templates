@@ -1,0 +1,121 @@
+services:
+  db:
+    image: mariadb:12.3.4
+    restart: unless-stopped
+    command:
+      - "mariadbd"
+      - "--innodb-file-per-table=1"
+      - "--lower-case-table-names=0"
+      - "--character-set-server=utf8mb4"
+      - "--collation-server=utf8mb4_unicode_ci"
+    volumes:
+      - db-data:/var/lib/mysql
+    environment:
+      TZ: UTC
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD}
+      MYSQL_DATABASE: librenms
+      MYSQL_USER: librenms
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  redis:
+    image: redis:7.2-alpine
+    restart: unless-stopped
+    environment:
+      TZ: UTC
+    volumes:
+      - redis-data:/data
+
+  librenms:
+    image: librenms/librenms:26.12.2
+    restart: unless-stopped
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    expose:
+      - 8000
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    volumes:
+      - librenms-data:/data
+    environment:
+      TZ: UTC
+      PUID: "1000"
+      PGID: "1000"
+      DB_HOST: db
+      DB_NAME: librenms
+      DB_USER: librenms
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_TIMEOUT: "60"
+      MEMORY_LIMIT: 256M
+      MAX_INPUT_VARS: "1000"
+      UPLOAD_MAX_SIZE: 16M
+      OPCACHE_MEM_SIZE: "128"
+      REAL_IP_FROM: 0.0.0.0/32
+      REAL_IP_HEADER: X-Forwarded-For
+      LOG_IP_VAR: remote_addr
+      CACHE_DRIVER: redis
+      SESSION_DRIVER: redis
+      REDIS_HOST: redis
+      LIBRENMS_SNMP_COMMUNITY: librenmsdocker
+      LIBRENMS_WEATHERMAP: "false"
+      LIBRENMS_WEATHERMAP_SCHEDULE: "*/5 * * * *"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/login"]
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 60s
+
+  dispatcher:
+    image: librenms/librenms:26.12.2
+    restart: unless-stopped
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    depends_on:
+      librenms:
+        condition: service_healthy
+      redis:
+        condition: service_started
+      db:
+        condition: service_healthy
+    volumes:
+      - librenms-data:/data
+    environment:
+      TZ: UTC
+      PUID: "1000"
+      PGID: "1000"
+      DB_HOST: db
+      DB_NAME: librenms
+      DB_USER: librenms
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_TIMEOUT: "60"
+      DISPATCHER_NODE_ID: dispatcher1
+      SIDECAR_DISPATCHER: "1"
+      MEMORY_LIMIT: 256M
+      MAX_INPUT_VARS: "1000"
+      UPLOAD_MAX_SIZE: 16M
+      OPCACHE_MEM_SIZE: "128"
+      REAL_IP_FROM: 0.0.0.0/32
+      REAL_IP_HEADER: X-Forwarded-For
+      LOG_IP_VAR: remote_addr
+      CACHE_DRIVER: redis
+      SESSION_DRIVER: redis
+      REDIS_HOST: redis
+      LIBRENMS_SNMP_COMMUNITY: librenmsdocker
+      LIBRENMS_WEATHERMAP: "false"
+      LIBRENMS_WEATHERMAP_SCHEDULE: "*/5 * * * *"
+
+volumes:
+  db-data:
+  redis-data:
+  librenms-data:

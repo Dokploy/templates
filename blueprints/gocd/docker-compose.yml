@@ -8,6 +8,19 @@ services:
       - gocd-data:/godata
       - gocd-home:/home/go
 
+  gocd-agent:
+    image: gocd/gocd-agent-alpine:v26.2.0
+    restart: unless-stopped
+    depends_on:
+      - gocd
+    environment:
+      - GO_SERVER_URL=http://gocd:8153/go
+    volumes:
+      - gocd-agent-data:/godata
+      - gocd-agent-home:/home/go
+
 volumes:
   gocd-data:
   gocd-home:
+  gocd-agent-data:
+  gocd-agent-home:

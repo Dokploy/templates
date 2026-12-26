@@ -1,6 +1,6 @@
 services:
   obscreen:
-    image: obscreen/obscreen:v2026.12.54
+    image: obscreen/obscreen:v2026.12.55
     restart: unless-stopped
     expose:
       - 5000

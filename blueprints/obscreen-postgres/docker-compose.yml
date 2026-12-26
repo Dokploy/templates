@@ -1,0 +1,47 @@
+services:
+  obscreen:
+    image: obscreen/obscreen:v2026.12.56
+    restart: unless-stopped
+    expose:
+      - 5000
+    volumes:
+      - obscreen-data:/app/data
+      - obscreen-license:/app/license
+    environment:
+      PORT: "5000"
+      NO_ZEROCONF: "true"
+      BEHIND_REVERSE_PROXY: "true"
+      SECRET_KEY: ${SECRET_KEY}
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      FROZEN_VAR_EXTERNAL_URL: ${EXTERNAL_URL}
+      MALLOC_MMAP_THRESHOLD_: "1048576"
+      MALLOC_TRIM_THRESHOLD_: "1048576"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost:5000/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    volumes:
+      - obscreen-db:/var/lib/postgresql/data
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  obscreen-data:
+  obscreen-license:
+  obscreen-db:

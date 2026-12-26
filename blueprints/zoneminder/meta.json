@@ -1,0 +1,19 @@
+{
+  "id": "zoneminder",
+  "name": "ZoneMinder",
+  "version": "1.38.6",
+  "description": "Free, open-source closed-circuit television (CCTV) and video surveillance application supporting IP, USB, and analog cameras.",
+  "logo": "zoneminder.png",
+  "links": {
+    "github": "https://github.com/ZoneMinder/zoneminder",
+    "website": "https://zoneminder.com",
+    "docs": "https://zoneminder.readthedocs.io"
+  },
+  "tags": [
+    "cctv",
+    "surveillance",
+    "video",
+    "security",
+    "nvr"
+  ]
+}

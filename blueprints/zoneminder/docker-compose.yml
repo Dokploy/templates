@@ -1,0 +1,50 @@
+services:
+  zoneminder:
+    image: ghcr.io/zoneminder/zoneminder:1.38.6
+    restart: unless-stopped
+    expose:
+      - 80
+    depends_on:
+      db:
+        condition: service_healthy
+    stop_grace_period: 60s
+    environment:
+      TZ: UTC
+      ZM_DB_HOST: db
+      ZM_DB_NAME: zm
+      ZM_DB_USER: zmuser
+      ZM_DB_PASS: ${ZM_DB_PASS}
+    volumes:
+      - zoneminder-data:/var/lib/zoneminder
+      - zoneminder-config:/etc/zm
+      - zoneminder-logs:/var/log/zoneminder
+    tmpfs:
+      - /dev/shm:size=512M
+
+  db:
+    image: mariadb:11.4
+    restart: unless-stopped
+    command:
+      - --transaction-isolation=READ-COMMITTED
+      - --skip-log-bin
+      - --innodb-buffer-pool-size=256M
+    environment:
+      TZ: UTC
+      MARIADB_DATABASE: zm
+      MARIADB_USER: zmuser
+      MARIADB_PASSWORD: ${ZM_DB_PASS}
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD}
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+volumes:
+  zoneminder-data:
+  zoneminder-config:
+  zoneminder-logs:
+  db-data:

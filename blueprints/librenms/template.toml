@@ -1,0 +1,16 @@
+[variables]
+main_domain = "${domain}"
+db_password = "${password:32}"
+mariadb_root_password = "${password:32}"
+
+[config]
+env = [
+  "DB_PASSWORD=${db_password}",
+  "MARIADB_ROOT_PASSWORD=${mariadb_root_password}",
+  "BASE_URL=http://${main_domain}",
+]
+
+[[config.domains]]
+serviceName = "librenms"
+port = 8000
+host = "${main_domain}"

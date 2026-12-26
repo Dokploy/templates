@@ -8,10 +8,11 @@ services:
       - ALL
     environment:
       - SECRET_KEY=${SECRET_KEY}
-      - AUTH_MODE=local
-      - FORWARDED_ALLOW_IPS=10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,127.0.0.1
-      - COOKIE_SECURE=false
-      - REGISTRATION_ENABLED=true
+      - AUTH_MODE=${AUTH_MODE}
+      - FORWARDED_ALLOW_IPS=${FORWARDED_ALLOW_IPS}
+      - COOKIE_SECURE=${COOKIE_SECURE}
+      - REGISTRATION_ENABLED=${REGISTRATION_ENABLED}
+      - PUBLIC_BASE_URL=${PUBLIC_BASE_URL}
     expose:
       - "8000"
     volumes:

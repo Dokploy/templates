@@ -21,7 +21,7 @@ services:
       - X_FORWARDED_PROTO_HEADER_SET=True
       - USE_X_FORWARDED_HOST=True
       - WGER_INSTANCE=${WGER_INSTANCE}
-      - ALLOW_REGISTRATION=True
+      - ALLOW_REGISTRATION=${ALLOW_REGISTRATION}
       - ALLOW_GUEST_USERS=False
       - ALLOW_UPLOAD_VIDEOS=True
       - MIN_ACCOUNT_AGE_TO_TRUST=21
@@ -80,11 +80,15 @@ services:
       - /bin/bash
       - -c
       - |
-        if [ ! -s /home/wger/media/.jwt.env ]; then
-          python3 manage.py generate-jwt-keys | grep 'JWT_' > /home/wger/media/.jwt.env
+        if [ -e /home/wger/media/.jwt.env ]; then
+          rm -f /home/wger/media/.jwt.env /home/wger/.jwt-keys/jwt.env
+        fi
+        if [ ! -s /home/wger/.jwt-keys/jwt.env ]; then
+          umask 077
+          python3 manage.py generate-jwt-keys | grep 'JWT_' > /home/wger/.jwt-keys/jwt.env
         fi
         set -a
-        . /home/wger/media/.jwt.env
+        . /home/wger/.jwt-keys/jwt.env
         set +a
         (
           for i in $$(seq 1 90); do
@@ -96,6 +100,7 @@ services:
     volumes:
       - static:/home/wger/static
       - media:/home/wger/media
+      - jwt-keys:/home/wger/.jwt-keys
     healthcheck:
       test: ["CMD", "wget", "--no-verbose", "--tries=1", "-O", "/dev/null", "http://localhost:8000/api/v2/version/"]
       interval: 10s
@@ -180,11 +185,11 @@ services:
       - -c
       - |
         for i in $$(seq 1 90); do
-          [ -s /home/wger/media/.jwt.env ] && break
+          [ -s /home/wger/.jwt-keys/jwt.env ] && break
           sleep 4
         done
         set -a
-        . /home/wger/media/.jwt.env
+        . /home/wger/.jwt-keys/jwt.env
         set +a
         exec /start-worker
     environment:
@@ -201,7 +206,7 @@ services:
       - X_FORWARDED_PROTO_HEADER_SET=True
       - USE_X_FORWARDED_HOST=True
       - WGER_INSTANCE=${WGER_INSTANCE}
-      - ALLOW_REGISTRATION=True
+      - ALLOW_REGISTRATION=${ALLOW_REGISTRATION}
       - ALLOW_GUEST_USERS=False
       - ALLOW_UPLOAD_VIDEOS=True
       - MIN_ACCOUNT_AGE_TO_TRUST=21
@@ -256,6 +261,7 @@ services:
     volumes:
       - static:/home/wger/static:ro
       - media:/home/wger/media
+      - jwt-keys:/home/wger/.jwt-keys:ro
     depends_on:
       wger:
         condition: service_healthy
@@ -274,11 +280,11 @@ services:
       - -c
       - |
         for i in $$(seq 1 90); do
-          [ -s /home/wger/media/.jwt.env ] && break
+          [ -s /home/wger/.jwt-keys/jwt.env ] && break
           sleep 4
         done
         set -a
-        . /home/wger/media/.jwt.env
+        . /home/wger/.jwt-keys/jwt.env
         set +a
         exec /start-beat
     environment:
@@ -295,7 +301,7 @@ services:
       - X_FORWARDED_PROTO_HEADER_SET=True
       - USE_X_FORWARDED_HOST=True
       - WGER_INSTANCE=${WGER_INSTANCE}
-      - ALLOW_REGISTRATION=True
+      - ALLOW_REGISTRATION=${ALLOW_REGISTRATION}
       - ALLOW_GUEST_USERS=False
       - ALLOW_UPLOAD_VIDEOS=True
       - MIN_ACCOUNT_AGE_TO_TRUST=21
@@ -350,6 +356,7 @@ services:
     volumes:
       - celery-beat:/home/wger/beat/
       - media:/home/wger/media
+      - jwt-keys:/home/wger/.jwt-keys:ro
     depends_on:
       celery_worker:
         condition: service_healthy
@@ -377,7 +384,7 @@ services:
       - X_FORWARDED_PROTO_HEADER_SET=True
       - USE_X_FORWARDED_HOST=True
       - WGER_INSTANCE=${WGER_INSTANCE}
-      - ALLOW_REGISTRATION=True
+      - ALLOW_REGISTRATION=${ALLOW_REGISTRATION}
       - ALLOW_GUEST_USERS=False
       - ALLOW_UPLOAD_VIDEOS=True
       - MIN_ACCOUNT_AGE_TO_TRUST=21
@@ -444,3 +451,4 @@ volumes:
   redis-data:
   media:
   static:
+  jwt-keys:

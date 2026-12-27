@@ -1,7 +1,7 @@
 {
   "id": "palaloe",
   "name": "Palaloe",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "Palaloe is an open-source inbox for shops that sell in chat: WhatsApp, Instagram, TikTok, email, Shopee and TikTok Shop in one place, with an AI that answers from your own documents and shows what it based it on. Self-host it on your own server with Dokploy, which deploys Palaloe as a Docker Compose service in a few clicks.",
   "logo": "palaloe.svg",
   "links": {

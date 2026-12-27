@@ -1,7 +1,7 @@
 [variables]
 main_domain = "${domain}"
 cookie_secret = "${hash:32}"
-encryption_key = "${hash:32}"
+encryption_key = "${hash:64}"
 
 [config]
 # The dashboard on the domain, the API under /api on the same domain.

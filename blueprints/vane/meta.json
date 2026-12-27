@@ -1,0 +1,19 @@
+{
+  "id": "vane",
+  "name": "Vane",
+  "version": "1.12.2",
+  "description": "Privacy-focused AI answering engine with bundled SearxNG web search, cited answers, file uploads, and local or cloud LLM support.",
+  "logo": "vane-icon.png",
+  "links": {
+    "github": "https://github.com/ItzCrazyKns/Vane",
+    "website": "https://github.com/ItzCrazyKns/Vane",
+    "docs": "https://github.com/ItzCrazyKns/Vane/tree/master/docs/installation"
+  },
+  "tags": [
+    "ai",
+    "search",
+    "searxng",
+    "llm",
+    "answer-engine"
+  ]
+}

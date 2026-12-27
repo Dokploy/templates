@@ -1,0 +1,12 @@
+services:
+  vane:
+    image: itzcrazykns1337/vane:v1.12.2
+    command: ["sh", "-c", "unset HOSTNAME; exec /home/vane/entrypoint.sh"]
+    restart: unless-stopped
+    expose:
+      - 3000
+    volumes:
+      - vane_data:/home/vane/data
+
+volumes:
+  vane_data:

@@ -1,6 +1,6 @@
 services:
   customermates:
-    image: ghcr.io/customermates/customermates:1.8.0
+    image: ghcr.io/customermates/customermates:1.14.2
     restart: unless-stopped
     depends_on:
       customermates-postgres:

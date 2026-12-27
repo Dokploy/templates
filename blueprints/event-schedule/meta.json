@@ -1,0 +1,13 @@
+{
+  "id": "event-schedule",
+  "name": "Event Schedule",
+  "version": "1.0.159",
+  "description": "Open-source event calendar with ticketing, appointment booking, newsletters and QR check-in. No platform fees, and every paid feature is included when you selfhost.",
+  "logo": "event-schedule.png",
+  "links": {
+    "github": "https://github.com/eventschedule/eventschedule",
+    "website": "https://eventschedule.com",
+    "docs": "https://eventschedule.com/docs/selfhost/docker"
+  },
+  "tags": ["events", "calendar", "ticketing", "booking"]
+}

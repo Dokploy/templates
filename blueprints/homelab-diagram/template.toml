@@ -1,0 +1,16 @@
+[variables]
+main_domain = "${domain}"
+mcp_token = "${password:48}"
+
+[config]
+env = [
+  "HOMELAB_MCP_TOKEN=${mcp_token}",
+]
+mounts = []
+
+# The editor. No login: diagrams live in each visitor's browser, the
+# server stores nothing.
+[[config.domains]]
+serviceName = "homelab-diagram"
+port = 8080
+host = "${main_domain}"

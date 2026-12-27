@@ -4,12 +4,17 @@ QwenPaw is a self-hosted personal AI assistant with a browser Console, three-lay
 
 ## First run and authentication
 
-This template enables QwenPaw's optional HTTP basic auth using upstream's documented environment variables (`QWENPAW_AUTH_ENABLED`, `QWENPAW_AUTH_USERNAME`, `QWENPAW_AUTH_PASSWORD`), which upstream's `docker-compose.yml` ships commented out with sample value `yourpassword`. On first visit to the assigned domain, sign in with:
+This template enables QwenPaw's optional login authentication using upstream's documented environment variables (`QWENPAW_AUTH_ENABLED`, `QWENPAW_AUTH_USERNAME`, `QWENPAW_AUTH_PASSWORD`), which upstream's `docker-compose.yml` ships commented out with sample value `yourpassword`. On first visit to the assigned domain, sign in with:
 
 - **User:** `admin`
 - **Password:** the generated `QWENPAW_AUTH_PASSWORD` value from the Dokploy **Environment** tab.
 
-There is no first-visit admin wizard and no default password in this template. Rotate `QWENPAW_AUTH_PASSWORD` in the Environment tab and recreate the service when needed.
+There is no first-visit admin wizard and no default password in this template.
+
+> [!WARNING]
+> The `QWENPAW_AUTH_*` variables only auto-register the admin account on first startup. Once a user exists, upstream skips auto-registration, so changing `QWENPAW_AUTH_PASSWORD` in the Environment tab and recreating the service does **not** change the login password — the old password stays valid. The credential hash lives in `auth.json` in the `qwenpaw-secrets` volume (`/app/working.secret/auth.json`).
+
+To rotate the password, sign in to the Console and change it from the account dialog in the sidebar (current password + new password); existing sessions are invalidated. Keep `QWENPAW_AUTH_PASSWORD` in the Environment tab in sync with the new password, so a later auth reset does not re-register the old one. If the current password is lost, run `qwenpaw auth reset-password` in the container (`docker exec -it <container> qwenpaw auth reset-password`), or stop the service, delete `auth.json` from the `qwenpaw-secrets` volume, set the desired `QWENPAW_AUTH_PASSWORD` in the Environment tab, and restart — the admin is then re-registered from the environment variables on startup.
 
 > [!WARNING]
 > This deployment exposes a personal AI assistant with a file workspace and shell/tool execution capabilities. Enable HTTPS/TLS on the domain, keep the generated password private, and configure QwenPaw's Tool Guard / Access Policy before exposing it to untrusted users.

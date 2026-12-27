@@ -2,6 +2,10 @@
 
 RAGFlow v1.1.0 is an agent-native Retrieval-Augmented Generation (RAG) engine with document ingestion, knowledge bases, and a browser workspace. This blueprint deploys the upstream Go server with the Infinity document engine, MySQL metadata database, MinIO-compatible object storage (`pgsty/silo`), Kvrocks cache, and NATS JetStream queue.
 
+## Platform requirement (x86_64-v3 / AVX2 only)
+
+This template requires an **x86_64-v3 CPU (AVX2)** and does **not** run on ARM64. The Infinity document engine is pinned to `infiniflow/infinity:v0.7.5-x64-v3` — the exact image upstream RAGFlow v1.1.0 pins in `docker/docker-compose-base.yml` — which is published for `linux/amd64` only, so on ARM64 hosts the `infinity` container fails to start (no matching manifest / exec format error) and RAGFlow never becomes healthy. Older x86_64 CPUs without AVX2 (pre-x86_64-v3) will likewise crash Infinity with an illegal-instruction error. Upstream publishes a separate `v0.7.5-arm64` Infinity image, but this template does not use it and an ARM64 deployment is untested; do not deploy this template on ARM64.
+
 ## First run and authentication
 
 On first start the server initializes the MySQL schema and creates the default superuser `admin@ragflow.io` using the generated `ADMIN_DEFAULT_PASSWORD`. Open the domain assigned to the `ragflow` service and sign in with:
@@ -42,6 +46,7 @@ All mutable state lives in named Docker volumes: `ragflow_logs`, `infinity_data`
 
 This template is built despite the following screening/quality rule deviations, so maintainers can decide with full information:
 
+- **x86_64-v3 / AVX2 only, no ARM64:** the pinned Infinity image `infiniflow/infinity:v0.7.5-x64-v3` (upstream RAGFlow v1.1.0's own pin) is `linux/amd64`-only and needs an AVX2-capable (x86_64-v3) CPU; ARM64 hosts and pre-AVX2 x86_64 CPUs cannot run this stack (see Platform requirement above).
 - **Heavy multi-service stack:** six containers (`ragflow`, `infinity`, `mysql`, `minio`, `kvrocks`, `nats`). Upstream recommends a host with at least 12 GB RAM for the full Go stack; the small 4 GB laptop trial environment was satisfied by selecting the lighter Infinity engine instead of upstream's default Elasticsearch (also avoiding Elasticsearch's host `vm.max_map_count=262144` sysctl requirement). For production, size the host generously.
 - **Alternate document engine:** `DOC_ENGINE=infinity` (an officially documented upstream option and the repository's identified primary image) rather than default `elasticsearch`; switching engines later requires reindexing.
 - **External API keys for full functionality:** document parsing, embeddings, and chat need model provider credentials supplied in the UI; deploy-only login and core knowledge-base creation work without them, but document indexing does not produce embeddings until a model is configured.

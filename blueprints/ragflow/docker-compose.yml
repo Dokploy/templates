@@ -59,7 +59,7 @@ services:
       start_period: 120s
 
   infinity:
-    image: infiniflow/infinity:v0.7.6-dev4-x86_64-v3
+    image: infiniflow/infinity:v0.7.5-x64-v3
     restart: unless-stopped
     entrypoint:
       - /bin/sh
@@ -68,7 +68,7 @@ services:
         if [ ! -f /var/infinity/infinity_conf.toml ]; then
           cat > /var/infinity/infinity_conf.toml <<'EOF'
         [general]
-        version                  = "0.7.6-dev4"
+        version                  = "0.7.5"
         time_zone                = "utc+8"
 
         [network]
@@ -151,7 +151,7 @@ services:
       - mysql_data:/var/lib/mysql
       - mysql_init:/data/application
     healthcheck:
-      test: ["CMD-SHELL", "mysqladmin ping -uroot -p$$MYSQL_PASSWORD"]
+      test: ["CMD-SHELL", "mysqladmin ping -uroot -p$$MYSQL_ROOT_PASSWORD"]
       interval: 5s
       timeout: 5s
       retries: 60

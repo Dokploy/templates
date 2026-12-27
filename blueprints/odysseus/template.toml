@@ -66,6 +66,7 @@ env = [
   "PUID=1000",
   "PGID=1000",
   "SEARXNG_SECRET=${searxng_secret}",
+  "NTFY_BASE_URL=http://ntfy:80",
 ]
 
 [[config.domains]]

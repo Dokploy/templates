@@ -1,0 +1,19 @@
+[variables]
+main_domain = "${domain}"
+postgres_password = "${password:32}"
+secrets_key = "${base64:32}"
+owner_password = "${password:16}"
+
+[config]
+env = [
+  "POSTGRES_PASSWORD=${postgres_password}",
+  "SECRETS_KEY=${secrets_key}",
+  "OWNER_EMAIL=owner@example.com",
+  "OWNER_PASSWORD=${owner_password}",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "palaloe"
+port = 80
+host = "${main_domain}"

@@ -1,0 +1,15 @@
+{
+  "id": "palaloe",
+  "name": "Palaloe",
+  "version": "0.5.0",
+  "description": "Palaloe is an open-source inbox for shops that sell in chat: WhatsApp, Instagram, TikTok, email, Shopee and TikTok Shop in one place, with an AI that answers from your own documents and shows what it based it on. Self-host it on your own server with Dokploy, which deploys Palaloe as a Docker Compose service in a few clicks.",
+  "logo": "palaloe.svg",
+  "links": {
+    "github": "https://github.com/zeative/palaloe",
+    "website": "https://palaloe.kejaa.id",
+    "docs": "https://github.com/zeative/palaloe/blob/main/docs/self-hosting.md"
+  },
+  "tags": ["chat", "crm", "customer-support", "whatsapp", "ai"],
+  "seoTitle": "Self-Host Palaloe in minutes",
+  "seoDescription": "One inbox for WhatsApp, Instagram, TikTok, email and marketplaces, with an AI you can check. Self-host Palaloe on Dokploy in minutes."
+}

@@ -1,0 +1,19 @@
+{
+  "id": "tubehaus",
+  "name": "TubeHaus",
+  "version": "3.1.1",
+  "description": "TubeHaus is a private, self-hosted YouTube client with no Google account, ads or tracking. Watch with SponsorBlock and DeArrow, and keep subscriptions, playlists and history synced for your whole household.",
+  "logo": "tubehaus.svg",
+  "links": {
+    "github": "https://github.com/biolend83/tubehaus",
+    "website": "",
+    "docs": "https://github.com/biolend83/tubehaus#readme"
+  },
+  "tags": [
+    "video",
+    "youtube-alternative",
+    "privacy",
+    "streaming",
+    "media"
+  ]
+}

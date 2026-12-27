@@ -1,6 +1,6 @@
 services:
   relaticle:
-    image: ghcr.io/relaticle/relaticle:3.12.0
+    image: ghcr.io/relaticle/relaticle:3.25.0
     restart: unless-stopped
     environment:
       APP_NAME: ${APP_NAME:-Relaticle}
@@ -43,7 +43,7 @@ services:
       SESSION_SECURE_COOKIE: ${SESSION_SECURE_COOKIE:-}
       QUEUE_CONNECTION: redis
       BROADCAST_CONNECTION: reverb
-      BROADCAST_REVERB_HOST: relaticle-reverb
+      BROADCAST_REVERB_HOST: reverb
       BROADCAST_REVERB_PORT: 8080
       BROADCAST_REVERB_SCHEME: http
       REVERB_APP_SECRET:
@@ -83,7 +83,7 @@ services:
       start_period: 60s
 
   relaticle-horizon:
-    image: ghcr.io/relaticle/relaticle:3.12.0
+    image: ghcr.io/relaticle/relaticle:3.25.0
     restart: unless-stopped
     command: ["php", "/var/www/html/artisan", "horizon"]
     stop_signal: SIGTERM
@@ -113,7 +113,7 @@ services:
       CACHE_STORE: redis
       QUEUE_CONNECTION: redis
       BROADCAST_CONNECTION: reverb
-      BROADCAST_REVERB_HOST: relaticle-reverb
+      BROADCAST_REVERB_HOST: reverb
       BROADCAST_REVERB_PORT: 8080
       BROADCAST_REVERB_SCHEME: http
       REVERB_APP_SECRET:
@@ -124,6 +124,14 @@ services:
       SELF_HOSTED_AI_URL:
       SELF_HOSTED_AI_KEY:
       SELF_HOSTED_AI_MODELS:
+      MAIL_MAILER: ${MAIL_MAILER:-log}
+      MAIL_HOST: ${MAIL_HOST:-}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_ENCRYPTION: ${MAIL_ENCRYPTION:-tls}
+      MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-hello@example.com}
+      MAIL_FROM_NAME: ${MAIL_FROM_NAME:-Relaticle}
       AUTORUN_ENABLED: "false"
     extra_hosts:
       - "host.docker.internal:host-gateway"
@@ -139,7 +147,7 @@ services:
       start_period: 10s
 
   relaticle-scheduler:
-    image: ghcr.io/relaticle/relaticle:3.12.0
+    image: ghcr.io/relaticle/relaticle:3.25.0
     restart: unless-stopped
     command: ["php", "/var/www/html/artisan", "schedule:work"]
     stop_signal: SIGTERM
@@ -169,10 +177,19 @@ services:
       CACHE_STORE: redis
       QUEUE_CONNECTION: redis
       BROADCAST_CONNECTION: reverb
-      BROADCAST_REVERB_HOST: relaticle-reverb
+      BROADCAST_REVERB_HOST: reverb
       BROADCAST_REVERB_PORT: 8080
       BROADCAST_REVERB_SCHEME: http
       REVERB_APP_SECRET:
+      MAIL_MAILER: ${MAIL_MAILER:-log}
+      MAIL_HOST: ${MAIL_HOST:-}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_ENCRYPTION: ${MAIL_ENCRYPTION:-tls}
+      MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-hello@example.com}
+      MAIL_FROM_NAME: ${MAIL_FROM_NAME:-Relaticle}
+      RELATICLE_UPDATE_CHECK: ${RELATICLE_UPDATE_CHECK:-true}
       AUTORUN_ENABLED: "false"
     volumes:
       - storage:/var/www/html/storage/app
@@ -183,8 +200,9 @@ services:
       test: ["CMD", "healthcheck-schedule"]
       start_period: 10s
 
-  relaticle-reverb:
-    image: ghcr.io/relaticle/relaticle:3.12.0
+  # The relaticle service forwards websockets to a host with this exact name.
+  reverb:
+    image: ghcr.io/relaticle/relaticle:3.25.0
     restart: unless-stopped
     command: ["php", "/var/www/html/artisan", "reverb:start", "--host=0.0.0.0", "--port=8080"]
     stop_signal: SIGTERM

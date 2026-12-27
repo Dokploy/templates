@@ -9,6 +9,7 @@ env = [
   "POSTGRES_PASSWORD=${postgres_password}",
   "SECRETS_KEY=${secrets_key}",
   "SETUP_CODE=${setup_code}",
+  "COMPOSE_PROFILES=updates",
 ]
 mounts = []
 

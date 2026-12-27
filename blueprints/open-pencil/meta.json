@@ -1,0 +1,17 @@
+{
+  "id": "open-pencil",
+  "name": "OpenPencil",
+  "version": "0.17.0",
+  "description": "OpenPencil is the open-source, AI-native design editor and Figma alternative that opens .fig, .pen, and .sketch files, with real-time collaboration and self-hosted cloud documents.",
+  "logo": "open-pencil.svg",
+  "links": {
+    "github": "https://github.com/open-pencil/open-pencil",
+    "website": "https://openpencil.dev/",
+    "docs": "https://openpencil.dev/cloud/self-hosting/"
+  },
+  "tags": [
+    "design",
+    "collaboration",
+    "figma-alternative"
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "id": "olivares-ai",
+  "name": "Olivares AI",
+  "version": "1.0.5",
+  "description": "Self-hosted server that runs coding tools such as Claude Code, Codex and OpenCode in confined sessions you use from the browser.",
+  "logo": "olivares-ai.svg",
+  "links": {
+    "github": "https://github.com/olivaresai/olivares",
+    "website": "https://olivares.ai/",
+    "docs": "https://docs.olivares.ai/"
+  },
+  "tags": [
+    "ai",
+    "agent",
+    "developer-tools",
+    "self-hosted"
+  ]
+}

@@ -1,0 +1,59 @@
+services:
+  olivares-ai:
+    image: docker.io/olivaresai/olivares:1.0.5
+    restart: unless-stopped
+    hostname: olivares
+    # Dokploy's Traefik ends TLS, so the server speaks plain HTTP on the internal network only.
+    command:
+      - serve
+      - --listen=:8443
+      - --grpc-listen=127.0.0.1:8444
+      - --data-dir=/var/lib/olivares
+      - --insecure
+      - --insecure-allow-public-bind
+    expose:
+      - 8443
+    environment:
+      - OLIVARES_PUBLIC_URL=${OLIVARES_PUBLIC_URL}
+      - OLIVARES_LOGIN_TRUSTED_PROXIES=${OLIVARES_LOGIN_TRUSTED_PROXIES}
+      - OLIVARES_DATA_DIR=/var/lib/olivares
+      - HOME=/var/lib/olivares/home
+    volumes:
+      - olivares-data:/var/lib/olivares
+    user: "65532:65532"
+    read_only: true
+    tmpfs:
+      - /tmp:size=2g,noexec,nosuid,nodev
+    cap_drop:
+      - ALL
+    # A session runs in namespaces of its own. Docker's default seccomp profile refuses them, so
+    # this file is Docker's default plus what a session needs. Without it the console works and
+    # no session starts.
+    security_opt:
+      - no-new-privileges:true
+      - seccomp=../files/olivares-sessions.json
+      - systempaths=unconfined
+      # On Debian 13 and on Ubuntu 24.04 or later, Docker's own AppArmor profile stops sessions from
+      # starting. Load this one on the host as root, then set
+      # OLIVARES_APPARMOR_PROFILE=olivares-sessions and deploy again:
+      #   docker run --rm --entrypoint cat olivaresai/olivares:1.0.5 \
+      #     /usr/share/olivares/olivares-sessions.conf > /etc/apparmor.d/olivares-sessions
+      #   apparmor_parser -r /etc/apparmor.d/olivares-sessions
+      - apparmor=${OLIVARES_APPARMOR_PROFILE:-docker-default}
+    # Gives each session its own route to the network. Without it, only HTTP and HTTPS work.
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    stop_grace_period: 90s
+    deploy:
+      resources:
+        limits:
+          memory: 4G
+    healthcheck:
+      test: ["CMD", "olivares", "readyz", "--server=http://127.0.0.1:8443", "--timeout=3s"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 190s
+
+volumes:
+  olivares-data: {}

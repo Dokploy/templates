@@ -1,0 +1,14 @@
+[variables]
+main_domain = "${domain}"
+timezone = "Etc/UTC"
+
+[config]
+[[config.domains]]
+serviceName = "itemized"
+port = 8080
+host = "${main_domain}"
+
+[config.env]
+BASE_URL = "https://${main_domain}"
+TRUST_PROXY = "true"
+TZ = "${timezone}"

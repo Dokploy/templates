@@ -1,0 +1,16 @@
+services:
+  wizarr:
+    image: ghcr.io/wizarrrr/wizarr:v2026.12.0
+    restart: unless-stopped
+    expose:
+      - "5690"
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - DISABLE_BUILTIN_AUTH=false
+      - TZ=Africa/Cairo
+      - APP_URL=${app_url}
+    volumes:
+      - wizarr-data:/data
+volumes:
+  wizarr-data:

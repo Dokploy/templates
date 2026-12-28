@@ -1,0 +1,16 @@
+{
+  "description": "Gopeed is a high-speed download manager for HTTP, BitTorrent and magnet links with a web UI. Downloads and app storage are kept in persistent volumes.",
+  "id": "gopeed",
+  "links": {
+    "docs": "https://gopeed.com/docs",
+    "github": "https://github.com/GopeedLab/gopeed",
+    "website": "https://gopeed.com"
+  },
+  "logo": "gopeed.svg",
+  "name": "Gopeed",
+  "tags": [
+    "download-manager",
+    "torrent"
+  ],
+  "version": "2.0.0"
+}

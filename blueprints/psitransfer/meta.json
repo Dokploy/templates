@@ -1,0 +1,17 @@
+{
+  "id": "psitransfer",
+  "name": "PsiTransfer",
+  "version": "2.4.6",
+  "description": "PsiTransfer is a simple open-source self-hosted file sharing solution - upload files and share them through links with expiry, download limits and optional password protection.",
+  "logo": "psitransfer.png",
+  "links": {
+    "github": "https://github.com/psi-4ward/psitransfer",
+    "website": "",
+    "docs": ""
+  },
+  "tags": [
+    "file-sharing",
+    "upload",
+    "sharing"
+  ]
+}

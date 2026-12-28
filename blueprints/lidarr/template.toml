@@ -1,0 +1,15 @@
+[variables]
+main_domain = "${domain}"
+music_path = "/path/to/music"
+downloads_path = "/path/to/downloads"
+
+[config]
+mounts = []
+[[config.domains]]
+serviceName = "lidarr"
+port = 8686
+host = "${main_domain}"
+
+[config.env]
+MUSIC_PATH = "${music_path}"
+DOWNLOADS_PATH = "${downloads_path}"

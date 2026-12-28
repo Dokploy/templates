@@ -1,0 +1,17 @@
+{
+  "id": "martin",
+  "name": "Martin",
+  "version": "1.16.1",
+  "description": "Martin is a fast, lightweight tile server from the MapLibre project that generates and serves vector tiles (MVT) from PostGIS databases in real time, with a built-in web UI and catalog of tile sources, styles, fonts and sprites.",
+  "logo": "martin.png",
+  "links": {
+    "docs": "https://maplibre.org/martin/",
+    "github": "https://github.com/maplibre/martin",
+    "website": "https://maplibre.org/martin/"
+  },
+  "tags": [
+    "maps",
+    "gis",
+    "tileserver"
+  ]
+}

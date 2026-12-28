@@ -1,0 +1,18 @@
+services:
+  hermoso:
+    image: ghcr.io/hermoso-ai/hermoso:0.1.0
+    restart: unless-stopped
+    expose:
+      - 3000
+    environment:
+      - HERMOSO_PUBLIC_URL=${HERMOSO_PUBLIC_URL}
+      - HERMOSO_SERVER_TOKEN=${HERMOSO_SERVER_TOKEN}
+      - HERMOSO_SECRET_KEY=${HERMOSO_SECRET_KEY}
+      - HERMOSO_API_KEY=${HERMOSO_API_KEY}
+      - LAUNCH_BUILDER=off
+      - TRUST_PROXY=1
+    volumes:
+      - hermoso-data:/data
+
+volumes:
+  hermoso-data: {}

@@ -1,0 +1,17 @@
+services:
+  # First-run setup: the admin account is created on the /first_run page,
+  # which asks for the one-time Boot Code printed in this container's
+  # startup logs ("Boot Code: ..."). Open the container logs in Dokploy
+  # to read it.
+  pwpush:
+    image: pglombardo/pwpush:2.20.0
+    restart: unless-stopped
+    environment:
+      - DATABASE_URL=${DATABASE_URL}
+      - SECRET_KEY_BASE=${SECRET_KEY_BASE}
+    expose:
+      - "5100"
+    volumes:
+      - pwpush-db:/opt/PasswordPusher/db
+volumes:
+  pwpush-db:

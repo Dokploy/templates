@@ -1,0 +1,35 @@
+services:
+  web:
+    image: ghcr.io/nikkurkov/sitewatcher@sha256:c66f8916f531331b11c732ee389f2d255e68f21707e155e5db76454c54894e8d
+    command: [sitewatcher, web]
+    restart: unless-stopped
+    environment:
+      DATABASE_PATH: /data/sitewatcher.db
+      SITEWATCHER_WEB_BIND: 0.0.0.0
+      SITEWATCHER_WEB_ALLOWED_HOSTS: 127.0.0.1,localhost,${SITEWATCHER_WEB_ALLOWED_HOSTS}
+      SITEWATCHER_WEB_HTTPS: ${SITEWATCHER_WEB_HTTPS}
+      SITEWATCHER_WEB_TRUST_PROXY: ${SITEWATCHER_WEB_TRUST_PROXY}
+    volumes:
+      - sitewatcher-data:/data
+    expose:
+      - 8080
+    healthcheck:
+      test: [CMD, python, -c, 'import urllib.request; urllib.request.urlopen("http://127.0.0.1:8080/healthz", timeout=3)']
+      interval: 30s
+      timeout: 5s
+      start_period: 15s
+
+  worker:
+    image: ghcr.io/nikkurkov/sitewatcher@sha256:c66f8916f531331b11c732ee389f2d255e68f21707e155e5db76454c54894e8d
+    command: [sitewatcher, worker]
+    restart: unless-stopped
+    environment:
+      DATABASE_PATH: /data/sitewatcher.db
+    volumes:
+      - sitewatcher-data:/data
+    depends_on:
+      web:
+        condition: service_healthy
+
+volumes:
+  sitewatcher-data: {}

@@ -1,0 +1,17 @@
+[variables]
+main_domain = "${domain}"
+rill_username = "admin"
+rill_password = "${password:24}"
+
+[config]
+env = [
+  "main_domain=${main_domain}",
+  "rill_username=${rill_username}",
+  "rill_password=${rill_password}",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "proxy"
+port = 8080
+host = "${main_domain}"

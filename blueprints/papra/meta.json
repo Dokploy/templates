@@ -1,0 +1,17 @@
+{
+  "id": "papra",
+  "name": "Papra",
+  "version": "26.7.1",
+  "description": "Papra is a self-hosted document archiving and sharing platform - store, organize, tag and search your documents and share them through secure links.",
+  "logo": "papra.png",
+  "links": {
+    "github": "https://github.com/papra-hq/papra",
+    "website": "https://papra.app/",
+    "docs": "https://docs.papra.app/"
+  },
+  "tags": [
+    "documents",
+    "archiving",
+    "files"
+  ]
+}

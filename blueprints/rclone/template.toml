@@ -1,0 +1,14 @@
+[variables]
+main_domain = "${domain}"
+admin_password = "${password:20}"
+
+[config]
+env = [
+  "admin_password=${admin_password}",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "proxy"
+port = 8080
+host = "${main_domain}"

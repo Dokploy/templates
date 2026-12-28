@@ -1,0 +1,30 @@
+services:
+  once-campfire:
+    image: ghcr.io/basecamp/once-campfire:1.5.13
+    restart: unless-stopped
+    environment:
+      # Basis for signed cookies / cryptographic features (required).
+      # Generated at deploy time by template.toml - keep the same value
+      # across redeploys, changing it invalidates all sessions.
+      - SECRET_KEY_BASE=${SECRET_KEY_BASE}
+      # Web Push (VAPID) key pair. Dokploy cannot generate an EC key
+      # pair, so these start empty: generate a pair with the official
+      # command from the README and fill both in before first deploy
+      # (or add them later and redeploy) to enable push notifications.
+      - VAPID_PUBLIC_KEY=${VAPID_PUBLIC_KEY}
+      - VAPID_PRIVATE_KEY=${VAPID_PRIVATE_KEY}
+      # Web Push contact URL - carries the public domain.
+      - VAPID_SUBJECT=${VAPID_SUBJECT}
+      # Do NOT set TLS_DOMAIN: Dokploy/Traefik terminates HTTPS, and
+      # with TLS_DOMAIN unset Thruster serves plain HTTP on port 80
+      # behind the proxy while Rails still treats requests as secure
+      # (per the maintainer's answer in upstream Discussion #86).
+      - SKIP_TELEMETRY=true
+    expose:
+      - "80"
+    volumes:
+      # All state in one volume: SQLite database + uploaded files /
+      # Active Storage attachments (official path: /rails/storage).
+      - campfire:/rails/storage
+volumes:
+  campfire:

@@ -1,0 +1,14 @@
+[variables]
+main_domain = "${domain}"
+
+[config]
+env = [
+  # Generated domains are HTTP; switch APP_URL to https:// once HTTPS is enabled on the domain.
+  "APP_URL=http://${main_domain}",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "labelstudio"
+port = 8080
+host = "${main_domain}"

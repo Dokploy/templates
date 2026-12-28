@@ -1,0 +1,17 @@
+{
+  "id": "lychee",
+  "name": "Lychee",
+  "version": "7.13.1",
+  "description": "Free, open-source photo-management tool to upload, manage and share photos from your own server.",
+  "links": {
+    "github": "https://github.com/LycheeOrg/Lychee",
+    "website": "https://lycheeorg.dev",
+    "docs": "https://lycheeorg.dev/docs"
+  },
+  "logo": "lychee.svg",
+  "tags": [
+    "photos",
+    "gallery",
+    "media"
+  ]
+}

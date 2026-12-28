@@ -1,0 +1,12 @@
+services:
+  papra:
+    image: ghcr.io/papra-hq/papra:26.7.1-rootless
+    restart: unless-stopped
+    environment:
+      - AUTH_SECRET=<redacted>      - SERVER_BASE_URL=${SERVER_BASE_URL}
+    expose:
+      - "1221"
+    volumes:
+      - papra-data:/app/data
+volumes:
+  papra-data:

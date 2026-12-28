@@ -1,0 +1,15 @@
+[variables]
+main_domain = "${domain}"
+secret_key_base = "${password:64}"
+
+[config]
+env = [
+  "DATABASE_URL=sqlite3:/opt/PasswordPusher/db/db.sqlite3",
+  "SECRET_KEY_BASE=${secret_key_base}",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "pwpush"
+port = 5100
+host = "${main_domain}"

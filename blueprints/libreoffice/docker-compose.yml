@@ -1,0 +1,17 @@
+services:
+  libreoffice:
+    image: lscr.io/linuxserver/libreoffice:25.8.7
+    restart: unless-stopped
+    environment:
+      PUID: "1000"
+      PGID: "1000"
+      TZ: ${TZ}
+      # Web UI login password for user "abc" — Dokploy generates it at deploy time (see the PASSWORD variable in this template's environment in Dokploy).
+      PASSWORD: <redacted>
+    volumes:
+      - libreoffice-config:/config
+    expose:
+      - "3000"
+
+volumes:
+  libreoffice-config:

@@ -1,0 +1,33 @@
+services:
+  mediawiki:
+    image: mediawiki:1.47.0
+    restart: unless-stopped
+    depends_on:
+      mediawiki-mariadb:
+        condition: service_healthy
+    expose:
+      - "80"
+    volumes:
+      - mediawiki-images:/var/www/html/images
+      # Dokploy file mount (see template.toml): starts as a placeholder
+      # pointing at the installer; replace its content with the
+      # LocalSettings.php the installer generates, then redeploy.
+      - ../files/LocalSettings.php:/var/www/html/LocalSettings.php
+  mediawiki-mariadb:
+    image: mariadb:11.8
+    restart: unless-stopped
+    environment:
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+      MARIADB_DATABASE: mediawiki
+      MARIADB_USER: mediawiki
+      MARIADB_PASSWORD: ${db_password}
+    volumes:
+      - mediawiki-mariadb-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+volumes:
+  mediawiki-images:
+  mediawiki-mariadb-data:

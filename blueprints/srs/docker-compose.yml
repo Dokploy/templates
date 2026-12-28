@@ -1,0 +1,8 @@
+services:
+  srs:
+    image: ossrs/srs:v6.0-r4
+    restart: unless-stopped
+    expose:
+      - "8080"
+      - "1935"
+      - "1985"

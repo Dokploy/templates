@@ -1,0 +1,17 @@
+{
+  "id": "parca",
+  "name": "Parca",
+  "version": "0.30.1",
+  "description": "Continuous profiling for analysis of CPU and memory usage over time, down to the line number.",
+  "links": {
+    "github": "https://github.com/parca-dev/parca",
+    "website": "https://www.parca.dev",
+    "docs": "https://www.parca.dev/docs"
+  },
+  "logo": "parca.svg",
+  "tags": [
+    "profiling",
+    "observability",
+    "monitoring"
+  ]
+}

@@ -1,0 +1,15 @@
+[variables]
+main_domain = "${domain}"
+password = "${password:16}"
+
+[config]
+env = [
+  "TZ=Etc/UTC",
+  "PASSWORD=<redacted>",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "libreoffice"
+port = 3000
+host = "${main_domain}"

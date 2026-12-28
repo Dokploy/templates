@@ -1,0 +1,18 @@
+services:
+  webtop:
+    image: lscr.io/linuxserver/webtop:ubuntu-xfce
+    restart: unless-stopped
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=Africa/Cairo
+    expose:
+      - "3000"
+    volumes:
+      - webtop_config:/config
+    shm_size: "1gb"
+    security_opt:
+      - seccomp:unconfined
+
+volumes:
+  webtop_config:

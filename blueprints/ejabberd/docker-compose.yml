@@ -1,0 +1,19 @@
+services:
+  ejabberd:
+    image: ghcr.io/processone/ejabberd:26.09
+    restart: unless-stopped
+    expose:
+      - "1880"
+      - "5222"
+      - "5280"
+    environment:
+      EJABBERD_MACRO_HOST: ${main_domain}
+      REGISTER_ADMIN_PASSWORD: ${admin_password}
+    volumes:
+      - ejabberd-database:/opt/ejabberd/database
+      - ejabberd-logs:/opt/ejabberd/logs
+      - ejabberd-upload:/opt/ejabberd/upload
+volumes:
+  ejabberd-database:
+  ejabberd-logs:
+  ejabberd-upload:

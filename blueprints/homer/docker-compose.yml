@@ -1,0 +1,12 @@
+services:
+  homer:
+    image: b4bz/homer:v26.12.1
+    restart: unless-stopped
+    environment:
+      - INIT_ASSETS=1
+    expose:
+      - "8080"
+    volumes:
+      - homer-assets:/www/assets
+volumes:
+  homer-assets:

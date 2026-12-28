@@ -1,0 +1,24 @@
+[variables]
+main_domain = "${domain}"
+postgres_password = "${hash:32}"
+rustfs_access_key = "${hash:10}"
+rustfs_secret_key = "${hash:32}"
+auth_secret = "${hash:32}"
+smtp_from = "noreply@${main_domain}"
+
+[config]
+env = [
+  "APP_DOMAIN=${main_domain}",
+  "POSTGRES_PASSWORD=${postgres_password}",
+  "RUSTFS_ACCESS_KEY=${rustfs_access_key}",
+  "RUSTFS_SECRET_KEY=${rustfs_secret_key}",
+  "AUTH_SECRET=${auth_secret}",
+  "FLAG_DISABLE_SIGNUPS=false",
+  "SMTP_FROM=${smtp_from}",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "reactive-resume"
+port = 3000
+host = "${main_domain}"

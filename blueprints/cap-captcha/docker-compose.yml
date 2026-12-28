@@ -1,0 +1,33 @@
+services:
+  cap-captcha:
+    image: tiago2/cap:4.0.22
+    restart: unless-stopped
+    expose:
+      - "3000"
+    environment:
+      # ADMIN_KEY is the login key for this Cap instance's dashboard.
+      # Dokploy generates it at deploy time (see template.toml) - after deploying,
+      # copy it from this app's Environment tab in Dokploy and sign in with it.
+      - ADMIN_KEY=${ADMIN_KEY}
+      - REDIS_URL=redis://valkey:6379
+    volumes:
+      - cap-data:/usr/src/app/data
+    depends_on:
+      valkey:
+        condition: service_healthy
+
+  valkey:
+    image: valkey/valkey:9.2.1-alpine3.24
+    restart: unless-stopped
+    command: valkey-server --save 60 1 --loglevel warning --maxmemory-policy noeviction
+    volumes:
+      - valkey-data:/data
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+volumes:
+  cap-data: {}
+  valkey-data: {}

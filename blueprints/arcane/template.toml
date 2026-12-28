@@ -1,0 +1,22 @@
+[variables]
+main_domain = "${domain}"
+encryption_key = "${password:32}"
+# Arcane rejects passwords without an uppercase letter, a number and a symbol,
+# while the password helper only returns lowercase letters and numbers.
+admin_password = "Aa1-${password:32}"
+
+[config]
+env = [
+  "ARCANE_APP_URL=http://${main_domain}",
+  "ARCANE_ENCRYPTION_KEY=${encryption_key}",
+  "ARCANE_DEFAULT_ADMIN_USERNAME=arcane",
+  "ARCANE_DEFAULT_ADMIN_PASSWORD=${admin_password}",
+  "ARCANE_TRUSTED_PROXIES=10.0.0.0/8,172.16.0.0/12,192.168.0.0/16",
+  "TZ=UTC",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "arcane"
+port = 3552
+host = "${main_domain}"

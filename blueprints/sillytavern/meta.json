@@ -1,0 +1,18 @@
+{
+  "description": "SillyTavern is a web interface for interacting with large language models, with character cards, chat history, and support for many model APIs. This template runs it with basic authentication enabled.",
+  "id": "sillytavern",
+  "links": {
+    "docs": "https://docs.sillytavern.app",
+    "github": "https://github.com/SillyTavern/SillyTavern",
+    "website": "https://sillytavern.app"
+  },
+  "logo": "sillytavern.svg",
+  "name": "SillyTavern",
+  "tags": [
+    "ai",
+    "llm",
+    "chat",
+    "frontend"
+  ],
+  "version": "1.19.1"
+}

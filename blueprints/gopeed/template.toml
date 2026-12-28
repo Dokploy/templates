@@ -1,0 +1,16 @@
+[variables]
+main_domain = "${domain}"
+gopeed_username = "admin"
+gopeed_password = "${password:16}"
+
+[config]
+env = [
+  "GOPEED_USERNAME=${gopeed_username}",
+  "GOPEED_PASSWORD=${gopeed_password}",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "gopeed"
+port = 9999
+host = "${main_domain}"

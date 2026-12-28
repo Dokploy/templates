@@ -1,0 +1,34 @@
+[variables]
+main_domain = "${domain}"
+
+[config]
+env = [
+  "# The server admin's email: write yours here before you deploy. On its first start the",
+  "# server makes this person the admin and writes a link to choose the password in the",
+  "# container's log (Logs tab). Open that link: it works once, for an hour; Stop and Start for a new one.",
+  "FONTEGO_INIT_ADMIN=",
+  "",
+  "# The address people open and give to `fontego login`, without a path. When you switch the",
+  "# domain to HTTPS or to your own domain, change it here too and redeploy.",
+  "FONTEGO_PUBLIC_URL=http://${main_domain}",
+  "",
+  "# Optional: a first workspace (its id) and a template to fill it (demo is the sample one).",
+  "FONTEGO_INIT_WORKSPACE=",
+  "FONTEGO_INIT_WORKSPACE_TEMPLATE=",
+  "",
+  "# Traefik puts each caller's address in X-Real-Ip, so sign-in limits count per caller.",
+  "FONTEGO_CLIENT_IP_HEADER=x-real-ip",
+  "",
+  "# Optional mail for invitations and new passwords. It can also be set later in the web app",
+  "# (Admin > Settings > Mail). A password here only works with the host and port set here too.",
+  "FONTEGO_SMTP_HOST=",
+  "FONTEGO_SMTP_PORT=",
+  "FONTEGO_SMTP_USER=",
+  "FONTEGO_SMTP_PASSWORD=",
+  "FONTEGO_SMTP_FROM=",
+]
+
+[[config.domains]]
+serviceName = "fontego"
+port = 8740
+host = "${main_domain}"

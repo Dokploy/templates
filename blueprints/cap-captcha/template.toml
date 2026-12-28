@@ -1,0 +1,14 @@
+[variables]
+main_domain = "${domain}"
+admin_key = "${password:32}"
+
+[config]
+env = [
+  "ADMIN_KEY=${admin_key}",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "cap-captcha"
+port = 3000
+host = "${main_domain}"

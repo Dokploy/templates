@@ -1,0 +1,17 @@
+{
+  "id": "tubesync",
+  "name": "TubeSync",
+  "version": "0.19.4",
+  "description": "YouTube PVR that automatically downloads new videos from subscribed channels and playlists.",
+  "links": {
+    "github": "https://github.com/meeb/tubesync",
+    "website": "https://github.com/meeb/tubesync",
+    "docs": "https://github.com/meeb/tubesync#readme"
+  },
+  "logo": "tubesync.svg",
+  "tags": [
+    "media",
+    "youtube",
+    "downloader"
+  ]
+}

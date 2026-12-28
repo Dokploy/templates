@@ -1,0 +1,17 @@
+{
+  "id": "huginn",
+  "name": "Huginn",
+  "version": "2026.11.30",
+  "description": "Build agents that monitor the web and act on your behalf \u2014 a self-hosted IFTTT/Zapier alternative.",
+  "links": {
+    "github": "https://github.com/huginn/huginn",
+    "website": "",
+    "docs": "https://github.com/huginn/huginn/tree/master/doc"
+  },
+  "logo": "huginn.svg",
+  "tags": [
+    "automation",
+    "agents",
+    "monitoring"
+  ]
+}

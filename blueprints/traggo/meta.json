@@ -1,0 +1,16 @@
+{
+  "id": "traggo",
+  "name": "Traggo",
+  "version": "0.8.3",
+  "description": "Traggo is a self-hosted, tag-based time tracking application - log your time with flexible tags instead of rigid projects, and analyze it with dashboards, lists and calendar views.",
+  "logo": "traggo.png",
+  "links": {
+    "github": "https://github.com/traggo/server",
+    "website": "https://traggo.net/",
+    "docs": ""
+  },
+  "tags": [
+    "time-tracking",
+    "productivity"
+  ]
+}

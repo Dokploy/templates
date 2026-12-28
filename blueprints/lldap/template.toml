@@ -1,0 +1,22 @@
+[variables]
+main_domain = "${domain}"
+admin_password = "${password:24}"
+jwt_secret = "${password:32}"
+key_seed = "${password:32}"
+
+[config]
+env = [
+  "LLDAP_JWT_SECRET=<redacted>",
+  "LLDAP_KEY_SEED=${key_seed}",
+  "LLDAP_LDAP_BASE_DN=dc=example,dc=com",
+  "LLDAP_LDAP_USER_DN=admin",
+  "LLDAP_LDAP_USER_PASS=${admin_password}",
+  "LLDAP_LDAP_USER_EMAIL=admin@example.com",
+  "LLDAP_DATABASE_URL=sqlite:///data/lldap.db?mode=rwc",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "lldap"
+port = 17170
+host = "${main_domain}"

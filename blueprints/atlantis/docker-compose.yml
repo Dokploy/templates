@@ -1,0 +1,37 @@
+services:
+  atlantis-init:
+    image: ghcr.io/runatlantis/atlantis:v0.50.0
+    user: "0:0"
+    entrypoint: ["sh", "-c", "chown -R atlantis:atlantis /atlantis-data"]
+    volumes:
+      - atlantis-data:/atlantis-data
+  atlantis:
+    image: ghcr.io/runatlantis/atlantis:v0.50.0
+    restart: unless-stopped
+    depends_on:
+      atlantis-init:
+        condition: service_completed_successfully
+    command: ["server"]
+    expose:
+      - "4141"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:4141/healthz || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    environment:
+      ATLANTIS_PORT: "4141"
+      ATLANTIS_ATLANTIS_URL: https://${main_domain}
+      ATLANTIS_DATA_DIR: /atlantis-data
+      ATLANTIS_GH_USER: ${github_user}
+      ATLANTIS_GH_TOKEN: ${github_token}
+      ATLANTIS_GH_WEBHOOK_SECRET: ${webhook_secret}
+      ATLANTIS_REPO_ALLOWLIST: ${repo_allowlist}
+      ATLANTIS_WEB_BASIC_AUTH: "true"
+      ATLANTIS_WEB_USERNAME: admin
+      ATLANTIS_WEB_PASSWORD: ${web_password}
+      ATLANTIS_DEFAULT_TF_VERSION: 1.9.8
+    volumes:
+      - atlantis-data:/atlantis-data
+volumes:
+  atlantis-data:

@@ -1,0 +1,15 @@
+[variables]
+main_domain = "${domain}"
+admin_password = "${password:24}"
+
+[config]
+env = [
+  "MICROBIN_AUTH_USERNAME=admin",
+  "MICROBIN_AUTH_PASSWORD=<redacted>",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "microbin"
+port = 8080
+host = "${main_domain}"

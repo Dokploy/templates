@@ -1,0 +1,21 @@
+[variables]
+main_domain = "${domain}"
+admin_username = "${username}"
+admin_password = "${password:32}"
+jwt_secret = "${hash:32}"
+share_secret = "${hash:32}"
+
+[config]
+env = [
+  "ADMIN_USERNAME=${admin_username}",
+  "ADMIN_PASSWORD=${admin_password}",
+  "JWT_SECRET=${jwt_secret}",
+  "SHARE_SECRET=${share_secret}",
+  "PUBLIC_BASE_URL=https://${main_domain}",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "serangkai"
+port = 3_000
+host = "${main_domain}"

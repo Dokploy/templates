@@ -1,0 +1,17 @@
+{
+  "id": "blackcandy",
+  "name": "Black Candy",
+  "version": "3.2.2",
+  "description": "Self-hosted music streaming server and personal music center with web and mobile apps.",
+  "links": {
+    "github": "https://github.com/blackcandy-org/blackcandy",
+    "website": "https://blackcandy.org",
+    "docs": "https://github.com/blackcandy-org/blackcandy#readme"
+  },
+  "logo": "blackcandy.svg",
+  "tags": [
+    "music",
+    "streaming",
+    "media"
+  ]
+}

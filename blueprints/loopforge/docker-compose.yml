@@ -1,0 +1,78 @@
+services:
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: loopforge
+      MYSQL_USER: loopforge
+      MYSQL_PASSWORD: ${LOOPFORGE_DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${LOOPFORGE_DB_ROOT_PASSWORD}
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_PASSWORD mysqladmin ping -h 127.0.0.1 -u loopforge --silent"]
+      interval: 5s
+      timeout: 3s
+      retries: 60
+
+  loopforge:
+    image: ghcr.io/tencent/loopforge:0.4.3
+    restart: unless-stopped
+    # Workspace ownership includes the host name; keep it stable across recreates.
+    hostname: loopforge-platform
+    expose:
+      - 8080
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      AGENTFLOW_HTTP_PORT: 8080
+      AGENTFLOW_MYSQL_DSN: loopforge:${LOOPFORGE_DB_PASSWORD}@tcp(mysql:3306)/loopforge
+      AGENTFLOW_SESSION_SECRET: ${AGENTFLOW_SESSION_SECRET}
+      AGENTFLOW_PROJECT_CREDENTIAL_KEY: ${AGENTFLOW_PROJECT_CREDENTIAL_KEY}
+      AGENTFLOW_CREDENTIAL_KEYS: ${AGENTFLOW_CREDENTIAL_KEYS}
+      AGENTFLOW_AUTH_REQUIRED: "true"
+      AGENTFLOW_ALLOW_SIGNUP: ${AGENTFLOW_ALLOW_SIGNUP:-true}
+      AGENTFLOW_SECURE_COOKIES: ${AGENTFLOW_SECURE_COOKIES:-false}
+      AGENTFLOW_PUBLIC_URL: ${AGENTFLOW_PUBLIC_URL:-}
+      AGENTFLOW_PLATFORM_MCP_URL: http://loopforge:8080
+      AGENTFLOW_ASSISTANT_MODEL: ${AGENTFLOW_ASSISTANT_MODEL:-}
+      AGENTFLOW_ASSISTANT_MODELS: ${AGENTFLOW_ASSISTANT_MODELS:-}
+      AGENTFLOW_EVOLUTION_AUTO_ENABLED: "false"
+      AGENTFLOW_BOT_WORKERS_ENABLED: "true"
+      AGENTFLOW_BOT_BODY_RETENTION_DAYS: 90
+      AGENTFLOW_BOT_RECORD_RETENTION_DAYS: 180
+      AGENTFLOW_WORKSPACE_IDLE_TIMEOUT: 1h
+      AGENTFLOW_ASSISTANT_SESSION_DIR: /data/assistant
+      AGENTFLOW_CLARIFY_SESSION_DIR: /data/clarify
+      # Sandbox containers are siblings started through the host Docker socket and
+      # join this stack's default network to reach the platform.
+      AGENTFLOW_DOCKER_NETWORK: ${AGENTFLOW_DOCKER_NETWORK:-${COMPOSE_PROJECT_NAME}_default}
+      AGENTFLOW_ISOLATED_IMAGE: ghcr.io/tencent/loopforge:0.4.3
+      # Sandboxes bind workspace paths on the host, so the data directory must have
+      # the same absolute path on the host and inside the container.
+      AGENTFLOW_CONVERSATION_DIR: /etc/dokploy/compose/${APP_NAME}/files/loopforge-data/conversations
+      AGENTFLOW_RUNTIME_CLI_DIR: /etc/dokploy/compose/${APP_NAME}/files/loopforge-data/cli
+      HOME: /etc/dokploy/compose/${APP_NAME}/files/loopforge-data/home
+      AGENTFLOW_RUNNER_BINARY: /app/bin/agentflow-runner-{os}-{arch}
+      AGENTFLOW_GATE_MCP_BINARY: /app/bin/agentflow-gate-mcp-{os}-{arch}
+      LOOPFORGE_OFFLINE: 0
+      LOOPFORGE_RELEASE_CHECK: 1
+    command: ["-workspaces", "/etc/dokploy/compose/${APP_NAME}/files/loopforge-data/workspaces"]
+    volumes:
+      - platform-data:/data
+      - ../files/loopforge-data:/etc/dokploy/compose/${APP_NAME}/files/loopforge-data
+      - /var/run/docker.sock:/var/run/docker.sock
+    depends_on:
+      mysql:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/api/health?ready=1', timeout=2).close()"]
+      interval: 10s
+      timeout: 3s
+      retries: 30
+      start_period: 20s
+
+volumes:
+  mysql-data: {}
+  platform-data: {}

@@ -1,0 +1,16 @@
+services:
+  smtp4dev:
+    image: rnwood/smtp4dev:v3.16
+    restart: unless-stopped
+    expose:
+      - "80"
+      - "25"
+    environment:
+      - ServerOptions__HostName=smtp4dev
+      - ServerOptions__WebAuthenticationRequired=true
+      - ServerOptions__Users__0__Username=${SMTP4DEV_USER}
+      - ServerOptions__Users__0__Password=${SMTP4DEV_PASSWORD}
+    volumes:
+      - smtp4dev-data:/smtp4dev
+volumes:
+  smtp4dev-data:

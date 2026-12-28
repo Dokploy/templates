@@ -1,0 +1,95 @@
+# What compose.yaml of github.com/zeative/palaloe runs, from the finished images and in
+# Dokploy's own way: it has the ports, the domain and the updates.
+x-locked: &locked
+  restart: unless-stopped
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+services:
+  # The web app and the API behind one address. Its domain leads here.
+  palaloe:
+    <<: *locked
+    image: ghcr.io/zeative/palaloe-proxy:${PALALOE_VERSION:-0.11.1}
+    mem_limit: 128m
+    cap_add: [NET_BIND_SERVICE]
+    environment:
+      TRUSTED_PROXIES: private_ranges
+    volumes:
+      - palaloe-certificates:/data
+    expose:
+      - 80
+    depends_on:
+      palaloe-web:
+        condition: service_healthy
+
+  # The first page asks for SETUP_CODE, and then for the owner's name and password.
+  palaloe-api:
+    <<: *locked
+    image: ghcr.io/zeative/palaloe-api:${PALALOE_VERSION:-0.11.1}
+    mem_limit: 768m
+    environment:
+      DATABASE_URL: postgres://palaloe:${POSTGRES_PASSWORD}@palaloe-db:5432/palaloe
+      SECRETS_KEY: ${SECRETS_KEY}
+      SETUP_CODE: ${SETUP_CODE}
+      HOST: 0.0.0.0
+      PORT: 8000
+      TRUST_PROXY_HOPS: 1
+      INSTALLED_ON: Dokploy
+    volumes:
+      - palaloe-files:/data
+    depends_on:
+      palaloe-db:
+        condition: service_healthy
+
+  palaloe-web:
+    <<: *locked
+    image: ghcr.io/zeative/palaloe-web:${PALALOE_VERSION:-0.11.1}
+    mem_limit: 512m
+    environment:
+      API_URL: http://palaloe-api:8000
+      # A domain without HTTPS has to do until there is one with it.
+      INSECURE_COOKIES: "true"
+    depends_on:
+      palaloe-api:
+        condition: service_healthy
+
+  palaloe-db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: palaloe
+      POSTGRES_DB: palaloe
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - palaloe-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "palaloe"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # The button under Settings, Updates. It has to talk to Docker, and whoever can do
+  # that can do anything on the server: it only runs with COMPOSE_PROFILES=updates. It
+  # has no port and answers to nobody.
+  palaloe-updater:
+    profiles: [updates]
+    image: ghcr.io/zeative/palaloe-updater:${PALALOE_VERSION:-0.11.1}
+    restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      API_SERVICE: palaloe-api
+      WEB_SERVICE: palaloe-web
+      PROXY_SERVICE: palaloe
+      DB_SERVICE: palaloe-db
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - palaloe-backups:/backups
+
+volumes:
+  palaloe-certificates: {}
+  palaloe-files: {}
+  palaloe-db: {}
+  # Copies of the database, one before each update. The last five.
+  palaloe-backups: {}

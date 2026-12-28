@@ -1,0 +1,137 @@
+services:
+  museum:
+    image: ghcr.io/ente/server:c2e571c599222ef6f8349dcc638bf23e0d885e21
+    restart: unless-stopped
+    expose:
+      - "8080"
+    environment:
+      - ENTE_HTTP_USE_TLS=false
+      - ENTE_DB_HOST=postgres
+      - ENTE_DB_PORT=5432
+      - ENTE_DB_NAME=ente_db
+      - ENTE_DB_USER=ente
+      - ENTE_DB_PASSWORD=${DB_PASSWORD}
+      - ENTE_PHOTOS_ORIGIN=${PHOTOS_URL}
+      - ENTE_APPS_PUBLIC_ALBUMS=${ALBUMS_URL}
+      - ENTE_APPS_ACCOUNTS=${PHOTOS_URL}
+      - ENTE_APPS_CAST=${PHOTOS_URL}
+      - ENTE_S3_B2_EU_CEN_ENDPOINT=${S3_ENDPOINT}
+      - ENTE_S3_B2_EU_CEN_REGION=us-east-1
+      - ENTE_S3_B2_EU_CEN_KEY=enteadmin
+      - ENTE_S3_B2_EU_CEN_SECRET=${MINIO_PASSWORD}
+      - ENTE_S3_B2_EU_CEN_BUCKET=b2-eu-cen
+      - ENTE_S3_B2_EU_CEN_USE_PATH_STYLE_URLS=true
+      - ENTE_S3_B2_EU_CEN_ARE_LOCAL_BUCKETS=true
+      - ENTE_S3_WASABI_EU_CENTRAL_2_V3_ENDPOINT=${S3_ENDPOINT}
+      - ENTE_S3_WASABI_EU_CENTRAL_2_V3_REGION=us-east-1
+      - ENTE_S3_WASABI_EU_CENTRAL_2_V3_KEY=enteadmin
+      - ENTE_S3_WASABI_EU_CENTRAL_2_V3_SECRET=${MINIO_PASSWORD}
+      - ENTE_S3_WASABI_EU_CENTRAL_2_V3_BUCKET=wasabi-eu-central-2-v3
+      - ENTE_S3_WASABI_EU_CENTRAL_2_V3_USE_PATH_STYLE_URLS=true
+      - ENTE_S3_WASABI_EU_CENTRAL_2_V3_ARE_LOCAL_BUCKETS=true
+      - ENTE_S3_SCW_EU_FR_V3_ENDPOINT=${S3_ENDPOINT}
+      - ENTE_S3_SCW_EU_FR_V3_REGION=us-east-1
+      - ENTE_S3_SCW_EU_FR_V3_KEY=enteadmin
+      - ENTE_S3_SCW_EU_FR_V3_SECRET=${MINIO_PASSWORD}
+      - ENTE_S3_SCW_EU_FR_V3_BUCKET=scw-eu-fr-v3
+      - ENTE_S3_SCW_EU_FR_V3_USE_PATH_STYLE_URLS=true
+      - ENTE_S3_SCW_EU_FR_V3_ARE_LOCAL_BUCKETS=true
+    # Ente needs real base64 keys (32/64 random bytes); generate them once on
+    # first boot and keep them in the config volume so they survive restarts.
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -e
+        if [ ! -f /config/keys.env ]; then
+          {
+            echo "export ENTE_KEY_ENCRYPTION=$$(head -c 32 /dev/urandom | base64 | tr -d '\n')"
+            echo "export ENTE_KEY_HASH=$$(head -c 64 /dev/urandom | base64 | tr -d '\n')"
+            echo "export ENTE_JWT_SECRET=$$(head -c 32 /dev/urandom | base64 | tr -d '\n' | tr '+/' '-_')"
+          } > /config/keys.env
+        fi
+        . /config/keys.env
+        exec ./museum
+    volumes:
+      - museum-data:/data
+      - museum-config:/config
+    depends_on:
+      postgres:
+        condition: service_healthy
+      s3-init:
+        condition: service_completed_successfully
+
+  ente:
+    image: ghcr.io/ente/web:b665538f70621797702313cabff0db989081eeab
+    restart: unless-stopped
+    expose:
+      - "3000"
+    environment:
+      - ENTE_API_ORIGIN=${API_URL}
+      - ENTE_ALBUMS_ORIGIN=${ALBUMS_URL}
+
+  albums:
+    image: ghcr.io/ente/web:b665538f70621797702313cabff0db989081eeab
+    restart: unless-stopped
+    expose:
+      - "3002"
+    environment:
+      - ENTE_API_ORIGIN=${API_URL}
+      - ENTE_ALBUMS_ORIGIN=${ALBUMS_URL}
+      - ENTE_PHOTOS_ORIGIN=${PHOTOS_URL}
+
+  postgres:
+    image: postgres:15
+    restart: unless-stopped
+    environment:
+      - POSTGRES_USER=ente
+      - POSTGRES_PASSWORD=${DB_PASSWORD}
+      - POSTGRES_DB=ente_db
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ente -d ente_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # S3-compatible storage (SeaweedFS). It has its own domain because the
+  # browser uploads/downloads files directly through presigned S3 URLs.
+  s3:
+    image: chrislusf/seaweedfs:4.52
+    restart: unless-stopped
+    entrypoint: [/bin/sh, -ec]
+    command:
+      - |
+        mkdir -p /etc/seaweedfs
+        printf '{"identities":[{"name":"ente","credentials":[{"accessKey":"enteadmin","secretKey":"%s"}],"actions":["Admin","Read","Write","List","Tagging"]}]}' "$${S3_SECRET}" > /etc/seaweedfs/s3.json
+        exec weed server -dir=/storage -ip.bind=0.0.0.0 -master.volumeSizeLimitMB=1024 -volume.max=0 -s3 -s3.port=9000 -s3.config=/etc/seaweedfs/s3.json
+    environment:
+      - S3_SECRET=${MINIO_PASSWORD}
+    volumes:
+      - s3-data:/storage
+    expose:
+      - "9000"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:9000/healthz"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+  s3-init:
+    image: amazon/aws-cli:2.42.6
+    restart: on-failure
+    entrypoint: ["sh", "-c", "for b in b2-eu-cen wasabi-eu-central-2-v3 scw-eu-fr-v3; do aws --endpoint-url http://s3:9000 s3api head-bucket --bucket $$b 2>/dev/null || aws --endpoint-url http://s3:9000 s3 mb s3://$$b || exit 1; done; aws --endpoint-url http://s3:9000 s3 ls"]
+    environment:
+      - AWS_ACCESS_KEY_ID=enteadmin
+      - AWS_SECRET_ACCESS_KEY=${MINIO_PASSWORD}
+      - AWS_DEFAULT_REGION=us-east-1
+    depends_on:
+      s3:
+        condition: service_healthy
+
+volumes:
+  museum-data: {}
+  museum-config: {}
+  pg-data: {}
+  s3-data: {}

@@ -1,0 +1,74 @@
+services:
+  dokploy-actions-runner:
+    # First-party release pinned by its multi-architecture index digest.
+    image: ghcr.io/simplarix/dokploy-actions-runner:2.338.2-node24.22.3-ubuntu-noble-r4@sha256:d9e6df72e9b9b7dc0616e61c4a9fb4459f22b1b90d0be0b37986862d1fc817f3
+    restart: unless-stopped
+    user: runner
+    init: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    stop_grace_period: 2m
+    # Dokploy's .env supplies interpolation, not automatic container injection.
+    # Allowlist inputs explicitly. Never replace this with env_file: .env.
+    environment:
+      ACCESS_TOKEN: ${ACCESS_TOKEN:?Set ACCESS_TOKEN to a GitHub PAT in Dokploy Environment}
+      RUNNER_SCOPE: ${RUNNER_SCOPE:?Set RUNNER_SCOPE to repo or org}
+      REPO_URL: ${REPO_URL:-}
+      ORG_NAME: ${ORG_NAME:-}
+      RUNNER_NAME: ${RUNNER_NAME:?Set a unique RUNNER_NAME for each deployment}
+      LABELS: ${LABELS:?Set comma-separated runner LABELS}
+      RUNNER_GROUP: ${RUNNER_GROUP:-Default}
+      # Use the maintained embedded Node24 for shell steps as well as JS actions.
+      PATH: /actions-runner/externals/node24/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+    # Validates configuration and the runtime floor, then starts the image entrypoint.
+    # Inline so Dokploy imports need no repository file mounts.
+    # Double dollars defer expansion to the container, not Compose/Dokploy.
+    entrypoint:
+      - /bin/bash
+      - -c
+      - |
+        set -euo pipefail
+        fail() { printf 'Configuration error: %s\n' "$$1" >&2; exit 64; }
+        [[ "$${ACCESS_TOKEN:-}" =~ ^[A-Za-z0-9_]+$$ ]] || fail 'ACCESS_TOKEN must be a PAT without whitespace, quotes or variable placeholders'
+        case "$${ACCESS_TOKEN}" in
+          changeme|CHANGEME|replace_me|your_token) fail 'Replace the ACCESS_TOKEN placeholder with a GitHub PAT' ;;
+        esac
+        [[ "$${RUNNER_NAME:-}" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$$ ]] || fail 'RUNNER_NAME must be 1-64 letters, digits, dots, underscores or hyphens; start with a letter or digit'
+        [[ "$${LABELS:-}" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*(,[A-Za-z0-9][A-Za-z0-9._-]*)*$$ ]] || fail 'LABELS must be comma-separated labels without spaces (letters, digits, dots, underscores or hyphens)'
+        [[ "$${RUNNER_GROUP:-}" =~ ^[A-Za-z0-9][A-Za-z0-9\ ._-]{0,99}$$ ]] || fail 'RUNNER_GROUP must be 1-100 letters, digits, spaces, dots, underscores or hyphens; start with a letter or digit'
+        case "$${RUNNER_SCOPE:-}" in
+          repo)
+            [[ "$${REPO_URL:-}" =~ ^https://github\.com/[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9._-]+$$ ]] || fail 'repo scope requires REPO_URL=https://github.com/OWNER/REPO (no trailing slash or .git suffix)'
+            [[ "$${REPO_URL}" != *.git ]] || fail 'REPO_URL must not have a .git suffix'
+            [[ -z "$${ORG_NAME:-}" ]] || fail 'Clear ORG_NAME when RUNNER_SCOPE=repo'
+            [[ "$${RUNNER_GROUP}" == Default ]] || fail 'Custom RUNNER_GROUP is only supported with RUNNER_SCOPE=org'
+            ;;
+          org)
+            [[ "$${ORG_NAME:-}" =~ ^[A-Za-z0-9][A-Za-z0-9-]{0,38}$$ ]] || fail 'org scope requires an ORG_NAME slug (not a URL)'
+            [[ -z "$${REPO_URL:-}" ]] || fail 'Clear REPO_URL when RUNNER_SCOPE=org'
+            ;;
+          *) fail 'RUNNER_SCOPE must be exactly repo or org' ;;
+        esac
+        # Runtime gate: require the reviewed embedded Node24.
+        node_binary=/actions-runner/externals/node24/bin/node
+        [[ -x "$${node_binary}" ]] || fail 'The maintained Node24 runtime is missing; update the image'
+        [[ "$$(command -v node)" == "$${node_binary}" ]] || fail 'Default node must use the maintained Node24 runtime'
+        node_version="$$("$${node_binary}" --version)"
+        [[ "$${node_version}" =~ ^v24\.([0-9]+)\.([0-9]+)$$ ]] || fail 'The maintained Node24 runtime is required'
+        (( 10#$${BASH_REMATCH[1]} > 22 || (10#$${BASH_REMATCH[1]} == 22 && 10#$${BASH_REMATCH[2]} >= 3) )) || fail 'Node24 is below the security baseline; update the image'
+        # End runtime gate.
+        exec /entrypoint.sh ./bin/Runner.Listener run --startuptype service
+    # Local listener liveness only; does not prove GitHub connectivity/readiness.
+    healthcheck:
+      test: ["CMD-SHELL", "pgrep -x 'Runner[.]Listener' > /dev/null"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 2m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

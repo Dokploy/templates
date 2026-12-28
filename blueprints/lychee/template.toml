@@ -1,0 +1,17 @@
+[variables]
+main_domain = "${domain}"
+db_password = "${password:20}"
+app_key = "base64:${base64:32}"
+
+[config]
+env = [
+  "main_domain=${main_domain}",
+  "db_password=${db_password}",
+  "app_key=${app_key}"
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "lychee"
+port = 8000
+host = "${main_domain}"

@@ -1,0 +1,15 @@
+[variables]
+main_domain = "${domain}"
+auth_secret = "${password:64}"
+
+[config]
+env = [
+  "AUTH_SECRET=<redacted>",
+  "SERVER_BASE_URL=https://${main_domain}",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "papra"
+port = 1221
+host = "${main_domain}"

@@ -1,0 +1,10 @@
+services:
+  paisa:
+    image: ananthakumaran/paisa:v0.8.1
+    restart: unless-stopped
+    expose:
+      - "7500"
+    volumes:
+      - paisa-data:/root/Documents/paisa
+volumes:
+  paisa-data:

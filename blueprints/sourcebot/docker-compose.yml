@@ -1,0 +1,56 @@
+services:
+  sourcebot-init:
+    image: busybox:1.37.0
+    user: "0:0"
+    entrypoint: ["sh", "-c", "mkdir -p /data && [ -f /data/config.json ] || echo '{}' > /data/config.json; chmod -R 777 /data"]
+    volumes:
+      - sourcebot-data:/data
+  sourcebot:
+    image: ghcr.io/sourcebot-dev/sourcebot:v4.0.1
+    restart: unless-stopped
+    depends_on:
+      sourcebot-init:
+        condition: service_completed_successfully
+      sourcebot-postgres:
+        condition: service_healthy
+      sourcebot-redis:
+        condition: service_healthy
+    expose:
+      - "3000"
+    environment:
+      CONFIG_PATH: /data/config.json
+      AUTH_URL: https://${main_domain}
+      AUTH_SECRET: ${auth_secret}
+      SOURCEBOT_ENCRYPTION_KEY: ${encryption_key}
+      DATABASE_URL: postgresql://postgres:${postgres_password}@sourcebot-postgres:5432/postgres
+      REDIS_URL: redis://sourcebot-redis:6379
+    volumes:
+      - sourcebot-data:/data
+  sourcebot-postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${postgres_password}
+      POSTGRES_DB: postgres
+    volumes:
+      - sourcebot-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+  sourcebot-redis:
+    image: redis:8-alpine
+    restart: unless-stopped
+    volumes:
+      - sourcebot-redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+volumes:
+  sourcebot-data:
+  sourcebot-postgres-data:
+  sourcebot-redis-data:

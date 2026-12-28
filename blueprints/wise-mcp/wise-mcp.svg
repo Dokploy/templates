@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 160 160">
+  <title>Wise MCP</title>
+  <rect width="160" height="160" rx="36" fill="#1a4d5c"/>
+  <!-- cable -->
+  <path d="M80 118 C80 138 112 128 118 148" fill="none" stroke="#5ba3b8" stroke-width="7" stroke-linecap="round"/>
+  <!-- prongs -->
+  <rect x="64" y="18" width="9" height="22" rx="3" fill="#5ba3b8"/>
+  <rect x="87" y="18" width="9" height="22" rx="3" fill="#5ba3b8"/>
+  <!-- coin edge (thickness) -->
+  <circle cx="80" cy="81" r="40" fill="#5c9e3a"/>
+  <!-- coin face -->
+  <circle cx="80" cy="76" r="40" fill="#9fe870"/>
+  <circle cx="80" cy="76" r="31" fill="none" stroke="#163300" stroke-width="3" stroke-dasharray="2 4.3"/>
+  <!-- transfer arrows -->
+  <g fill="none" stroke="#163300" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M62 67 H96 M88 59 L96 67 L88 75"/>
+    <path d="M98 85 H64 M72 77 L64 85 L72 93"/>
+  </g>
+</svg>

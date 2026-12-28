@@ -1,0 +1,56 @@
+# Set HEYM_ADMIN_EMAILS and enable HTTPS for the domain in FRONTEND_URL.
+# After deployment, open a terminal in heym and run:
+# cd /app/backend && .venv/bin/python -m app.bootstrap_admin "$HEYM_ADMIN_EMAILS"
+services:
+  heym:
+    image: ghcr.io/heymrun/heym:0.0.188
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    expose:
+      - "4017"
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      FRONTEND_URL: ${FRONTEND_URL:?Set the public HTTPS origin}
+      HEYM_ADMIN_EMAILS: ${HEYM_ADMIN_EMAILS:?Set HEYM_ADMIN_EMAILS to your email in Dokploy}
+      ALLOW_REGISTER: "false"
+      HEYM_AUTO_GENERATE_KEYS: "true"
+      BACKEND_WORKERS: "2"
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      POSTGRES_DB: heym
+      POSTGRES_USER: heym
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set a unique database password}
+      AUTO_REWRITE_LOCAL_DATABASE_HOST: "false"
+      FILE_STORAGE_DIR: /app/data/files
+      HEYM_PLUGINS_DIR: /app/data/plugins
+      HEYM_SANDBOX_BACKEND: docker
+    volumes:
+      - heym-data:/app/data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:4017/api/health?check=ready"]
+      start_period: 90s
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  postgres:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: heym
+      POSTGRES_USER: heym
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set a unique database password}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "heym", "-d", "heym", "-h", "127.0.0.1"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  heym-data:
+  postgres-data:

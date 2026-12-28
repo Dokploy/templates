@@ -1,0 +1,17 @@
+{
+  "id": "cryptpad",
+  "name": "CryptPad",
+  "version": "2026.10.2",
+  "description": "End-to-end encrypted collaborative office suite: documents, sheets, kanban, forms.",
+  "links": {
+    "github": "https://github.com/cryptpad/cryptpad",
+    "website": "https://cryptpad.org",
+    "docs": "https://docs.cryptpad.org"
+  },
+  "logo": "cryptpad.svg",
+  "tags": [
+    "collaboration",
+    "office",
+    "encryption"
+  ]
+}

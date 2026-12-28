@@ -1,0 +1,15 @@
+{
+  "description": "Self-hosted Git platform powered by Scala with GitHub API compatibility, issues, pull requests and wiki.",
+  "id": "gitbucket",
+  "links": {
+    "docs": "https://github.com/gitbucket/gitbucket/wiki",
+    "github": "https://github.com/gitbucket/gitbucket",
+    "website": "https://gitbucket.github.io"
+  },
+  "logo": "gitbucket.svg",
+  "name": "GitBucket",
+  "tags": [
+    "git"
+  ],
+  "version": "4.48.0"
+}

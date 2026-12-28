@@ -1,0 +1,30 @@
+[variables]
+main_domain = "${domain}"
+secret_key = "${password:64}"
+setup_code = "${password:32}"
+postgres_password = "${password:32}"
+clickhouse_password = "${password:32}"
+valkey_password = "${password:32}"
+lighthouse_token = "${password:64}"
+picture_token = "${password:64}"
+
+[config]
+env = [
+  "PUBLIC_URL=https://${main_domain}",
+  "SECRET_KEY=${secret_key}",
+  "SETUP_CODE=${setup_code}",
+  "POSTGRES_PASSWORD=${postgres_password}",
+  "CLICKHOUSE_PASSWORD=${clickhouse_password}",
+  "VALKEY_PASSWORD=${valkey_password}",
+  "LIGHTHOUSE_RUNNER_TOKEN=${lighthouse_token}",
+  "PICTURE_RUNNER_TOKEN=${picture_token}",
+  "PULSE_TELEMETRY=on",
+]
+
+# Pulse only accepts an https address and its session cookie is HTTPS-only, so the domain asks for a certificate.
+[[config.domains]]
+serviceName = "pulse-analytics"
+port = 8000
+host = "${main_domain}"
+https = true
+certificateType = "letsencrypt"

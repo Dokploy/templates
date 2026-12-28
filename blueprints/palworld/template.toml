@@ -1,0 +1,17 @@
+[variables]
+main_domain = "${domain}"
+server_name = "Palworld Dokploy"
+admin_password = "${password:16}"
+server_password = "${password:16}"
+
+[config]
+env = [
+    "SERVER_NAME=${server_name}",
+    "ADMIN_PASSWORD=${admin_password}",
+    "SERVER_PASSWORD=${server_password}",
+]
+
+[[config.domains]]
+serviceName = "palworld"
+port = 8212
+host = "${main_domain}"

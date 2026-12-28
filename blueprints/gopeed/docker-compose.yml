@@ -1,0 +1,16 @@
+services:
+  gopeed:
+    image: liwei2633/gopeed:v2.0.0
+    restart: unless-stopped
+    environment:
+      - GOPEED_USERNAME=${GOPEED_USERNAME}
+      - GOPEED_PASSWORD=${GOPEED_PASSWORD}
+      - GOPEED_WHITEDOWNLOADDIRS=/app/Downloads,/app/Downloads/*
+    expose:
+      - "9999"
+    volumes:
+      - gopeed-downloads:/app/Downloads
+      - gopeed-storage:/app/storage
+volumes:
+  gopeed-downloads:
+  gopeed-storage:

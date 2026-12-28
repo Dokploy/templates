@@ -1,0 +1,13 @@
+{
+  "id": "wrenlore",
+  "name": "WrenLore",
+  "version": "0.2.0",
+  "description": "A self-hosted team wiki for people and AI agents with real-time editing, SAML and a built-in MCP server. For public use, enable HTTPS and match APP_URL to your domain before signing in.",
+  "logo": "wrenlore.svg",
+  "links": {
+    "github": "https://github.com/wrenlore/wrenlore",
+    "website": "https://wrenlore.com/",
+    "docs": "https://wrenlore.com/docs/"
+  },
+  "tags": ["wiki", "knowledge-base", "documentation", "collaboration", "ai", "mcp"]
+}

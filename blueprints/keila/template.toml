@@ -1,0 +1,19 @@
+[variables]
+main_domain = "${domain}"
+db_password = "${password:20}"
+secret_key_base = "${base64:64}"
+admin_password = "${password:20}"
+
+[config]
+env = [
+  "main_domain=${main_domain}",
+"db_password=${db_password}",
+"secret_key_base=${secret_key_base}",
+"admin_password=${admin_password}"
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "keila"
+port = 4000
+host = "${main_domain}"

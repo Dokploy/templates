@@ -1,0 +1,17 @@
+{
+  "id": "shaarli",
+  "name": "Shaarli",
+  "version": "0.16.11",
+  "description": "Shaarli is a minimalist, database-free bookmarking service and link sharing application - save, organize and share your bookmarks with tags, notes, an RSS feed and a picture wall.",
+  "logo": "shaarli.png",
+  "links": {
+    "github": "https://github.com/shaarli/Shaarli",
+    "website": "https://shaarli.github.io/",
+    "docs": "https://shaarli.readthedocs.io/en/master/"
+  },
+  "tags": [
+    "bookmarks",
+    "links",
+    "notes"
+  ]
+}

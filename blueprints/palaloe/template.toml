@@ -1,0 +1,19 @@
+[variables]
+main_domain = "${domain}"
+postgres_password = "${password:32}"
+secrets_key = "${base64:32}"
+setup_code = "${password:12}"
+
+[config]
+env = [
+  "POSTGRES_PASSWORD=${postgres_password}",
+  "SECRETS_KEY=${secrets_key}",
+  "SETUP_CODE=${setup_code}",
+  "COMPOSE_PROFILES=updates",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "palaloe"
+port = 80
+host = "${main_domain}"

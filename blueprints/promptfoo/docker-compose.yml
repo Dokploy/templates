@@ -1,0 +1,13 @@
+services:
+  promptfoo:
+    image: ghcr.io/promptfoo/promptfoo:0.127.0
+    restart: unless-stopped
+    environment:
+      - PROMPTFOO_DISABLE_TELEMETRY=1
+      - PROMPTFOO_DISABLE_UPDATE=1
+    expose:
+      - "3000"
+    volumes:
+      - promptfoo-data:/home/promptfoo/.promptfoo
+volumes:
+  promptfoo-data:

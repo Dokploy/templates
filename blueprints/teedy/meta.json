@@ -1,0 +1,17 @@
+{
+  "id": "teedy",
+  "name": "Teedy",
+  "version": "1.12",
+  "description": "Lightweight document management system for scanning, organizing and searching files with OCR and a web UI.",
+  "links": {
+    "github": "https://github.com/sismics/docs",
+    "website": "https://teedy.io",
+    "docs": "https://github.com/sismics/docs#readme"
+  },
+  "logo": "teedy.png",
+  "tags": [
+    "documents",
+    "dms",
+    "ocr"
+  ]
+}

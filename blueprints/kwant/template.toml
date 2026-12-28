@@ -1,0 +1,16 @@
+[variables]
+main_domain = "${domain}"
+api_token = "${hash:64}"
+
+[config]
+env = [
+  "KWNT_API_TOKEN=${api_token}",
+  "KWNT_ALLOWED_ORIGINS=https://${main_domain},http://${main_domain}",
+  "KWNT_SIGNIN_HINT=Copy KWNT_API_TOKEN from this service's Environment tab in Dokploy.",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "kwant"
+port = 8799
+host = "${main_domain}"

@@ -1,0 +1,11 @@
+services:
+  mindsdb:
+    image: mindsdb/mindsdb:v26.1.0
+    restart: unless-stopped
+    expose:
+      - "47334"
+    volumes:
+      - mindsdb-data:/root/mdb_storage
+
+volumes:
+  mindsdb-data: {}

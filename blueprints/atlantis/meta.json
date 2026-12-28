@@ -1,0 +1,17 @@
+{
+  "id": "atlantis",
+  "name": "Atlantis",
+  "version": "0.50.0",
+  "description": "Terraform pull request automation: plan and apply from PR comments, with a web UI for locks and logs.",
+  "links": {
+    "github": "https://github.com/runatlantis/atlantis",
+    "website": "https://www.runatlantis.io",
+    "docs": "https://www.runatlantis.io/docs"
+  },
+  "logo": "atlantis.png",
+  "tags": [
+    "terraform",
+    "devops",
+    "automation"
+  ]
+}

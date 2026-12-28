@@ -1,0 +1,17 @@
+{
+  "description": "Tool for testing prompts, agents and RAGs with eval comparisons and red-teaming; self-hosted server stores and shares eval results.",
+  "id": "promptfoo",
+  "links": {
+    "docs": "https://www.promptfoo.dev/docs/usage/self-hosting/",
+    "github": "https://github.com/promptfoo/promptfoo",
+    "website": "https://www.promptfoo.dev"
+  },
+  "logo": "promptfoo.svg",
+  "name": "Promptfoo",
+  "tags": [
+    "ai",
+    "llm",
+    "testing"
+  ],
+  "version": "0.127.0"
+}

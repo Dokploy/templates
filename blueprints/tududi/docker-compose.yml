@@ -1,0 +1,41 @@
+services:
+  tududi-db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      - POSTGRES_DB=tududi
+      - POSTGRES_USER=tududi
+      - POSTGRES_PASSWORD=${db_password}
+    volumes:
+      - tududi-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tududi"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+  tududi:
+    image: chrisvel/tududi:2.1.7
+    restart: unless-stopped
+    expose:
+      - "3002"
+    environment:
+      - TUDUDI_USER_EMAIL=admin@example.com
+      - TUDUDI_USER_PASSWORD=${user_password}
+      - TUDUDI_SESSION_SECRET=${session_secret}
+      - TUDUDI_ALLOWED_ORIGINS=${app_url}
+      - TUDUDI_TRUST_PROXY=true
+      - BASE_URL=${app_url}
+      - DB_HOST=tududi-db
+      - DB_NAME=tududi
+      - DB_USER=tududi
+      - DB_PASSWORD=${db_password}
+    volumes:
+      - tududi-uploads:/app/uploads
+      - tududi-backups:/app/backups
+    depends_on:
+      tududi-db:
+        condition: service_healthy
+volumes:
+  tududi-postgres:
+  tududi-uploads:
+  tududi-backups:

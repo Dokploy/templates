@@ -1,0 +1,8 @@
+services:
+  swagger-ui:
+    image: swaggerapi/swagger-ui:v5.36.0
+    restart: unless-stopped
+    environment:
+      - SWAGGER_JSON_URL=${SWAGGER_JSON_URL:-https://petstore3.swagger.io/api/v3/openapi.json}
+    expose:
+      - "8080"

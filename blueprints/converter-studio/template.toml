@@ -1,0 +1,16 @@
+[variables]
+main_domain = "${domain}"
+
+[config]
+mounts = []
+
+[[config.domains]]
+serviceName = "converter-studio"
+port = 8080
+host = "${main_domain}"
+
+[config.env]
+HOST = "0.0.0.0"
+PORT = "8080"
+CONVERTER_STUDIO_API_KEY = ""
+WATCH_USE_CLOUD = "false"

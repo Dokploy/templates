@@ -1,0 +1,14 @@
+[variables]
+main_domain = "${domain}"
+db_password = "${password:20}"
+
+[config]
+env = [
+"db_password=${db_password}"
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "piwigo"
+port = 80
+host = "${main_domain}"

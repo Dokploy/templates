@@ -1,0 +1,23 @@
+services:
+  sillytavern:
+    image: ghcr.io/sillytavern/sillytavern:1.19.1
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=production
+      - SILLYTAVERN_WHITELISTMODE=false
+      - SILLYTAVERN_BASICAUTHMODE=true
+      - SILLYTAVERN_BASICAUTHUSER_USERNAME=admin
+      - SILLYTAVERN_BASICAUTHUSER_PASSWORD=${SILLYTAVERN_BASICAUTHUSER_PASSWORD}
+      - SILLYTAVERN_RATELIMITING_PREFERREALIPHEADER=true
+    expose:
+      - "8000"
+    volumes:
+      - config:/home/node/app/config
+      - data:/home/node/app/data
+      - plugins:/home/node/app/plugins
+      - extensions:/home/node/app/public/scripts/extensions/third-party
+volumes:
+  config:
+  data:
+  plugins:
+  extensions:

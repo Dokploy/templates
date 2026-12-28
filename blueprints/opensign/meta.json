@@ -1,0 +1,17 @@
+{
+  "id": "opensign",
+  "name": "OpenSign",
+  "version": "v3.3.3",
+  "description": "Open-source e-signature platform: templates, multi-signer workflows and audit trails.",
+  "links": {
+    "github": "https://github.com/OpenSignLabs/OpenSign",
+    "website": "https://www.opensignlabs.com",
+    "docs": "https://github.com/OpenSignLabs/OpenSign"
+  },
+  "logo": "opensign.png",
+  "tags": [
+    "e-signature",
+    "documents",
+    "pdf"
+  ]
+}

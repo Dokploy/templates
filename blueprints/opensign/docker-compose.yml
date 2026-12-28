@@ -1,0 +1,50 @@
+services:
+  opensign-server:
+    image: opensign/opensignserver:main@sha256:9ea5502a34abf73a1f592f16a6528fe5780ccfe0facbe6569cd60991276a7940
+    restart: unless-stopped
+    depends_on:
+      - opensign-mongo
+    environment:
+      NODE_ENV: production
+      APP_ID: opensign
+      appName: OpenSign
+      MASTER_KEY: ${master_key}
+      MONGODB_URI: mongodb://opensign:${mongo_password}@opensign-mongo:27017/OpenSignDB?authSource=admin
+      PARSE_MOUNT: /app
+      USE_LOCAL: "TRUE"
+      SERVER_URL: https://${main_domain}/api/app
+      PUBLIC_URL: https://${main_domain}
+      MAILGUN_API_KEY: placeholder-not-configured
+      MAILGUN_DOMAIN: mail.example.com
+      MAILGUN_SENDER: postmaster@mail.example.com
+    volumes:
+      - opensign-files:/usr/src/app/files
+  opensign-mongo:
+    image: mongo:6.0.27
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: opensign
+      MONGO_INITDB_ROOT_PASSWORD: ${mongo_password}
+    volumes:
+      - opensign-mongo-data:/data/db
+  opensign-client:
+    image: opensign/opensign:main@sha256:af9cb6173cdb40cba70f9608be33a032e37973f34996de0ca70777cef659c1dc
+    restart: unless-stopped
+    depends_on:
+      - opensign-server
+    environment:
+      PUBLIC_URL: https://${main_domain}
+      REACT_APP_SERVERURL: https://${main_domain}/api/app
+      REACT_APP_APPID: opensign
+  opensign-ingress:
+    image: caddy:2.11.9-alpine
+    restart: unless-stopped
+    depends_on:
+      - opensign-client
+      - opensign-server
+    expose:
+      - "3001"
+    command: ["sh", "-c", "printf ':3001 {\n handle_path /api/* {\n reverse_proxy opensign-server:8080\n }\n handle {\n reverse_proxy opensign-client:3000\n }\n}\n' > /tmp/Caddyfile && caddy run --config /tmp/Caddyfile --adapter caddyfile"]
+volumes:
+  opensign-files:
+  opensign-mongo-data:

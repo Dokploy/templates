@@ -1,0 +1,22 @@
+# First run: open a terminal in the web container and run: sitewatcher setup
+# (once) to create the owner account, then sign in at your domain.
+
+[variables]
+main_domain = "${domain}"
+
+[config]
+env = [
+  "SITEWATCHER_WEB_ALLOWED_HOSTS=${main_domain}",
+  # Set to 1 when the domain uses HTTPS. It only marks the session and CSRF
+  # cookies Secure. TLS stays on the Dokploy proxy, not in the container.
+  # For an HTTP-only domain set it to 0, or the browser drops the cookies
+  # and login fails.
+  "SITEWATCHER_WEB_HTTPS=1",
+  "SITEWATCHER_WEB_TRUST_PROXY=1",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "web"
+port = 8080
+host = "${main_domain}"

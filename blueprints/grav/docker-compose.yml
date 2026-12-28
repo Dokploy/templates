@@ -1,0 +1,11 @@
+services:
+  grav:
+    image: getgrav/grav:php8.4
+    restart: unless-stopped
+    volumes:
+      - grav_site:/var/www/html
+    expose:
+      - "80"
+
+volumes:
+  grav_site:

@@ -1,0 +1,16 @@
+[variables]
+main_domain = "${domain}"
+db_password = "${password:16}"
+admin_password = "${password:16}"
+
+[config]
+env = [
+  "DB_PASSWORD=${db_password}",
+  "ZERO_ADMIN_PASSWORD=${admin_password}",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "zero-cache"
+port = 4848
+host = "${main_domain}"

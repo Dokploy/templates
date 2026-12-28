@@ -1,0 +1,32 @@
+[variables]
+main_domain = "${domain}"
+postgres_password = "${password:32}"
+electric_secret = "${hash:48}"
+better_auth_secret = "${base64:32}"
+secrets_key = "${base64:32}"
+agent_api_token = "${hash:48}"
+livekit_api_key = "API${hash:12}"
+livekit_api_secret = "${hash:48}"
+
+[config]
+mounts = []
+
+[[config.domains]]
+serviceName = "proxy"
+port = 80
+host = "${main_domain}"
+
+[config.env]
+POSTGRES_USER = "linedesk"
+POSTGRES_PASSWORD = "${postgres_password}"
+POSTGRES_DB = "linedesk"
+ELECTRIC_SECRET = "${electric_secret}"
+PUBLIC_URL = "https://${main_domain}"
+BETTER_AUTH_SECRET = "${better_auth_secret}"
+SECRETS_KEY = "${secrets_key}"
+AGENT_API_TOKEN = "${agent_api_token}"
+LIVEKIT_API_KEY = "${livekit_api_key}"
+LIVEKIT_API_SECRET = "${livekit_api_secret}"
+# For real phone calls (SIP and WebRTC media), set this to the server's public IPv4 address.
+LIVEKIT_NODE_IP = "127.0.0.1"
+LIVEKIT_USE_EXTERNAL_IP = "true"

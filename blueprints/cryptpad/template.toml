@@ -1,0 +1,20 @@
+[variables]
+main_domain = "${domain}"
+sandbox_domain = "${domain}"
+
+[config]
+env = [
+  "main_domain=${main_domain}",
+  "sandbox_domain=${sandbox_domain}",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "cryptpad"
+port = 3000
+host = "${main_domain}"
+
+[[config.domains]]
+serviceName = "cryptpad"
+port = 3000
+host = "${sandbox_domain}"

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Converter Studio">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1d4ed8"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#818cf8"/>
+    </linearGradient>
+  </defs>
+  <rect x="6" y="6" width="116" height="116" rx="26" fill="url(#bg)"/>
+  <rect x="26" y="30" width="38" height="48" rx="6" fill="#ffffff" fill-opacity="0.95"/>
+  <rect x="34" y="42" width="22" height="4" rx="2" fill="#1e293b"/>
+  <rect x="34" y="51" width="16" height="4" rx="2" fill="#64748b"/>
+  <rect x="34" y="60" width="20" height="4" rx="2" fill="#64748b"/>
+  <rect x="64" y="50" width="38" height="48" rx="6" fill="url(#accent)"/>
+  <path d="M75 74l6 6 12-14" fill="none" stroke="#0f172a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M74 34c10 0 18 6 20 14" fill="none" stroke="#38bdf8" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M89 44l5 5 5-5" fill="none" stroke="#38bdf8" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M54 94c-10 0-18-6-20-14" fill="none" stroke="#93c5fd" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M39 84l-5-5-5 5" fill="none" stroke="#93c5fd" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

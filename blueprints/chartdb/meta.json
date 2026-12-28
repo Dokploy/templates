@@ -1,0 +1,19 @@
+{
+  "id": "chartdb",
+  "name": "ChartDB",
+  "version": "1.21.0",
+  "description": "ChartDB is an open-source database diagram editor. Visualize and design your database schema from a single query, customize the diagram, and export SQL \u2014 no installation and no database password required.",
+  "logo": "chartdb.svg",
+  "links": {
+    "github": "https://github.com/chartdb/chartdb",
+    "website": "https://chartdb.io",
+    "docs": "https://github.com/chartdb/chartdb#readme"
+  },
+  "tags": [
+    "database",
+    "diagram",
+    "erd",
+    "sql",
+    "developer-tools"
+  ]
+}

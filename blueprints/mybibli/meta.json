@@ -1,0 +1,19 @@
+{
+  "id": "mybibli",
+  "name": "mybibli",
+  "version": "1.32.0",
+  "description": "mybibli is a self-hosted catalog for your home library: scan barcodes to add books, comics, CDs and films, track which shelf each one is on, and record loans.",
+  "logo": "mybibli.svg",
+  "links": {
+    "github": "https://github.com/guycorbaz/mybibli",
+    "website": "https://guycorbaz.github.io/mybibli/",
+    "docs": "https://github.com/guycorbaz/mybibli/tree/main/docs/manual"
+  },
+  "tags": [
+    "books",
+    "library",
+    "comics",
+    "inventory",
+    "mariadb"
+  ]
+}

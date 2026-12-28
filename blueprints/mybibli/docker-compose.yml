@@ -1,0 +1,52 @@
+services:
+  mybibli:
+    image: gcorbaz/mybibli:1.32.0
+    restart: unless-stopped
+    depends_on:
+      mybibli-db:
+        condition: service_healthy
+    expose:
+      - 8080
+    environment:
+      DATABASE_URL: mysql://mybibli:${DB_PASSWORD}@mybibli-db:3306/mybibli?charset=utf8mb4
+      HOST: 0.0.0.0
+      PORT: "8080"
+      MYBIBLI_LOG_DIR: /var/log/mybibli
+      # Set to true once HTTPS is enabled on the domain. Over plain HTTP, true makes logging in impossible.
+      MYBIBLI_COOKIE_SECURE: ${MYBIBLI_COOKIE_SECURE}
+    volumes:
+      - mybibli-covers:/app/covers
+      - mybibli-backups:/app/backups
+      - mybibli-logs:/var/log/mybibli
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  mybibli-db:
+    image: mariadb:10.11
+    restart: unless-stopped
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MYSQL_DATABASE: mybibli
+      MYSQL_USER: mybibli
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - mybibli-db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+volumes:
+  mybibli-covers:
+  mybibli-backups:
+  mybibli-logs:
+  mybibli-db-data:

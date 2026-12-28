@@ -1,0 +1,18 @@
+{
+  "id": "swingmusic",
+  "name": "SwingMusic",
+  "version": "3.1.0",
+  "description": "SwingMusic is a self-hosted music streaming server and player for your own library, with albums, artists, playlists, favorites and listening stats in a clean web interface.",
+  "logo": "swingmusic.svg",
+  "links": {
+    "github": "https://github.com/swingmx/swingmusic",
+    "website": "https://swingmusic.vercel.app",
+    "docs": "https://github.com/swingmx/swingmusic#readme"
+  },
+  "tags": [
+    "music",
+    "streaming",
+    "media",
+    "player"
+  ]
+}

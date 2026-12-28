@@ -1,0 +1,21 @@
+{
+  "id": "dopbase",
+  "name": "Dopbase",
+  "version": "0.2.6",
+  "description": "Dopbase is an open-source, self-hosted secrets manager for developers and AI coding agents. It encrypts secrets per project and environment and injects them into your app at startup, so your repository needs no .env file. After deploy, open the service logs and follow the setup link to create the root account.",
+  "logo": "dopbase.svg",
+  "links": {
+    "github": "https://github.com/dophq/dopbase",
+    "website": "https://dopbase.com/",
+    "docs": "https://docs.dopbase.com/self-hosting/"
+  },
+  "tags": [
+    "security",
+    "secrets",
+    "devops",
+    "developer-tools",
+    "self-hosted"
+  ],
+  "seoTitle": "Dopbase Docker Compose Setup",
+  "seoDescription": "Open-source secrets manager for developers and AI agents. Deploy Dopbase with Docker Compose on Dokploy: one container, SQLite, encrypted secrets."
+}

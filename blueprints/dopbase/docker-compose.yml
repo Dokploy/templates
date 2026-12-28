@@ -1,0 +1,28 @@
+# First start: open the service logs and follow the setup link to create the root account.
+# After enabling HTTPS, change DOPBASE_PUBLIC_URL to https:// and redeploy.
+services:
+  dopbase:
+    image: dopbase/dopbase:0.2.6
+    restart: unless-stopped
+    init: true
+    environment:
+      DOPBASE_PUBLIC_URL: ${DOPBASE_PUBLIC_URL}
+      DOPBASE_TRUSTED_PROXIES: ${DOPBASE_TRUSTED_PROXIES}
+    expose:
+      - 8840
+    volumes:
+      - dopbase-data:/data
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8840/api/v1/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+      start_period: 10s
+    stop_grace_period: 15s
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  dopbase-data: {}

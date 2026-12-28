@@ -1,0 +1,64 @@
+services:
+  librarium:
+    image: ghcr.io/fireball1725/librarium-web:26.11.0
+    restart: unless-stopped
+    depends_on:
+      - librarium-api
+    expose:
+      - "3000"
+
+  # The web image proxies /api to this exact service name, so do not rename it.
+  librarium-api:
+    image: ghcr.io/fireball1725/librarium-api:26.11.0
+    restart: unless-stopped
+    depends_on:
+      librarium-db:
+        condition: service_healthy
+    expose:
+      - "8080"
+    environment:
+      DATABASE_URL: postgres://librarium:${POSTGRES_PASSWORD}@librarium-db:5432/librarium?sslmode=disable
+      JWT_SECRET: ${JWT_SECRET}
+      REGISTRATION_ENABLED: ${REGISTRATION_ENABLED}
+      LOG_LEVEL: ${LOG_LEVEL}
+      COVER_STORAGE_PATH: /data/covers
+      EBOOK_STORAGE_PATH: /data/media/ebooks
+      AUDIOBOOK_STORAGE_PATH: /data/media/audiobooks
+    volumes:
+      - librarium-covers:/data/covers
+      - librarium-media:/data/media
+
+  librarium-db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: librarium
+      POSTGRES_USER: librarium
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - librarium-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U librarium -d librarium"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  # Optional MCP server. It needs an API token from the web UI, so it stays off
+  # until LIBRARIUM_ACCESS_TOKEN and COMPOSE_PROFILES=mcp are set.
+  librarium-mcp:
+    image: ghcr.io/fireball1725/librarium-mcp:26.4.2
+    profiles: ["mcp"]
+    restart: unless-stopped
+    depends_on:
+      - librarium-api
+    expose:
+      - "8090"
+    environment:
+      LIBRARIUM_API_URL: http://librarium-api:8080
+      LIBRARIUM_ACCESS_TOKEN: ${LIBRARIUM_ACCESS_TOKEN}
+      LIBRARIUM_MCP_TOKEN: ${LIBRARIUM_MCP_TOKEN}
+
+volumes:
+  librarium-db:
+  librarium-covers:
+  librarium-media:

@@ -1,0 +1,29 @@
+[variables]
+main_domain = "${domain}"
+postgres_password = "${password:32}"
+jwt_secret = "${password:64}"
+mcp_token = "${password:48}"
+
+[config]
+env = [
+  "POSTGRES_PASSWORD=${postgres_password}",
+  "JWT_SECRET=${jwt_secret}",
+  "REGISTRATION_ENABLED=false",
+  "LOG_LEVEL=info",
+  "# Optional MCP server: set COMPOSE_PROFILES=mcp and paste an API token from the web UI",
+  "COMPOSE_PROFILES=",
+  "LIBRARIUM_ACCESS_TOKEN=",
+  "LIBRARIUM_MCP_TOKEN=${mcp_token}",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "librarium"
+port = 3000
+host = "${main_domain}"
+
+[[config.domains]]
+serviceName = "librarium-mcp"
+port = 8090
+host = "${main_domain}"
+path = "/mcp"

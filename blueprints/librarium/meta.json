@@ -1,0 +1,18 @@
+{
+  "id": "librarium",
+  "name": "Librarium",
+  "version": "26.11.0",
+  "description": "Self-hosted, privacy-focused tracker for your physical book, manga, and comic collection, with multiple libraries, users, loans and reading progress.",
+  "logo": "librarium.svg",
+  "links": {
+    "github": "https://github.com/fireball1725/librarium",
+    "website": "https://librarium.press",
+    "docs": "https://github.com/fireball1725/librarium-api/tree/main/deploy/docker-compose"
+  },
+  "tags": [
+    "books",
+    "library",
+    "media",
+    "self-hosted"
+  ]
+}

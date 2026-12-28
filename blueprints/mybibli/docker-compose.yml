@@ -9,9 +9,6 @@ services:
       - 8080
     environment:
       DATABASE_URL: mysql://mybibli:${DB_PASSWORD}@mybibli-db:3306/mybibli?charset=utf8mb4
-      HOST: 0.0.0.0
-      PORT: "8080"
-      MYBIBLI_LOG_DIR: /var/log/mybibli
       # Set to true once HTTPS is enabled on the domain. Over plain HTTP, true makes logging in impossible.
       MYBIBLI_COOKIE_SECURE: ${MYBIBLI_COOKIE_SECURE}
     volumes:

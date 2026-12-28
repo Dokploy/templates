@@ -1,0 +1,25 @@
+[variables]
+main_domain = "${domain}"
+admin_password = "${password:24}"
+postgres_password = "${hash:48}"
+
+[config]
+# Athena only accepts logins and edits from the exact origin in PUBLIC_URL.
+# Generated domains start on HTTP, so it does too.
+# TRUST_PROXY=1 is Dokploy's Traefik. With an http URL Athena would assume no
+# proxy and count every visitor's failed logins against the same address.
+env = [
+  "# Must match the address in the browser. After turning on HTTPS: PUBLIC_URL=https://your-domain",
+  "PUBLIC_URL=http://${main_domain}",
+  "ADMIN_USERNAME=admin",
+  "ADMIN_PASSWORD=${admin_password}",
+  "POSTGRES_PASSWORD=${postgres_password}",
+  "TRUST_PROXY=1",
+  "TZ=UTC",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "athena"
+port = 3000
+host = "${main_domain}"

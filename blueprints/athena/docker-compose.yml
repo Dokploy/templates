@@ -1,0 +1,58 @@
+services:
+  athena:
+    image: ghcr.io/jannismilz/athena:2.3.0
+    restart: unless-stopped
+    depends_on:
+      athena-db:
+        condition: service_healthy
+    expose:
+      - "3000"
+    environment:
+      TZ: ${TZ}
+      PUBLIC_URL: ${PUBLIC_URL}
+      # Only read on the first start, to create the first admin.
+      ADMIN_USERNAME: ${ADMIN_USERNAME}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      DATABASE_URL: postgres://athena:${POSTGRES_PASSWORD}@athena-db:5432/athena
+      EMBEDDINGS_URL: http://athena-tei:80
+      TRUST_PROXY: ${TRUST_PROXY}
+    healthcheck:
+      test: ["CMD", "bun", "-e", "const r = await fetch('http://127.0.0.1:3000/health'); if (!r.ok) process.exit(1)"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  athena-db:
+    image: pgvector/pgvector:1.0.0-pg18
+    restart: unless-stopped
+    environment:
+      TZ: ${TZ}
+      POSTGRES_USER: athena
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: athena
+    volumes:
+      # Postgres 18 keeps its data in a folder per major version below this path.
+      - athena-db:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U athena -d athena"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  # Runs the embedding model for semantic search on the CPU. The image exists
+  # for amd64 only; an ARM host has to emulate it.
+  athena-tei:
+    image: ghcr.io/huggingface/text-embeddings-inference:cpu-1.9.4
+    platform: linux/amd64
+    restart: unless-stopped
+    command: ["--model-id", "intfloat/multilingual-e5-small", "--port", "80"]
+    expose:
+      - "80"
+    volumes:
+      # The downloaded model. It is fetched again if this volume is gone.
+      - athena-tei:/data
+
+volumes:
+  athena-db:
+  athena-tei:

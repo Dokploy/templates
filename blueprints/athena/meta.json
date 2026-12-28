@@ -1,0 +1,19 @@
+{
+  "id": "athena",
+  "name": "Athena",
+  "version": "2.3.0",
+  "description": "A personal wiki with a built-in MCP server, so Claude, ChatGPT, Cursor and other AI assistants can search, read and write the same Markdown pages you edit in the browser.",
+  "logo": "athena.svg",
+  "links": {
+    "github": "https://github.com/jannismilz/athena",
+    "website": "https://jannismilz.github.io/athena/",
+    "docs": "https://github.com/jannismilz/athena#reference"
+  },
+  "tags": [
+    "wiki",
+    "knowledge-base",
+    "ai",
+    "mcp",
+    "self-hosted"
+  ]
+}

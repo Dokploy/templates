@@ -1,0 +1,16 @@
+[variables]
+main_domain = "${domain}"
+authentication_jwt_secret = "${password:48}"
+
+[config]
+env = [
+  "PUBLIC_IS_AUTHENTICATION_REQUIRED=false",
+  "AUTHENTICATION_USERS=",
+  "AUTHENTICATION_JWT_SECRET=${authentication_jwt_secret}",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "enclosed"
+port = 8787
+host = "${main_domain}"

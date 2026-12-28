@@ -1,0 +1,18 @@
+{
+  "id": "enclosed",
+  "name": "Enclosed",
+  "version": "1.16.1",
+  "description": "Enclosed is a minimalist web app for sending private, encrypted notes that self-destruct after reading or expiry. Notes are encrypted in the browser before they reach the server.",
+  "logo": "enclosed.svg",
+  "links": {
+    "github": "https://github.com/CorentinTh/enclosed",
+    "website": "https://enclosed.cc",
+    "docs": "https://docs.enclosed.cc"
+  },
+  "tags": [
+    "notes",
+    "encryption",
+    "privacy",
+    "sharing"
+  ]
+}

@@ -1,0 +1,15 @@
+[variables]
+main_domain = "${domain}"
+admin_password = "${password:32}"
+
+[config]
+env = [
+  "WAVEPOST_BASIC_AUTH=admin:${admin_password}",
+  "WAVEPOST_LANGUAGE=auto",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "wavepost"
+port = 3_000
+host = "${main_domain}"

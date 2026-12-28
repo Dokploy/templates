@@ -1,0 +1,13 @@
+{
+  "id": "dory",
+  "name": "Dory",
+  "version": "v0.43.1",
+  "description": "Dory is an open-source SQL client and data analysis workspace. Explore schemas, run queries, and build charts across PostgreSQL, MySQL, ClickHouse, SQLite, and more.",
+  "logo": "dory.png",
+  "links": {
+    "github": "https://github.com/dorylab/dory",
+    "website": "https://getdory.dev",
+    "docs": "https://www.getdory.dev/docs/deploy/self-hosting"
+  },
+  "tags": ["database", "sql", "analytics", "developer-tools"]
+}

@@ -1,0 +1,12 @@
+services:
+  ech0:
+    image: sn0wl1n/ech0:v6.1.0
+    restart: unless-stopped
+    expose:
+      - 6277
+    environment:
+      ECH0_SETTING_ALLOW_REGISTER: "false"
+    volumes:
+      - ech0-data:/app/data
+volumes:
+  ech0-data:

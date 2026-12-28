@@ -1,0 +1,18 @@
+[variables]
+main_domain = "${domain}"
+
+[config]
+# VITE_BACKEND_URL is optional: point it at your own drawdb-server
+# (https://github.com/drawdb-io/drawdb-server) to enable sharing.
+# Empty (default) runs the standalone editor. See README.md.
+env = [
+  "VITE_BACKEND_URL=",
+]
+mounts = []
+
+# The drawDB editor. No login: diagrams live in each visitor's
+# browser storage, the server stores nothing. See README.md.
+[[config.domains]]
+serviceName = "drawdb"
+port = 80
+host = "${main_domain}"

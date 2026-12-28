@@ -1,0 +1,19 @@
+{
+  "id": "drawdb",
+  "name": "drawDB",
+  "version": "1.9.0",
+  "description": "drawDB is a free, browser-based database diagram editor and SQL generator. Design entity-relationship diagrams visually and export SQL for MySQL, PostgreSQL, SQLite, MariaDB, SQL Server and Oracle, with no account needed.",
+  "logo": "drawdb.svg",
+  "links": {
+    "github": "https://github.com/drawdb-io/drawdb",
+    "website": "https://drawdb.app",
+    "docs": "https://github.com/drawdb-io/drawdb#readme"
+  },
+  "tags": [
+    "database",
+    "diagram",
+    "erd",
+    "sql",
+    "developer-tools"
+  ]
+}

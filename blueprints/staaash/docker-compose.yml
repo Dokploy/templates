@@ -1,6 +1,6 @@
 services:
   staaash:
-    image: ghcr.io/itsmeares/staaash:v2.2.3
+    image: ghcr.io/itsmeares/staaash:v2.3.0
     restart: unless-stopped
     expose:
       - 2113
@@ -23,7 +23,7 @@ services:
       start_period: 30s
 
   worker:
-    image: ghcr.io/itsmeares/staaash:v2.2.3
+    image: ghcr.io/itsmeares/staaash:v2.3.0
     restart: unless-stopped
     command: ["node", "/worker/dist/index.js"]
     environment:

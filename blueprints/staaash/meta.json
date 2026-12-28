@@ -1,7 +1,7 @@
 {
   "id": "staaash",
   "name": "Staaash",
-  "version": "v2.2.3",
+  "version": "v2.3.0",
   "description": "A free, open-source file drive you run on your own server. Open any file in the browser, share it with a link, and sync folders with your computer.",
   "logo": "staaash.svg",
   "links": {

@@ -1,0 +1,98 @@
+services:
+  peal-postgres:
+    image: postgres:18
+    init: true
+    stop_grace_period: 60s
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-peal}
+      POSTGRES_USER: ${POSTGRES_USER:-peal}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - peal-postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-peal} -d ${POSTGRES_DB:-peal}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  peal:
+    image: ghcr.io/peal-social/peal:2026.12.25
+    init: true
+    stop_grace_period: 30s
+    restart: unless-stopped
+    depends_on:
+      peal-postgres:
+        condition: service_healthy
+    expose:
+      - "3001"
+    environment:
+      HOST: "0.0.0.0"
+      PORT: "3001"
+      PEAL_APP_DIST_DIR: "/app/packages/app/dist"
+      DATABASE_URL: postgres://${POSTGRES_USER:-peal}:${POSTGRES_PASSWORD}@peal-postgres:5432/${POSTGRES_DB:-peal}
+      PEAL_API_URL: ${PEAL_API_URL}
+      PEAL_APP_URL: ${PEAL_APP_URL}
+      PEAL_BILLING_ENABLED: ${PEAL_BILLING_ENABLED:-false}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET}
+      PEAL_ENCRYPTION_KEY: ${PEAL_ENCRYPTION_KEY}
+      PEAL_EMAIL_FROM: ${PEAL_EMAIL_FROM}
+      # Transactional email (Resend — required for email/password verification unless using GitHub/Google OAuth)
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      RESEND_WEBHOOK_SECRET: ${RESEND_WEBHOOK_SECRET:-}
+      # Human sign-in OAuth (GitHub / Google)
+      GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:-}
+      GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      # S3 / Cloudflare R2 / MinIO media storage (optional; text-only posts work without it)
+      S3_BUCKET: ${S3_BUCKET:-peal-media}
+      S3_REGION: ${S3_REGION:-auto}
+      S3_ENDPOINT: ${S3_ENDPOINT:-}
+      S3_PUBLIC_BASE_URL: ${S3_PUBLIC_BASE_URL:-}
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-}
+      # Social & Paid Ads OAuth credentials (optional per platform)
+      LINKEDIN_API_VERSION: ${LINKEDIN_API_VERSION:-202611}
+      LINKEDIN_CLIENT_ID: ${LINKEDIN_CLIENT_ID:-}
+      LINKEDIN_CLIENT_SECRET: ${LINKEDIN_CLIENT_SECRET:-}
+      LINKEDIN_PAGES_CLIENT_ID: ${LINKEDIN_PAGES_CLIENT_ID:-}
+      LINKEDIN_PAGES_CLIENT_SECRET: ${LINKEDIN_PAGES_CLIENT_SECRET:-}
+      X_CLIENT_ID: ${X_CLIENT_ID:-}
+      X_CLIENT_SECRET: ${X_CLIENT_SECRET:-}
+      META_APP_ID: ${META_APP_ID:-}
+      META_APP_SECRET: ${META_APP_SECRET:-}
+      THREADS_APP_ID: ${THREADS_APP_ID:-}
+      THREADS_APP_SECRET: ${THREADS_APP_SECRET:-}
+      THREADS_LOCATION_TAGGING_ENABLED: ${THREADS_LOCATION_TAGGING_ENABLED:-false}
+      TIKTOK_CLIENT_KEY: ${TIKTOK_CLIENT_KEY:-}
+      TIKTOK_CLIENT_SECRET: ${TIKTOK_CLIENT_SECRET:-}
+      TIKTOK_REDIRECT_URI: ${TIKTOK_REDIRECT_URI:-}
+      TIKTOK_ADS_APP_ID: ${TIKTOK_ADS_APP_ID:-}
+      TIKTOK_ADS_APP_SECRET: ${TIKTOK_ADS_APP_SECRET:-}
+      YOUTUBE_CLIENT_ID: ${YOUTUBE_CLIENT_ID:-}
+      YOUTUBE_CLIENT_SECRET: ${YOUTUBE_CLIENT_SECRET:-}
+      YOUTUBE_FIRST_COMMENT_ENABLED: ${YOUTUBE_FIRST_COMMENT_ENABLED:-false}
+      BLUESKY_OAUTH_CLIENT_ID: ${BLUESKY_OAUTH_CLIENT_ID:-}
+      GOOGLE_ADS_CLIENT_ID: ${GOOGLE_ADS_CLIENT_ID:-}
+      GOOGLE_ADS_CLIENT_SECRET: ${GOOGLE_ADS_CLIENT_SECRET:-}
+      GOOGLE_ADS_DEVELOPER_TOKEN: ${GOOGLE_ADS_DEVELOPER_TOKEN:-}
+      GOOGLE_ADS_GCP_TIER: ${GOOGLE_ADS_GCP_TIER:-}
+      X_ADS_ENABLED: ${X_ADS_ENABLED:-true}
+      X_ADS_CONSUMER_KEY: ${X_ADS_CONSUMER_KEY:-}
+      X_ADS_CONSUMER_SECRET: ${X_ADS_CONSUMER_SECRET:-}
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "bun",
+          "-e",
+          "const r = await fetch('http://127.0.0.1:3001/readyz'); if (!r.ok) process.exit(1);",
+        ]
+      interval: 15s
+      timeout: 5s
+      start_period: 15s
+      retries: 5
+
+volumes:
+  peal-postgres-data:

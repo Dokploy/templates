@@ -1,0 +1,19 @@
+{
+  "id": "peal",
+  "name": "Peal",
+  "version": "2026.12.25",
+  "description": "Open-source social media scheduling and paid ads control plane for teams and AI agents, with a REST API, CLI, and Remote MCP server.",
+  "links": {
+    "github": "https://github.com/peal-social/peal",
+    "website": "https://peal.social",
+    "docs": "https://peal.social/docs"
+  },
+  "logo": "peal.svg",
+  "tags": [
+    "social-media",
+    "marketing",
+    "scheduling",
+    "mcp",
+    "automation"
+  ]
+}

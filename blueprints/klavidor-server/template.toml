@@ -1,0 +1,15 @@
+[variables]
+main_domain = "${domain}"
+
+[config]
+mounts = []
+
+[[config.domains]]
+serviceName = "klavidor-server"
+port = 8080
+host = "${main_domain}"
+
+[config.env]
+# The web vault needs HTTPS. After you change the domain, change this address too.
+KEMLOCK_DOMAIN = "https://${main_domain}"
+KEMLOCK_SIGNUPS_ALLOWED = "false"

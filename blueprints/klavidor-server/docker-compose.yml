@@ -1,0 +1,19 @@
+services:
+  klavidor-server:
+    image: ghcr.io/arsslensoft/klavidor-server:0.6.0
+    restart: unless-stopped
+    # Requests in flight and mail still to send get up to 65 seconds when it stops.
+    stop_grace_period: 70s
+    environment:
+      KEMLOCK_DOMAIN: ${KEMLOCK_DOMAIN}
+      KEMLOCK_SIGNUPS_ALLOWED: ${KEMLOCK_SIGNUPS_ALLOWED}
+      # Rate limits need the real client address, which Traefik passes on.
+      KEMLOCK_IP_HEADER: X-Forwarded-For
+      KEMLOCK_TRUSTED_PROXIES: 10.0.0.0/8,172.16.0.0/12
+    volumes:
+      - klavidor-data:/data
+    expose:
+      - 8080
+
+volumes:
+  klavidor-data: {}

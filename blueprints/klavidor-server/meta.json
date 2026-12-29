@@ -1,0 +1,13 @@
+{
+  "id": "klavidor-server",
+  "name": "Klavidor Server",
+  "version": "0.6.0",
+  "description": "Klavidor Server is a self-hosted, end-to-end encrypted server and web vault for the Klavidor password manager and authenticator. It syncs logins, one-time codes, passkeys and files, and shares them with family or a team.",
+  "logo": "klavidor-server.svg",
+  "links": {
+    "github": "https://github.com/Arsslensoft/Klavidor-Server",
+    "website": "",
+    "docs": "https://github.com/Arsslensoft/Klavidor-Server/blob/main/docs/self-hosting.md"
+  },
+  "tags": ["security", "password-manager", "self-hosted"]
+}

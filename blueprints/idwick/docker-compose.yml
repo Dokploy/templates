@@ -1,0 +1,17 @@
+services:
+  idwick:
+    image: ghcr.io/nvclab/idwick:v0.8.0
+    restart: unless-stopped
+    environment:
+      OIDC_ISSUER: ${OIDC_ISSUER}
+      DATABASE_URL: ${DATABASE_URL}
+      SERVE_UI: ${SERVE_UI}
+      MASTER_ENCRYPTION_KEY: ${MASTER_ENCRYPTION_KEY}
+      TRUSTED_PROXIES: ${TRUSTED_PROXIES}
+    volumes:
+      - idwick-data:/data
+    expose:
+      - "8080"
+
+volumes:
+  idwick-data: {}

@@ -1,0 +1,22 @@
+{
+  "id": "idwick",
+  "name": "idwick",
+  "version": "0.8.0",
+  "description": "Lightweight, headless-first self-hosted OpenID Connect (OIDC) Identity Provider written in Rust (~18 MB RAM) with Passkeys, 2FA, ForwardAuth, and single-file SQLite mode.",
+  "logo": "idwick.svg",
+  "links": {
+    "github": "https://github.com/NvcLab/idwick",
+    "website": "https://idwick.nvclab.com/",
+    "docs": "https://github.com/NvcLab/idwick/blob/main/docs/architecture.md"
+  },
+  "tags": [
+    "authentication",
+    "identity",
+    "sso",
+    "oidc",
+    "oauth2",
+    "passkeys",
+    "security",
+    "self-hosted"
+  ]
+}

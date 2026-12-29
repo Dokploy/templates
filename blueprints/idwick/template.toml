@@ -1,0 +1,18 @@
+[variables]
+main_domain = "${domain}"
+master_encryption_key = "${base64:32}"
+
+[config]
+mounts = []
+
+[[config.domains]]
+serviceName = "idwick"
+port = 8080
+host = "${main_domain}"
+
+[config.env]
+OIDC_ISSUER = "https://${main_domain}"
+DATABASE_URL = "sqlite:///data/idwick.db"
+SERVE_UI = "true"
+MASTER_ENCRYPTION_KEY = "${master_encryption_key}"
+TRUSTED_PROXIES = "10.0.0.0/8,172.16.0.0/12,192.168.0.0/16"

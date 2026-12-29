@@ -1,0 +1,15 @@
+services:
+  mijascope:
+    image: ghcr.io/xjoc/mijhar:v2.20.1
+    restart: unless-stopped
+    # Sign-in works at the address in PUBLIC_URL only. When you change the domain
+    # or turn on HTTPS for it, change PUBLIC_URL to match and deploy again.
+    env_file:
+      - .env
+    expose:
+      - 8080
+    volumes:
+      - mijascope-data:/var/lib/mijhar
+
+volumes:
+  mijascope-data: {}

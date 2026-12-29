@@ -1,0 +1,19 @@
+{
+  "id": "mijascope",
+  "name": "MijaScope",
+  "version": "v2.20.1",
+  "description": "MijaScope is a light, open-source alternative to Metabase. Build dashboards from MySQL, MariaDB, PostgreSQL and SQLite, which it only reads. It runs in one container, with an interface in ten languages including Arabic.",
+  "logo": "mijascope.svg",
+  "links": {
+    "github": "https://github.com/XJOC/mijhar",
+    "website": "https://mijascope.pages.dev/",
+    "docs": "https://github.com/XJOC/mijhar/blob/main/docs/deploy/install.md"
+  },
+  "tags": [
+    "analytics",
+    "bi",
+    "dashboard",
+    "database",
+    "sql"
+  ]
+}

@@ -1,0 +1,10 @@
+[variables]
+main_domain = "${domain}"
+
+[config]
+env = ["PUBLIC_URL=http://${main_domain}"]
+
+[[config.domains]]
+serviceName = "mijascope"
+port = 8080
+host = "${main_domain}"

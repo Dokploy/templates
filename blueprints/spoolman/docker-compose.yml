@@ -1,0 +1,29 @@
+# Spoolman — 3D-printer filament spool inventory (Donkie/Spoolman).
+# Official image, pinned to 0.27.1. One container; the SQLite
+# database lives in the spoolman-data volume
+# (/home/app/.local/share/spoolman, upstream's data path).
+#
+# WARNING — auth exposure: Spoolman has NO login and no account
+# system. Anyone who can reach this domain can read and change
+# your whole filament inventory (add, edit and delete spools,
+# filaments and manufacturers) through the UI and the REST API.
+# Upstream intends it for a trusted home network. Put the domain
+# behind your own access control or a private network before
+# exposing it. See README.md.
+
+services:
+  spoolman:
+    image: ghcr.io/donkie/spoolman:0.27.1
+    restart: unless-stopped
+    expose:
+      - 8000
+    environment:
+      TZ: ${TZ:-UTC}
+      # Host this instance answers to. Set from the generated
+      # domain; update it if you attach a different domain.
+      SPOOLMAN_ALLOWED_HOSTS: ${SPOOLMAN_ALLOWED_HOSTS}
+    volumes:
+      - spoolman-data:/home/app/.local/share/spoolman
+
+volumes:
+  spoolman-data:

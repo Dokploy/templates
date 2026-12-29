@@ -1,0 +1,14 @@
+services:
+  vestigo:
+    image: ghcr.io/cmgfender/vestigo:1.3.0
+    restart: unless-stopped
+    environment:
+      - TZ=${TZ}
+      - VESTIGO_PASSWORD=${VESTIGO_PASSWORD}
+    volumes:
+      - vestigo-data:/data
+    expose:
+      - 7720
+
+volumes:
+  vestigo-data: {}

@@ -1,0 +1,21 @@
+{
+  "id": "obstack",
+  "name": "obstack",
+  "version": "be0fcbb0",
+  "description": "obstack shows your servers, containers, databases, logs and AI agents in one place. It reads OpenTelemetry data and sends alerts to Slack or a webhook.",
+  "logo": "obstack.svg",
+  "links": {
+    "github": "https://github.com/ZiGudist/obstack",
+    "website": "https://obstack.dev/",
+    "docs": "https://obstack.dev/docs"
+  },
+  "tags": [
+    "monitoring",
+    "observability",
+    "logs",
+    "metrics",
+    "traces",
+    "opentelemetry",
+    "self-hosted"
+  ]
+}

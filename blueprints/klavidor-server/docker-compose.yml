@@ -1,6 +1,6 @@
 services:
   klavidor-server:
-    image: ghcr.io/arsslensoft/klavidor-server:0.7.0
+    image: ghcr.io/arsslensoft/klavidor-server:0.7.1
     restart: unless-stopped
     # Requests in flight and mail still to send get up to 65 seconds when it stops.
     stop_grace_period: 70s

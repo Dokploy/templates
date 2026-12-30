@@ -1,6 +1,6 @@
 # Mailquilt
 
-Runs [Mailquilt](https://mailquilt.com) (`0.11.0`) with a dedicated PostgreSQL 18 database and persistent local image storage (`/var/lib/mailquilt/storage`).
+Runs [Mailquilt](https://mailquilt.com) (`latest`; override via `MAILQUILT_VERSION`) with a dedicated PostgreSQL 18 database and persistent local image storage (`/var/lib/mailquilt/storage`).
 
 ## First-run setup
 

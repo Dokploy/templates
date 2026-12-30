@@ -6,7 +6,7 @@ postgres_password = "${hash:32}"
 
 [config]
 env = [
-  "MAILQUILT_VERSION=0.11.0",
+  "MAILQUILT_VERSION=latest",
   "APP_URL=https://${main_domain}",
   "AUTH_SECRET=${auth_secret}",
   "ENCRYPTION_KEYS=1:${encryption_key}",

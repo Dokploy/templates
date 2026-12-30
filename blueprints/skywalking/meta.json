@@ -1,0 +1,13 @@
+{
+  "id": "skywalking",
+  "name": "Apache SkyWalking",
+  "version": "1.1.0",
+  "description": "Application performance monitoring with the SkyWalking OAP server, Elasticsearch storage, and the Horizon web UI. Telemetry is ingested on port 11800 (gRPC) and 12800 (HTTP), and explored in Horizon.",
+  "logo": "skywalking.svg",
+  "links": {
+    "github": "https://github.com/apache/skywalking",
+    "website": "https://skywalking.apache.org/",
+    "docs": "https://skywalking.apache.org/docs/"
+  },
+  "tags": ["monitoring", "apm", "observability", "tracing", "metrics"]
+}

@@ -1,0 +1,13 @@
+{
+  "id": "research-digest",
+  "name": "Research digest",
+  "version": "1.2.0",
+  "description": "A small web app that has an AI agent write you a daily digest on the topics you follow, with a link to the source of every point. The app is open source; the agent runs at Automatio, a paid service that starts free with 1,000 credits. Without a key it shows a demo.",
+  "logo": "research-digest.svg",
+  "links": {
+    "github": "https://github.com/automatio-co/research-digest",
+    "website": "https://automatio.ai",
+    "docs": "https://github.com/automatio-co/research-digest#readme"
+  },
+  "tags": ["ai", "productivity", "rss", "self-hosted"]
+}

@@ -1,0 +1,17 @@
+[variables]
+main_domain = "${domain}"
+app_password = "${password:24}"
+
+[config]
+# Without a key the app shows a demo. Make one with agent runs switched on:
+# https://automatio.ai/integrations?tab=api-keys
+env = [
+  "AUTOMATIO_API_KEY=",
+  "APP_PASSWORD=${app_password}",
+  "TOPICS=New releases of the Node.js runtime; News from the James Webb Space Telescope",
+]
+
+[[config.domains]]
+serviceName = "research-digest"
+port = 3000
+host = "${main_domain}"

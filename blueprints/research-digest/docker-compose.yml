@@ -1,0 +1,10 @@
+services:
+  research-digest:
+    image: node:24.24.0-alpine
+    restart: unless-stopped
+    command: npx --yes @automatio-ai/research-digest@1.2.0
+    environment:
+      - PORT=3000
+      - AUTOMATIO_API_KEY=${AUTOMATIO_API_KEY}
+      - APP_PASSWORD=${APP_PASSWORD}
+      - TOPICS=${TOPICS}

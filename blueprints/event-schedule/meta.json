@@ -1,7 +1,7 @@
 {
   "id": "event-schedule",
   "name": "Event Schedule",
-  "version": "1.0.160",
+  "version": "1.0.162",
   "description": "Open-source event calendar with ticketing, appointment booking, newsletters and QR check-in. No platform fees, and every paid feature is included when you selfhost.",
   "logo": "event-schedule.png",
   "links": {

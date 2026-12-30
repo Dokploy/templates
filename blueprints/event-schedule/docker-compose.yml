@@ -1,6 +1,6 @@
 services:
   event-schedule:
-    image: ghcr.io/eventschedule/eventschedule:1.0.160
+    image: ghcr.io/eventschedule/eventschedule:1.0.162
     restart: unless-stopped
     depends_on:
       db:

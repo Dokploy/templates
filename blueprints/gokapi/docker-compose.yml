@@ -1,0 +1,15 @@
+services:
+  gokapi:
+    image: f0rc3/gokapi:v2.2.4
+    restart: unless-stopped
+    environment:
+      - GOKAPI_PORT=53842
+    expose:
+      - "53842"
+    volumes:
+      - gokapi-data:/app/data
+      - gokapi-config:/app/config
+
+volumes:
+  gokapi-data:
+  gokapi-config:

@@ -1,0 +1,22 @@
+{
+  "id": "bharatbox",
+  "name": "BharatBox",
+  "version": "v3.0.0-beta.1",
+  "description": "BharatBox is a self-hosted personal cloud for family photos and files, with Drive, Photos, Notes, Reminders, Vault and Sheets. Deploy it on your own server with Dokploy as a Docker Compose service.",
+  "logo": "bharatbox.svg",
+  "links": {
+    "github": "https://github.com/itspsr/bharatbox",
+    "website": "https://bharatbox.cloud/",
+    "docs": "https://github.com/itspsr/bharatbox/blob/main/docs/INSTALL.md"
+  },
+  "tags": [
+    "photos",
+    "files",
+    "backup",
+    "storage",
+    "personal-cloud"
+  ],
+  "seoTitle": "BharatBox Docker Compose Setup",
+  "seoDescription": "Self-hosted personal cloud for family photos and files. Deploy BharatBox with Docker Compose on Dokploy in minutes.",
+  "newConfig": true
+}

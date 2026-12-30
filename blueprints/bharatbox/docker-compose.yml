@@ -1,0 +1,201 @@
+services:
+  initialize:
+    image: node:24-bookworm-slim
+    volumes:
+      - db-credentials:/run/bharatbox/db
+      - storage-credentials:/run/bharatbox/storage
+      - auth-credentials:/run/bharatbox/auth
+      - push-credentials:/run/bharatbox/push
+    environment:
+      DB_PASSWORD: ${DB_PASSWORD:-}
+      S3_PASSWORD: ${S3_PASSWORD:-}
+      AUTH_ENCRYPTION_KEY: ${AUTH_ENCRYPTION_KEY:-}
+    command:
+      - node
+      - -e
+      - |
+        const { createECDH, randomBytes } = require('node:crypto');
+        const { chownSync, existsSync, readFileSync, renameSync, writeFileSync } = require('node:fs');
+        const paths = {
+          DB_PASSWORD: '/run/bharatbox/db/password',
+          S3_PASSWORD: '/run/bharatbox/storage/password',
+          AUTH_ENCRYPTION_KEY: '/run/bharatbox/auth/key',
+        };
+        for (const [name, path] of Object.entries(paths)) {
+          const configured = process.env[name];
+          const stored = existsSync(path) ? readFileSync(path, 'utf8') : undefined;
+          if (stored !== undefined && configured && configured !== stored) {
+            throw new Error(name + ' differs from the initialized value');
+          }
+          const value = stored ?? (configured || randomBytes(32).toString('hex'));
+          if (/[\r\n\0]/.test(value) ||
+              (name === 'AUTH_ENCRYPTION_KEY' ? !/^[a-fA-F0-9]{64}$$/.test(value) : value.length < 8)) {
+            throw new Error(name + ' has an invalid format');
+          }
+          if (stored === undefined) {
+            const temporary = path + '.new';
+            writeFileSync(temporary, value, { mode: 0o400 });
+            chownSync(temporary, 1000, 1000);
+            renameSync(temporary, path);
+          }
+        }
+        const pushPath = '/run/bharatbox/push/keys.json';
+        if (!existsSync(pushPath)) {
+          const pair = createECDH('prime256v1');
+          const publicKey = pair.generateKeys().toString('base64url');
+          const scalar = pair.getPrivateKey();
+          const privateKey = Buffer.concat([Buffer.alloc(32 - scalar.length), scalar]).toString('base64url');
+          const temporary = pushPath + '.new';
+          writeFileSync(temporary, JSON.stringify({ publicKey, privateKey }), { mode: 0o400 });
+          chownSync(temporary, 1000, 1000);
+          renameSync(temporary, pushPath);
+        }
+  db:
+    restart: unless-stopped
+    image: postgres:17
+    environment:
+      POSTGRES_USER: bharatbox
+      POSTGRES_DB: bharatbox
+      POSTGRES_PASSWORD_FILE: /run/bharatbox/db/password
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - db-credentials:/run/bharatbox/db:ro
+    depends_on:
+      initialize:
+        condition: service_completed_successfully
+    healthcheck:
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, bharatbox, -d, bharatbox]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  storage:
+    restart: unless-stopped
+    image: ghcr.io/itspsr/bharatbox-storage:v3.0.0-beta.1
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        export MINIO_ROOT_PASSWORD="$$$(cat /run/bharatbox/storage/password)"
+        exec minio server /data
+    environment:
+      MINIO_ROOT_USER: bharatbox
+    volumes:
+      - objects:/data
+      - storage-credentials:/run/bharatbox/storage:ro
+    depends_on:
+      initialize:
+        condition: service_completed_successfully
+    healthcheck:
+      test: [CMD, curl, -fsS, http://127.0.0.1:9000/minio/health/ready]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  api:
+    restart: unless-stopped
+    image: ghcr.io/itspsr/bharatbox-app:v3.0.0-beta.1
+    entrypoint: ["bharatbox-api"]
+    command: [node, dist/server.js]
+    environment:
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:-http://localhost:8080}
+      PUBLIC_SHARE_ORIGIN: ${PUBLIC_SHARE_ORIGIN:-}
+      DEFAULT_QUOTA_GIB: "${DEFAULT_QUOTA_GIB:-1}"
+      VAPID_SUBJECT: ${VAPID_SUBJECT:-}
+      VAPID_KEYS_FILE: /run/bharatbox/push/keys.json
+      S3_ENDPOINT: http://storage:9000
+      S3_PATH_STYLE: "true"
+      S3_INIT_BUCKET: "true"
+      AWS_ACCESS_KEY_ID: bharatbox
+    volumes:
+      - db-credentials:/run/bharatbox/db:ro
+      - storage-credentials:/run/bharatbox/storage:ro
+      - auth-credentials:/run/bharatbox/auth:ro
+      - push-credentials:/run/bharatbox/push:ro
+    depends_on:
+      storage:
+        condition: service_healthy
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:4000/api/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  redis:
+    restart: unless-stopped
+    image: redis:8-alpine
+    command: [redis-server, --appendonly, "yes", --maxmemory-policy, noeviction]
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  worker:
+    image: ghcr.io/itspsr/bharatbox-app:v3.0.0-beta.1
+    entrypoint: ["bharatbox-api"]
+    command: [node, dist/worker.js]
+    environment:
+      REDIS_URL: redis://redis:6379
+      REMINDER_INTERVAL_MS: ${REMINDER_INTERVAL_MS:-15000}
+      VAPID_SUBJECT: ${VAPID_SUBJECT:-}
+      VAPID_KEYS_FILE: /run/bharatbox/push/keys.json
+      S3_ENDPOINT: http://storage:9000
+      S3_PATH_STYLE: "true"
+      AWS_ACCESS_KEY_ID: bharatbox
+      UPLOAD_CLEANUP_INTERVAL_MS: ${UPLOAD_CLEANUP_INTERVAL_MS:-60000}
+    volumes:
+      - db-credentials:/run/bharatbox/db:ro
+      - storage-credentials:/run/bharatbox/storage:ro
+      - push-credentials:/run/bharatbox/push:ro
+    depends_on:
+      api:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    stop_grace_period: 2m
+    restart: unless-stopped
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:8081/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  media:
+    restart: unless-stopped
+    image: ghcr.io/itspsr/bharatbox-app:v3.0.0-beta.1
+    cpus: 1.0
+    mem_limit: 768m
+    pids_limit: 96
+    entrypoint: ["bharatbox-api"]
+    command: [nice, -n, "10", node, dist/media-worker.js]
+    environment:
+      S3_ENDPOINT: http://storage:9000
+      S3_PATH_STYLE: "true"
+      AWS_ACCESS_KEY_ID: bharatbox
+    volumes:
+      - db-credentials:/run/bharatbox/db:ro
+      - storage-credentials:/run/bharatbox/storage:ro
+    depends_on:
+      api:
+        condition: service_healthy
+  web:
+    restart: unless-stopped
+    image: ghcr.io/itspsr/bharatbox-app:v3.0.0-beta.1
+    command: npm run web -- --hostname 0.0.0.0 --port 8080
+    environment:
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:-http://localhost:8080}
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:8080/api/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+volumes:
+  pgdata:
+  objects:
+  db-credentials:
+  storage-credentials:
+  auth-credentials:
+  push-credentials:
+  redisdata:

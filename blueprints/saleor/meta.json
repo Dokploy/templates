@@ -1,0 +1,18 @@
+{
+  "id": "saleor",
+  "name": "Saleor",
+  "version": "3.23.56",
+  "description": "Saleor is an open-source GraphQL commerce platform with a storefront API and React dashboard, backed by PostgreSQL and Redis.",
+  "logo": "saleor.svg",
+  "links": {
+    "github": "https://github.com/saleor/saleor",
+    "website": "https://saleor.io",
+    "docs": "https://docs.saleor.io/"
+  },
+  "tags": [
+    "ecommerce",
+    "graphql",
+    "django",
+    "storefront"
+  ]
+}

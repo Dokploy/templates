@@ -2,7 +2,7 @@
   "id": "mailquilt",
   "name": "Mailquilt",
   "version": "latest",
-  "description": "Open-source email platform for newsletters, automations, and transactional email on your own sending provider.",
+  "description": "Open-source email platform for campaigns, visual automations, and transactional email. Unlimited subscribers on Docker and PostgreSQL 18, with live DKIM/DMARC gates and your own sending provider.",
   "links": {
     "github": "https://github.com/mailquilt/mailquilt",
     "website": "https://mailquilt.com",

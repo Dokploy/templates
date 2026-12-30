@@ -1,0 +1,20 @@
+{
+  "id": "mailquilt",
+  "name": "Mailquilt",
+  "version": "0.11.0",
+  "description": "Open-source email platform for newsletters, automations, and transactional email on your own sending provider.",
+  "links": {
+    "github": "https://github.com/mailquilt/mailquilt",
+    "website": "https://mailquilt.com",
+    "docs": "https://mailquilt.com/docs/self-hosting/dokploy"
+  },
+  "logo": "mailquilt.svg",
+  "tags": [
+    "email",
+    "newsletter",
+    "marketing",
+    "transactional",
+    "smtp",
+    "ses"
+  ]
+}

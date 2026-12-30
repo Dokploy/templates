@@ -1,0 +1,22 @@
+[variables]
+main_domain = "${domain}"
+auth_secret = "${base64:32}"
+encryption_key = "${base64:32}"
+postgres_password = "${hash:32}"
+
+[config]
+env = [
+  "MAILQUILT_VERSION=0.11.0",
+  "APP_URL=https://${main_domain}",
+  "AUTH_SECRET=${auth_secret}",
+  "ENCRYPTION_KEYS=1:${encryption_key}",
+  "POSTGRES_PASSWORD=${postgres_password}",
+  "CLIENT_IP_HEADER=X-Real-IP",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "mailquilt"
+port = 3000
+host = "${main_domain}"
+path = "/"

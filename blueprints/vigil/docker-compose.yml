@@ -4,6 +4,10 @@ services:
     restart: unless-stopped
     expose:
       - 8080
+    # Vigil expands ${VAR} in its config from the container environment.
+    environment:
+      VIGIL_MANAGER_TOKEN: ${VIGIL_MANAGER_TOKEN}
+      VIGIL_REPORTER_TOKEN: ${VIGIL_REPORTER_TOKEN}
     configs:
       - source: vigil-cfg
         target: /etc/vigil.cfg
@@ -21,7 +25,14 @@ configs:
       path = "./res/assets/"
       [branding]
       page_title = "Status"
+      page_url = "https://${VIGIL_DOMAIN}/"
       company_name = "My Services"
+      icon_color = "#1972F5"
+      icon_url = "https://valeriansaliou.github.io/vigil/images/crisp-icon.png"
+      logo_color = "#1972F5"
+      logo_url = "https://valeriansaliou.github.io/vigil/images/crisp-logo.svg"
+      website_url = "https://${VIGIL_DOMAIN}/"
+      support_url = "https://${VIGIL_DOMAIN}/"
       [metrics]
       poll_interval = 120
       poll_retry = 2

@@ -5,6 +5,7 @@ vigil_reporter_token = "${password:48}"
 
 [config]
 env = [
+  "VIGIL_DOMAIN=${main_domain}",
   "VIGIL_MANAGER_TOKEN=${vigil_manager_token}",
   "VIGIL_REPORTER_TOKEN=${vigil_reporter_token}",
 ]

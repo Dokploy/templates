@@ -65,7 +65,7 @@ services:
       PORT: "3004"
 
   seeders:
-    image: ghcr.io/koala73/worldmonitor-seeders:main
+    image: ghcr.io/koala73/worldmonitor-seeders:main@sha256:ec2efc25a26b83eba9bcda9846856ff7fbd7de64cfa2a302a77797ce8df2a607
     restart: unless-stopped
     init: true
     depends_on:

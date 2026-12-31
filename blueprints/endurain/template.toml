@@ -6,6 +6,7 @@ fernet_key = "${base64:32}"
 
 [config]
 env = [
+  "main_domain=${main_domain}",
   "db_password=${db_password}",
   "secret_key=${secret_key}",
   "fernet_key=${fernet_key}",

@@ -1,0 +1,25 @@
+services:
+  mashina:
+    image: ghcr.io/kosavan/mashina:1.22.1
+    restart: unless-stopped
+    init: true
+    expose:
+      - "8000"
+    environment:
+      MASHINA_ORIGIN: ${MASHINA_ORIGIN}
+      MASHINA_SECURE_COOKIES: ${MASHINA_SECURE_COOKIES}
+    volumes:
+      - mashina-data:/app/data
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /tmp:size=128m,mode=1777
+    mem_limit: 512m
+    cpus: 1.0
+    stop_grace_period: 30s
+
+volumes:
+  mashina-data:

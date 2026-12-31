@@ -1,0 +1,18 @@
+{
+  "id": "mashina",
+  "name": "MASHINA",
+  "version": "1.22.1",
+  "description": "A self-hosted vehicle logbook for fuel, service reminders, receipts and running costs. Drivers can record expenses offline and sync them later.",
+  "logo": "mashina.svg",
+  "links": {
+    "github": "https://github.com/kosavan/mashina",
+    "website": "https://kosavan.github.io/mashina/",
+    "docs": "https://github.com/kosavan/mashina/blob/v1.22.1/docs/container-image.md"
+  },
+  "tags": [
+    "vehicles",
+    "maintenance",
+    "finance",
+    "productivity"
+  ]
+}

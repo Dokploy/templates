@@ -1,0 +1,18 @@
+{
+  "id": "homelab-diagram",
+  "name": "Homelab Diagram",
+  "version": "0.6.1",
+  "description": "Homelab Diagram is a browser editor for homelab network diagrams that knows switch ports, VLANs, servers and VMs. Describe your lab or let an AI build it over MCP, then fine-tune by drag and drop. Diagrams stay in each visitor's browser; the server stores nothing.",
+  "logo": "homelab-diagram.svg",
+  "links": {
+    "github": "https://github.com/Goblinmine/homelab-diagram",
+    "website": "https://goblinmine.github.io/homelab-diagram/",
+    "docs": "https://github.com/Goblinmine/homelab-diagram#readme"
+  },
+  "tags": [
+    "homelab",
+    "network-diagram",
+    "diagram-editor",
+    "documentation"
+  ]
+}

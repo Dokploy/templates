@@ -1,6 +1,6 @@
 services:
   smtp4dev:
-    image: rnwood/smtp4dev:v3.16
+    image: rnwood/smtp4dev:3.16.1
     restart: unless-stopped
     expose:
       - "80"

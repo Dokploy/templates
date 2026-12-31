@@ -1,7 +1,7 @@
 {
   "id": "livebook",
   "name": "Livebook",
-  "version": "0.19.10",
+  "version": "0.19.13",
   "description": "Interactive Elixir notebooks for code and data workflows, with collaboration and scheduled execution.",
   "links": {
     "github": "https://github.com/livebook-dev/livebook",

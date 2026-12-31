@@ -1,7 +1,7 @@
 {
   "id": "wireseal",
   "name": "Wireseal",
-  "version": "latest",
+  "version": "8.0.0",
   "description": "Open-source OpenAI, Anthropic, Responses, and MCP AI gateway routing zero-card free providers with Ed25519 receipts, :redact secret scrubbing, :zdr, and 0% BYOK markup.",
   "logo": "image.png",
   "links": {

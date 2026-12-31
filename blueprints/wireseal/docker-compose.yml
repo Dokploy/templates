@@ -1,6 +1,6 @@
 services:
   wireseal:
-    image: ghcr.io/arshiaxbt/wireseal:latest
+    image: ghcr.io/arshiaxbt/wireseal:8.0.0
     restart: unless-stopped
     environment:
       ENVIRONMENT: ${ENVIRONMENT:-development}

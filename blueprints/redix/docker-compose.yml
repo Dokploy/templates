@@ -1,7 +1,7 @@
 services:
   redix:
     build:
-      context: "https://github.com/redixhq/redix.git#main"
+      context: "https://github.com/redixhq/redix.git#v1.0.1"
     pull_policy: build
     restart: unless-stopped
     expose:

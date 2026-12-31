@@ -1,7 +1,7 @@
 {
   "id": "redix",
   "name": "Redix",
-  "version": "latest",
+  "version": "1.0.1",
   "description": "A Redis-compatible in-memory database written in Rust with shard-per-core execution, persistent journaling and support for Redis clients.",
   "logo": "redix.svg",
   "links": {

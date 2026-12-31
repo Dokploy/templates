@@ -1,0 +1,21 @@
+[variables]
+main_domain = "${domain}"
+db_password = "${password:32}"
+
+[config]
+mounts = []
+
+[[config.domains]]
+serviceName = "event-schedule"
+port = 80
+host = "${main_domain}"
+
+[config.env]
+APP_URL = "http://${main_domain}"
+DB_PASSWORD = "${db_password}"
+MAIL_MAILER = "log"
+MAIL_HOST = ""
+MAIL_PORT = "587"
+MAIL_USERNAME = ""
+MAIL_PASSWORD = ""
+MAIL_FROM_ADDRESS = ""

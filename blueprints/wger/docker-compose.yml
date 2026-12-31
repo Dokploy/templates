@@ -266,11 +266,12 @@ services:
       wger:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "celery", "-A", "wger", "inspect", "ping"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 30s
+      # A busy worker (first exercise/ingredient sync) can take longer than 5s to answer a ping.
+      test: ["CMD-SHELL", "celery -A wger inspect ping -d celery@$$HOSTNAME --timeout 20"]
+      interval: 30s
+      timeout: 30s
+      retries: 10
+      start_period: 120s
 
   celery_beat:
     image: wger/server:2.7

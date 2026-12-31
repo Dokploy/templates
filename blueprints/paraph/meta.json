@@ -1,0 +1,13 @@
+{
+  "id": "paraph",
+  "name": "Paraph",
+  "version": "0.3.4",
+  "description": "Self-hosted Markdown collaboration with real-time editing, comments, suggest mode, and approvals.",
+  "logo": "paraph.svg",
+  "links": {
+    "github": "https://github.com/mr-karan/paraph",
+    "website": "https://paraph.page",
+    "docs": "https://paraph.page/docs/"
+  },
+  "tags": ["markdown", "collaboration", "editor", "self-hosted"]
+}

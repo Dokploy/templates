@@ -21,7 +21,7 @@
 
 services:
   jackett:
-    image: lscr.io/linuxserver/jackett:latest
+    image: lscr.io/linuxserver/jackett:0.25.360
     restart: unless-stopped
     expose:
       - 9117

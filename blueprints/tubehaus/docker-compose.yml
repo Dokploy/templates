@@ -1,0 +1,67 @@
+# TubeHaus, following upstream's home-server topology
+# (deploy/docker-compose.home.yml in biolend83/tubehaus): the official
+# tubehaus-web image serves the web app and routes to the official
+# tubehaus server image. This is upstream's no-extra-permissions shape:
+# HT_WARP=0, so no NET_ADMIN capability, no bgutil sidecar and no bind
+# mounts — YouTube requests go out directly from this server's address.
+#
+# WARNING — auth exposure: a new server asks how it will be used before
+# anything else, and the first setup needs the setup code printed in the
+# tubehaus service logs on first start. Complete that setup yourself
+# right after deploying. In family mode registration stays OPEN until
+# the household's accounts exist (up to 6), so anyone who can reach the
+# domain can create an account until then — close sign-ups or switch to
+# invite-only in Settings → Server settings once your people are in.
+# See README.md.
+#
+# No WARP limitation: without Cloudflare WARP, YouTube sees this
+# server's own IP address and may block or rate-limit requests from
+# datacenter addresses. Set HT_PROXY to a proxy of your own
+# (host:port) if that happens. See README.md.
+
+services:
+  web:
+    image: ghcr.io/biolend83/tubehaus-web:3.1.1
+    restart: unless-stopped
+    expose:
+      - 8080
+    environment:
+      # auto: the TubeHaus server decides who may come in, from its
+      # first-run setup and Settings → Server settings.
+      TUBEHAUS_AUTH: auto
+      # Optional: the reverse-proxy ranges in front of this stack whose
+      # X-Forwarded-For is trusted, so visitors keep their own address
+      # for sign-in and rate limits. Empty (default) trusts nobody.
+      # Only set this when nothing untrusted can reach the web service
+      # from those ranges. See README.md.
+      TUBEHAUS_TRUSTED_PROXIES: ${TUBEHAUS_TRUSTED_PROXIES:-}
+    depends_on:
+      - tubehaus
+
+  tubehaus:
+    image: ghcr.io/biolend83/tubehaus:3.1.1
+    init: true
+    restart: unless-stopped
+    environment:
+      # No Cloudflare WARP: no NET_ADMIN, no extra capabilities.
+      # YouTube requests leave from this server's own address and may
+      # be blocked from datacenter IPs — HT_PROXY is the way out.
+      HT_WARP: "0"
+      # Optional proxy of your own for YouTube traffic (host:port).
+      # Empty (default) connects directly.
+      HT_PROXY: ${HT_PROXY:-}
+      # Where browsers open TubeHaus. Generated domains are HTTP; once
+      # you enable HTTPS on the domain in Dokploy, switch this to
+      # https://… and redeploy.
+      HT_PUBLIC_URL: ${HT_PUBLIC_URL}
+    volumes:
+      - tubehaus-data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-m", "5", "-o", "/dev/null", "http://127.0.0.1:3010/api/p/health"]
+      interval: 30s
+      timeout: 10s
+      start_period: 60s
+      retries: 3
+
+volumes:
+  tubehaus-data:

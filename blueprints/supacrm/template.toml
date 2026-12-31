@@ -1,0 +1,22 @@
+[variables]
+main_domain = "${domain}"
+postgres_password = "${password:32}"
+secrets_key = "${hash:64}"
+# The key typed on /login: "bk_" and 40 hex characters.
+owner_key = "bk_${hash:40}"
+
+[config]
+env = [
+  "POSTGRES_PASSWORD=${postgres_password}",
+  "SECRETS_KEY=${secrets_key}",
+  "OWNER_KEY=${owner_key}",
+  "TEAM_NAME=",
+  "OWNER_NAME=",
+  "OWNER_EMAIL=",
+  "SYNC_MINUTES=15",
+]
+
+[[config.domains]]
+serviceName = "supacrm"
+port = 3405
+host = "${main_domain}"

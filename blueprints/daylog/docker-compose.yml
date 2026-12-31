@@ -1,7 +1,7 @@
 # Dokploy template. Variables come from template.toml; see https://github.com/artifacts-oss/daylog/blob/main/deploy/README.md
 services:
   daylog:
-    image: davidartifacts/daylog:v1.5.0
+    image: davidartifacts/daylog:v1.5.1
     restart: unless-stopped
     expose:
       - 3000

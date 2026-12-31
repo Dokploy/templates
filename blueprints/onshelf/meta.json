@@ -1,0 +1,19 @@
+{
+  "id": "onshelf",
+  "name": "OnShelf",
+  "version": "v2026.12.28-d0d7404",
+  "description": "A home library and reading tracker for households. Scan a book's barcode to see whether you already own it, and keep each person's reading history, ratings and notes private.",
+  "logo": "onshelf.svg",
+  "links": {
+    "github": "https://github.com/jduncan-rva/onshelf",
+    "website": "https://onshelf.cc/",
+    "docs": "https://onshelf.cc/docs/"
+  },
+  "tags": [
+    "books",
+    "library",
+    "reading",
+    "inventory",
+    "self-hosted"
+  ]
+}

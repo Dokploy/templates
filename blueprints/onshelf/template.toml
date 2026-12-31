@@ -1,0 +1,23 @@
+[variables]
+main_domain = "${domain}"
+master_key = "${base64:32}"
+
+[config]
+# Generated domains start on HTTP, where browsers drop Secure cookies and the
+# login would not stick, so ONSHELF_COOKIE_SECURE starts at 0.
+# ONSHELF_TRUSTED_PROXIES covers Dokploy's Traefik. Without it OnShelf counts
+# every visitor's failed logins against Traefik's address and locks everyone out.
+env = [
+  "# Set to 1 after turning on HTTPS for the domain",
+  "ONSHELF_COOKIE_SECURE=0",
+  "# Encrypts stored API keys and tokens. Keep a copy and do not change it",
+  "ONSHELF_MASTER_KEY_BASE64=${master_key}",
+  "ONSHELF_TRUSTED_PROXIES=10.0.0.0/8,172.16.0.0/12,192.168.0.0/16",
+  "TZ=UTC",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "onshelf"
+port = 8089
+host = "${main_domain}"

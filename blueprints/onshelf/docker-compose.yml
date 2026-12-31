@@ -1,0 +1,23 @@
+services:
+  onshelf:
+    image: ghcr.io/jduncan-rva/onshelf:v2026.12.28-d0d7404
+    restart: unless-stopped
+    expose:
+      - "8089"
+    environment:
+      TZ: ${TZ}
+      ONSHELF_MASTER_KEY_BASE64: ${ONSHELF_MASTER_KEY_BASE64}
+      ONSHELF_COOKIE_SECURE: ${ONSHELF_COOKIE_SECURE}
+      ONSHELF_TRUSTED_PROXIES: ${ONSHELF_TRUSTED_PROXIES}
+    volumes:
+      - onshelf-data:/data
+    # The published image has no healthcheck of its own.
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/onshelf", "healthcheck"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+volumes:
+  onshelf-data:

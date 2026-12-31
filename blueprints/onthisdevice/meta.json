@@ -1,0 +1,13 @@
+{
+  "id": "onthisdevice",
+  "name": "OnThisDevice",
+  "version": "2026.12.31",
+  "description": "Over 1,200 PDF, image, video, audio, AI and calculator tools that run in the browser. The server only sends static files and never receives a document.",
+  "logo": "onthisdevice.png",
+  "links": {
+    "github": "https://github.com/zhom/onthisdevice-docker",
+    "website": "https://onthisdevice.com/",
+    "docs": "https://github.com/zhom/onthisdevice-docker#readme"
+  },
+  "tags": ["pdf", "tools", "converter", "images", "privacy"]
+}

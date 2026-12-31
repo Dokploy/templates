@@ -1,0 +1,19 @@
+{
+  "id": "transmute",
+  "name": "Transmute",
+  "version": "2.5.0",
+  "description": "Transmute is a self-hosted file converter and compressor for images, video, audio, documents, data and 3D models, with built-in user accounts and a REST API \u2014 no file size limits or watermarks.",
+  "logo": "transmute.svg",
+  "links": {
+    "github": "https://github.com/transmute-app/transmute",
+    "website": "https://transmute.sh",
+    "docs": "https://transmute.sh/docs"
+  },
+  "tags": [
+    "file-converter",
+    "compression",
+    "media",
+    "documents",
+    "api"
+  ]
+}

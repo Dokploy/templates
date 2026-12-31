@@ -1,0 +1,59 @@
+# Jackett — indexer proxy for Sonarr/Radarr and friends
+# (Jackett/Jackett, GPL-2.0), using the LinuxServer.io image
+# upstream's README points to. Config and the API key live in
+# the jackett-config volume (/config); jackett-downloads is the
+# image's /downloads path. AUTO_UPDATE is off: update by pulling
+# a newer image, as LinuxServer recommends.
+#
+# The small jackett-proxy sidecar (Caddy) sits in front of
+# Jackett and sets X-Forwarded-Proto: https. Without it, behind
+# Dokploy's HTTPS domain Jackett builds http:// redirect/login
+# URLs and the dashboard login flow breaks. The domain points
+# at the proxy (port 8080), not at Jackett directly.
+#
+# WARNING — no admin password by default: a fresh Jackett has
+# external access enabled with NO admin password. Anyone who can
+# reach this domain can open the dashboard, add or change
+# indexers (including tracker credentials you enter), copy the
+# API key and set an admin password themselves. Set an admin
+# password in the dashboard settings immediately after
+# deploying, before sharing the link. See README.md.
+
+services:
+  jackett:
+    image: lscr.io/linuxserver/jackett:0.25.360
+    restart: unless-stopped
+    expose:
+      - 9117
+    environment:
+      PUID: "1000"
+      PGID: "1000"
+      TZ: ${TZ:-UTC}
+      AUTO_UPDATE: "false"
+    volumes:
+      - jackett-config:/config
+      - jackett-downloads:/downloads
+  jackett-proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - jackett
+    expose:
+      - 8080
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        cat > /etc/caddy/Caddyfile <<'EOF'
+        :8080 {
+            reverse_proxy jackett:9117 {
+                header_up X-Forwarded-Proto https
+                header_up X-Forwarded-Host {host}
+                header_up X-Forwarded-Port 443
+            }
+        }
+        EOF
+        exec caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
+
+volumes:
+  jackett-config:
+  jackett-downloads:

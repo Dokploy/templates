@@ -1,0 +1,49 @@
+[variables]
+main_domain = "${domain}"
+dashboard_password = "${password:24}"
+
+[config]
+env = [
+  "CANONRY_PUBLIC_URL=https://${main_domain}",
+  "CANONRY_DASHBOARD_PASSWORD=${dashboard_password}",
+]
+
+[[config.domains]]
+serviceName = "canonry"
+port = 4100
+host = "${main_domain}"
+
+[[config.mounts]]
+filePath = "README.md"
+content = """
+# Canonry (Dokploy template)
+
+Self-hosted AEO / AI SEO operating platform: AI brand mentions, server-side
+AI request logs, search and site analytics, ads, and audit workflows.
+
+## After deploying
+
+1. **Sign in** — open your domain and sign in with the dashboard password
+   from this stack's environment variables in Dokploy
+   (`CANONRY_DASHBOARD_PASSWORD`). It is seeded on first boot; changing the
+   variable later does not change the password (use the dashboard or
+   `canonry dashboard reset-password` in the container terminal).
+2. **First project** — add your website URL and brand name in the setup
+   wizard. Agent Readiness works with no provider keys; AI Visibility needs
+   an AI engine connected in Settings.
+3. **Custom domain** — if you change the domain, update
+   `CANONRY_PUBLIC_URL` to the new `https://` origin and redeploy. Canonry
+   rejects unknown Host headers, so the value must match the domain you
+   open it on.
+
+## Notes
+
+- Upstream publishes no Docker image, so the image is built from source on
+  deploy (pinned to v7.207.0). The first deployment takes a few minutes.
+- Configuration, the root API key, and the SQLite database live on the
+  `canonry-data` volume under `/data/canonry`. Back up `config.yaml` and
+  `data.db` together.
+- Provider keys (Google, Bing, AI engines, ads) are optional at bootstrap
+  and can be added later in Settings.
+- Canonry is single-tenant: one deployment serves one operator or team.
+"""

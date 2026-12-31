@@ -1,0 +1,19 @@
+{
+  "description": "MailDev is an SMTP server with a web inbox for viewing and testing emails during development. Point your app at it and read every generated email in the browser instead of sending real mail.",
+  "id": "maildev",
+  "links": {
+    "docs": "https://maildev.github.io/maildev/docs/guides/docker/",
+    "github": "https://github.com/maildev/maildev",
+    "website": "https://maildev.github.io/maildev/"
+  },
+  "logo": "maildev.svg",
+  "name": "MailDev",
+  "tags": [
+    "email",
+    "smtp",
+    "testing",
+    "developer-tools",
+    "mail"
+  ],
+  "version": "3.0.1"
+}

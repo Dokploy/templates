@@ -1,0 +1,16 @@
+services:
+  qinglong:
+    image: whyour/qinglong:2.25.0
+    restart: unless-stopped
+    volumes:
+      - qinglong-data:/ql/data
+    expose:
+      - "5700"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:5700/ || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 40s
+volumes:
+  qinglong-data:

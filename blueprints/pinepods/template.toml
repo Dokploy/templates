@@ -3,6 +3,7 @@ main_domain = "${domain}"
 
 [config]
 env = [
+  "main_domain=${main_domain}",
   "HOSTNAME=http://${main_domain}",
   "DB_TYPE=sqlite",
   "DB_PATH=/opt/pinepods/data/pinepods.db",

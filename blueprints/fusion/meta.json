@@ -1,0 +1,18 @@
+{
+  "id": "fusion",
+  "name": "Fusion",
+  "version": "1.3.2",
+  "description": "Fusion is a lightweight, self-hosted RSS reader with folders, starred items, full-text search and Fever/Google Reader API compatibility for mobile clients.",
+  "logo": "fusion.svg",
+  "links": {
+    "github": "https://github.com/0x2E/fusion",
+    "website": "",
+    "docs": "https://github.com/0x2E/fusion#readme"
+  },
+  "tags": [
+    "rss",
+    "reader",
+    "feeds",
+    "news"
+  ]
+}

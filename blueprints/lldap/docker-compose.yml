@@ -3,7 +3,8 @@ services:
     image: lldap/lldap:v0.6.4-debian
     restart: unless-stopped
     environment:
-      - LLDAP_JWT_SECRET=<redacted>      - LLDAP_KEY_SEED=${LLDAP_KEY_SEED}
+      - LLDAP_JWT_SECRET=${LLDAP_JWT_SECRET}
+      - LLDAP_KEY_SEED=${LLDAP_KEY_SEED}
       - LLDAP_LDAP_BASE_DN=${LLDAP_LDAP_BASE_DN}
       - LLDAP_LDAP_USER_DN=${LLDAP_LDAP_USER_DN}
       - LLDAP_LDAP_USER_PASS=${LLDAP_LDAP_USER_PASS}

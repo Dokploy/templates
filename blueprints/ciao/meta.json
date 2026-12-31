@@ -1,0 +1,19 @@
+{
+  "id": "ciao",
+  "name": "ciao",
+  "version": "1.12.0",
+  "description": "ciao checks HTTP(S) URL endpoints on a cron schedule and notifies you by email or webhook when the status changes, with a web UI, a REST API and TLS certificate expiry checks.",
+  "logo": "ciao.svg",
+  "links": {
+    "github": "https://github.com/brotandgames/ciao",
+    "website": "",
+    "docs": "https://github.com/brotandgames/ciao#readme"
+  },
+  "tags": [
+    "monitoring",
+    "uptime",
+    "http-checks",
+    "webhooks",
+    "status"
+  ]
+}

@@ -81,7 +81,7 @@ services:
       retries: 30
 
   migrate:
-    image: ghcr.io/flarepanel-dev/flarepanel-api:1.0.0
+    image: ghcr.io/flarepanel-dev/flarepanel-api:1.1.0
     restart: "no"
     environment: *app-env
     working_dir: /app/packages/db
@@ -93,7 +93,7 @@ services:
         condition: service_healthy
 
   app:
-    image: ghcr.io/flarepanel-dev/flarepanel-api:1.0.0
+    image: ghcr.io/flarepanel-dev/flarepanel-api:1.1.0
     restart: unless-stopped
     environment:
       <<: *app-env
@@ -116,7 +116,7 @@ services:
       retries: 12
 
   dashboard:
-    image: ghcr.io/flarepanel-dev/flarepanel-dashboard:1.0.0
+    image: ghcr.io/flarepanel-dev/flarepanel-dashboard:1.1.0
     restart: unless-stopped
     environment:
       NODE_ENV: production

@@ -1,0 +1,9 @@
+services:
+  onthisdevice:
+    image: ghcr.io/zhom/onthisdevice:2026.12.31
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    expose:
+      - 8080

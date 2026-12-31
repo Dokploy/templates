@@ -1,0 +1,22 @@
+[variables]
+main_domain = "${domain}"
+environment = "development"
+receipt_store_driver = "memory"
+wireseal_ed25519_private_key = ""
+wireseal_byok_master_key = "${base64:32}"
+database_url = ""
+
+[config]
+mounts = []
+
+[[config.domains]]
+serviceName = "wireseal"
+port = 8787
+host = "${main_domain}"
+
+[config.env]
+ENVIRONMENT = "${environment}"
+RECEIPT_STORE_DRIVER = "${receipt_store_driver}"
+WIRESEAL_ED25519_PRIVATE_KEY = "${wireseal_ed25519_private_key}"
+WIRESEAL_BYOK_MASTER_KEY = "${wireseal_byok_master_key}"
+DATABASE_URL = "${database_url}"

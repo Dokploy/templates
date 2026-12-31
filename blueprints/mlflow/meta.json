@@ -1,0 +1,17 @@
+{
+  "id": "mlflow",
+  "name": "MLflow",
+  "version": "3.18.0",
+  "description": "Open-source platform for machine learning experiment tracking, model registry and AI lifecycle management.",
+  "links": {
+    "github": "https://github.com/mlflow/mlflow",
+    "website": "https://mlflow.org",
+    "docs": "https://mlflow.org/docs/latest/self-hosting/"
+  },
+  "logo": "mlflow.svg",
+  "tags": [
+    "machine-learning",
+    "experiment-tracking",
+    "mlops"
+  ]
+}

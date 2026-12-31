@@ -5,6 +5,9 @@ events_queue_user_api_key = "${password:32}"
 
 [config]
 env = [
+  "main_domain=${main_domain}",
+  "postgres_password=${postgres_password}",
+  "events_queue_user_api_key=${events_queue_user_api_key}",
   "## httpSMS needs YOUR OWN secret keys to work. Deploy first, then fill",
   "## these in the environment and redeploy (the web UI bakes the Firebase",
   "## web config in at build time). Sign-in and SMS sending only work",

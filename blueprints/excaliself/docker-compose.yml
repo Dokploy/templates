@@ -1,6 +1,6 @@
 services:
   excaliself:
-    image: ghcr.io/maciekzygmunt/excaliself:0.15.1
+    image: ghcr.io/maciekzygmunt/excaliself:0.23.0
     restart: unless-stopped
     expose:
       - 3000

@@ -1,0 +1,19 @@
+{
+  "id": "spoolman",
+  "name": "Spoolman",
+  "version": "0.27.1",
+  "description": "Spoolman keeps track of your inventory of 3D-printer filament spools: manufacturers, filaments and spools with remaining weight, plus a REST API and integrations for Klipper/Moonraker and OctoPrint.",
+  "logo": "spoolman.svg",
+  "links": {
+    "github": "https://github.com/Donkie/Spoolman",
+    "website": "",
+    "docs": "https://github.com/Donkie/Spoolman/wiki"
+  },
+  "tags": [
+    "3d-printing",
+    "filament",
+    "inventory",
+    "spool",
+    "maker"
+  ]
+}

@@ -74,7 +74,7 @@ services:
         echo "zot-init: config and htpasswd written for user $$ZOT_USER"
         sleep infinity
     healthcheck:
-      test: ["CMD-SHELL", "test -f /tmp/zot-init-done && test -s /etc/zot/config.json && test -s /etc/zot/htpasswd && grep -q docker2s2 /etc/zot/config.json && grep -q ':$$6$$' /etc/zot/htpasswd"]
+      test: ["CMD-SHELL", "test -f /tmp/zot-init-done && test -s /etc/zot/config.json && test -s /etc/zot/htpasswd && grep -q docker2s2 /etc/zot/config.json && grep -qF ':$$6$$' /etc/zot/htpasswd"]
       interval: 2s
       timeout: 5s
       retries: 30

@@ -1,6 +1,6 @@
 services:
   marimo:
-    image: ghcr.io/marimo-team/marimo:0.25.2
+    image: ghcr.io/marimo-team/marimo:0.26.1
     restart: unless-stopped
     # Token auth is on: Dokploy generates MARIMO_TOKEN at deploy time (see template.toml).
     # Find it in Dokploy under this app's Environment tab and paste it on marimo's login page.

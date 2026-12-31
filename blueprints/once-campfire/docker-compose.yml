@@ -1,6 +1,6 @@
 services:
   once-campfire:
-    image: ghcr.io/basecamp/once-campfire:1.5.13
+    image: ghcr.io/basecamp/once-campfire:1.10.0
     restart: unless-stopped
     environment:
       # Basis for signed cookies / cryptographic features (required).

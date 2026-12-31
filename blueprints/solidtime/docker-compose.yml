@@ -6,7 +6,7 @@ services:
     volumes:
       - solidtime-storage:/storage
   solidtime:
-    image: solidtime/solidtime:0.24.0
+    image: solidtime/solidtime:0.25.0
     restart: unless-stopped
     user: "1000:1000"
     depends_on:
@@ -46,7 +46,7 @@ services:
     volumes:
       - solidtime-storage:/var/www/html/storage
   solidtime-scheduler:
-    image: solidtime/solidtime:0.24.0
+    image: solidtime/solidtime:0.25.0
     restart: unless-stopped
     user: "1000:1000"
     healthcheck:
@@ -88,7 +88,7 @@ services:
     volumes:
       - solidtime-storage:/var/www/html/storage
   solidtime-worker:
-    image: solidtime/solidtime:0.24.0
+    image: solidtime/solidtime:0.25.0
     restart: unless-stopped
     user: "1000:1000"
     healthcheck:
@@ -131,7 +131,7 @@ services:
     volumes:
       - solidtime-storage:/var/www/html/storage
   solidtime-admin-init:
-    image: solidtime/solidtime:0.24.0
+    image: solidtime/solidtime:0.25.0
     restart: "no"
     user: "1000:1000"
     depends_on:

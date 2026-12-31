@@ -1,0 +1,16 @@
+services:
+  utilvo-pdf-to-markdown:
+    image: ghcr.io/utilvo/pdf-to-markdown-server:1.0.0
+    restart: unless-stopped
+    expose:
+      - 8080
+    environment:
+      - PORT=8080
+      - MAX_FILE_SIZE_MB=${MAX_FILE_SIZE_MB:-50}
+      - API_KEY=${API_KEY:-}
+      - CORS_ORIGIN=${CORS_ORIGIN:-*}
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/healthz"]
+      interval: 30s
+      timeout: 3s
+      retries: 3

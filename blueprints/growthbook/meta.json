@@ -1,0 +1,17 @@
+{
+  "id": "growthbook",
+  "name": "GrowthBook",
+  "version": "5.2.2",
+  "description": "Feature flagging and A/B testing platform with MongoDB (UI + API on two domains).",
+  "links": {
+    "github": "https://github.com/growthbook/growthbook",
+    "website": "https://www.growthbook.io",
+    "docs": "https://docs.growthbook.io"
+  },
+  "logo": "growthbook.svg",
+  "tags": [
+    "feature-flags",
+    "ab-testing",
+    "experimentation"
+  ]
+}

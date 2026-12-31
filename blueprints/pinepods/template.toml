@@ -1,0 +1,20 @@
+[variables]
+main_domain = "${domain}"
+
+[config]
+env = [
+  "main_domain=${main_domain}",
+  "HOSTNAME=http://${main_domain}",
+  "DB_TYPE=sqlite",
+  "DB_PATH=/opt/pinepods/data/pinepods.db",
+  "DEBUG_MODE=false",
+  "PUID=911",
+  "PGID=911",
+  "TZ=UTC",
+  "DEFAULT_LANGUAGE=en"
+]
+
+[[config.domains]]
+serviceName = "pinepods"
+port = 8040
+host = "${main_domain}"

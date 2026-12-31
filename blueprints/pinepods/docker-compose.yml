@@ -1,0 +1,26 @@
+services:
+  pinepods:
+    image: madeofpendletonwool/pinepods:0.9.3
+    restart: unless-stopped
+    environment:
+      HOSTNAME: "http://${main_domain}"
+      DB_TYPE: sqlite
+      DB_PATH: /opt/pinepods/data/pinepods.db
+      DEBUG_MODE: "false"
+      PUID: "911"
+      PGID: "911"
+      TZ: UTC
+      DEFAULT_LANGUAGE: en
+    expose:
+      - "8040"
+    volumes:
+      - pinepods-data:/opt/pinepods/data
+      - pinepods-downloads:/opt/pinepods/downloads
+      - pinepods-backups:/opt/pinepods/backups
+      - pinepods-local-media:/opt/pinepods/local-media
+
+volumes:
+  pinepods-data:
+  pinepods-downloads:
+  pinepods-backups:
+  pinepods-local-media:

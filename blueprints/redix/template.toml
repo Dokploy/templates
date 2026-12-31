@@ -1,0 +1,5 @@
+[variables]
+redix_password = "${password:32}"
+
+[config]
+env = ["REDIX_PASSWORD=${redix_password}"]

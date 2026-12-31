@@ -145,9 +145,9 @@ services:
         set -e
         mkdir -pv /opt/airflow/logs /opt/airflow/dags /opt/airflow/plugins /opt/airflow/config
         chown -Rv "$${AIRFLOW_UID:-50000}:0" /opt/airflow/logs /opt/airflow/dags /opt/airflow/plugins /opt/airflow/config
-        /entrypoint airflow db migrate
-        /entrypoint
-        gosu airflow airflow db check
+        # The entrypoint runs the migration and creates the admin user (_AIRFLOW_DB_MIGRATE /
+        # _AIRFLOW_WWW_USER_CREATE), as in the official compose file. The image has no gosu.
+        /entrypoint airflow version
     environment:
       <<: *airflow-common-env
       _AIRFLOW_DB_MIGRATE: "true"

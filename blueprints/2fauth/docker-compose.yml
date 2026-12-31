@@ -1,10 +1,13 @@
 services:
   2fauth:
-    image: 2fauth/2fauth:9.0.1
+    image: 2fauth/2fauth:10.0.0
     restart: unless-stopped
     environment:
       - APP_URL=${APP_URL}
       - APP_KEY=${APP_KEY}
+      # v10 verifies new accounts by email; this template configures no mail
+      # transport, so verification is off until mail settings are added.
+      - ENFORCE_EMAIL_VERIFICATION=false
     volumes:
       - 2fauth_data:/2fauth
     expose:

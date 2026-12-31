@@ -1,7 +1,7 @@
 {
   "id": "domoticz",
   "name": "Domoticz",
-  "version": "2025.2",
+  "version": "2026.4",
   "description": "Home automation system to monitor and control devices and sensors from a web dashboard.",
   "links": {
     "github": "https://github.com/domoticz/domoticz",

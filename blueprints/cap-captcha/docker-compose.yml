@@ -1,6 +1,6 @@
 services:
   cap-captcha:
-    image: tiago2/cap:4.0.22
+    image: tiago2/cap:4.1.5
     restart: unless-stopped
     expose:
       - "3000"

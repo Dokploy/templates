@@ -1,6 +1,6 @@
 services:
   grimmory:
-    image: grimmory/grimmory:v3.5.1
+    image: grimmory/grimmory:v3.7.0
     restart: unless-stopped
     environment:
       USER_ID: "1000"

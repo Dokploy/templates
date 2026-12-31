@@ -1,0 +1,17 @@
+{
+  "id": "prestashop",
+  "name": "PrestaShop",
+  "version": "9.2.1",
+  "description": "Open-source e-commerce platform with MariaDB; unattended install on first start.",
+  "links": {
+    "github": "https://github.com/PrestaShop/PrestaShop",
+    "website": "https://prestashop.com",
+    "docs": "https://devdocs.prestashop-project.org"
+  },
+  "logo": "prestashop.svg",
+  "tags": [
+    "ecommerce",
+    "shop",
+    "store"
+  ]
+}

@@ -5,21 +5,21 @@ services:
     # server's public IP. Loopback requests (REST API, WP-Cron, Site Health)
     # otherwise depend on hairpin NAT, which times out on many hosts
     # (cURL error 28). See https://github.com/Dokploy/templates/issues/128
+    # Keep checking, because Traefik can get a new IP when it is recreated.
     command:
       - bash
       - -c
       - |
         if [ -n "$$WP_DOMAIN" ]; then
-          (
-            for i in $$(seq 1 60); do
-              TRAEFIK_IP="$$(getent hosts dokploy-traefik | awk '{print $$1; exit}')"
-              if [ -n "$$TRAEFIK_IP" ]; then
-                grep -q "[[:space:]]$$WP_DOMAIN\$$" /etc/hosts || echo "$$TRAEFIK_IP $$WP_DOMAIN" >> /etc/hosts
-                break
-              fi
-              sleep 2
-            done
-          ) &
+          while true; do
+            TRAEFIK_IP="$$(getent hosts dokploy-traefik | awk '{print $$1; exit}')"
+            if [ -n "$$TRAEFIK_IP" ] && ! grep -qxF "$$TRAEFIK_IP $$WP_DOMAIN" /etc/hosts; then
+              # /etc/hosts is a bind mount, so rewrite it in place
+              HOSTS="$$(grep -v "[[:space:]]$$WP_DOMAIN\$$" /etc/hosts)"
+              printf '%s\n' "$$HOSTS" "$$TRAEFIK_IP $$WP_DOMAIN" > /etc/hosts
+            fi
+            sleep 5
+          done &
         fi
         exec docker-entrypoint.sh apache2-foreground
     volumes:
@@ -28,7 +28,7 @@ services:
     environment:
       WORDPRESS_DB_HOST: wp_db
       WORDPRESS_DB_NAME: $DB_NAME
-      WORDPRESS_DB_USER: root
+      WORDPRESS_DB_USER: $DB_USER
       WORDPRESS_DB_PASSWORD: $DB_PASSWORD
       WORDPRESS_DEBUG: ${WORDPRESS_DEBUG:-0}
       WP_DOMAIN: ${WP_DOMAIN}
@@ -46,10 +46,13 @@ services:
     volumes:
       - wp_data:/var/lib/mysql
     environment:
-      MYSQL_ROOT_PASSWORD: $DB_PASSWORD
+      MYSQL_ROOT_PASSWORD: $DB_ROOT_PASSWORD
       MYSQL_DATABASE: $DB_NAME
+      MYSQL_USER: $DB_USER
+      MYSQL_PASSWORD: $DB_PASSWORD
     healthcheck:
-      test: ["CMD-SHELL", "exit | mysql -h localhost -P 3306 -u root -p$$MYSQL_ROOT_PASSWORD"]
+      # Use TCP: the temporary server used during initialization only listens on the socket
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_PASSWORD mysql -h 127.0.0.1 -u $$MYSQL_USER $$MYSQL_DATABASE -e 'SELECT 1'"]
       interval: 10s
       timeout: 5s
       retries: 5

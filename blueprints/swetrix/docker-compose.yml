@@ -3,7 +3,8 @@ services:
     image: swetrix/swetrix-fe:v5.5.4
     restart: unless-stopped
     depends_on:
-      - swetrix-api
+      swetrix-api:
+        condition: service_healthy
     environment:
       - BASE_URL=${BASE_URL}
     healthcheck:

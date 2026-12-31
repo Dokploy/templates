@@ -1,0 +1,108 @@
+services:
+  db:
+    image: postgres:15-alpine
+    restart: unless-stopped
+    environment:
+      - POSTGRES_USER=saleor
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+    expose:
+      - "5432"
+    volumes:
+      - saleor-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U saleor -d saleor"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+      start_period: 5s
+
+  cache:
+    image: redis:7-alpine
+    restart: unless-stopped
+    expose:
+      - "6379"
+    volumes:
+      - saleor-cache:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+
+  saleor:
+    image: ghcr.io/saleor/saleor:3.23.56
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      cache:
+        condition: service_healthy
+    environment:
+      - DATABASE_URL=${DATABASE_URL}
+      - CACHE_URL=${CACHE_URL}
+      - SECRET_KEY=${SECRET_KEY}
+      - ALLOWED_HOSTS=${ALLOWED_HOSTS}
+      - DASHBOARD_URL=${DASHBOARD_URL}
+      - DEFAULT_FROM_EMAIL=${DEFAULT_FROM_EMAIL}
+      - DJANGO_SUPERUSER_EMAIL=${DJANGO_SUPERUSER_EMAIL}
+      - DJANGO_SUPERUSER_PASSWORD=${DJANGO_SUPERUSER_PASSWORD}
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        python3 manage.py migrate --noinput &&
+        python3 -c '
+        import os, django
+        os.environ.setdefault("DJANGO_SETTINGS_MODULE", "saleor.settings")
+        django.setup()
+        from saleor.account.models import User
+        email = os.environ["DJANGO_SUPERUSER_EMAIL"]
+        if not User.objects.filter(email=email).exists():
+            user = User.objects.create(email=email, is_staff=True, is_superuser=True, is_active=True)
+            user.set_password(os.environ["DJANGO_SUPERUSER_PASSWORD"])
+            user.save()
+        ' &&
+        exec uvicorn saleor.asgi:application --host=0.0.0.0 --port=8000 --workers=2 --lifespan=auto --ws=none --no-server-header --no-access-log --timeout-keep-alive=35 --timeout-graceful-shutdown=30 --limit-max-requests=10000
+    expose:
+      - "8000"
+    volumes:
+      - saleor-media:/app/media
+      - ../files/usr/local/bin/healthcheck.py:/usr/local/bin/healthcheck.py:ro
+    healthcheck:
+      test: ["CMD", "python3", "/usr/local/bin/healthcheck.py"]
+      interval: 10s
+      timeout: 5s
+      retries: 45
+      start_period: 30s
+
+  dashboard:
+    image: ghcr.io/saleor/saleor-dashboard:3.23
+    restart: unless-stopped
+    depends_on:
+      saleor:
+        condition: service_healthy
+    environment:
+      - API_URL=${API_URL}
+    expose:
+      - "80"
+
+  saleor-proxy:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    depends_on:
+      dashboard:
+        condition: service_started
+      saleor:
+        condition: service_healthy
+    expose:
+      - "80"
+    tmpfs:
+      - /var/cache/nginx
+    volumes:
+      - ../files/default.conf:/etc/nginx/conf.d/default.conf:ro
+
+volumes:
+  saleor-db:
+  saleor-cache:
+  saleor-media:

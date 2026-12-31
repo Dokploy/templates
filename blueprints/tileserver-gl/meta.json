@@ -1,0 +1,18 @@
+{
+  "id": "tileserver-gl",
+  "name": "TileServer GL",
+  "version": "5.8.0",
+  "description": "Vector and raster map tile server with GL styles, browser viewer, and server-side rendering via MapLibre GL Native.",
+  "logo": "maptiler-logo.svg",
+  "links": {
+    "github": "https://github.com/maptiler/tileserver-gl",
+    "website": "https://www.maptiler.com",
+    "docs": "https://tileserver.readthedocs.io/en/latest/"
+  },
+  "tags": [
+    "maps",
+    "gis",
+    "tiles",
+    "mapbox"
+  ]
+}

@@ -1,0 +1,20 @@
+[variables]
+main_domain = "${domain}"
+
+[config]
+env = [
+  "ENRAMADA_DATA_DIR=/var/lib/enramada",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "enramada-community"
+port = 80
+host = "${main_domain}"
+
+
+
+
+
+
+

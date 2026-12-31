@@ -1,0 +1,17 @@
+{
+  "id": "enramada-community",
+  "name": "Enramada Community",
+  "version": "0.84.4",
+  "description": "Self-hosted mind maps that look alive — full visual editor, maps stored only on your server. AGPL-3.0, no accounts, no telemetry, no database.",
+  "links": {
+    "github": "https://github.com/sharpccess/Enramada-Community",
+    "website": "https://enramada.tropikalstudio.com/",
+    "docs": "https://github.com/sharpccess/Enramada-Community"
+  },
+  "logo": "enramada-community.svg",
+  "tags": [
+    "mind-mapping",
+    "productivity",
+    "visualization"
+  ]
+}

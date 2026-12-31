@@ -1,7 +1,7 @@
-# dokploy: allow-host-ports — the bdr-agents reach the control plane and the Kopia Repository Server directly, not through the HTTP proxy: the agent listener is strict mTLS on TCP 8443 (client certificates issued by the control's own CA) and the repository server is TLS with a pinned self-signed certificate on TCP 51515.
+# dokploy: allow-host-ports — BDR is LAN-only by default (no public domain is created): the web panel/API is published on TCP 8080 for LAN access, the strict mTLS agent listener on TCP 8443 (client certificates issued by the control's own CA) and the Kopia Repository Server on TCP 51515 (TLS with a pinned self-signed certificate).
 services:
   bdr:
-    image: ghcr.io/juansoler/bdr-control:v0.33.0
+    image: ghcr.io/juansoler/bdr-control:v0.35.1
     restart: unless-stopped
     # bdr-control closes its HTTP listeners (up to 10 s each) and then the
     # store after SIGTERM: the default 10 s grace can cut that short.
@@ -11,10 +11,12 @@ services:
       - BDR_SECRET_KEY=${BDR_SECRET_KEY}
       - BDR_KOPIA_PASSWORD=${BDR_KOPIA_PASSWORD}
       - BDR_KOPIA_CONTROL_PASSWORD=${BDR_KOPIA_CONTROL_PASSWORD}
-      - BDR_PUBLIC_HOST=${BDR_PUBLIC_HOST}
-      - BDR_PUBLIC_URL=${BDR_PUBLIC_URL}
+      - BDR_PUBLIC_HOST=${BDR_PUBLIC_HOST:-127.0.0.1}
+      - BDR_PUBLIC_URL=${BDR_PUBLIC_URL:-}
+      - BDR_PORT=${BDR_PORT:-8080}
       - BDR_AGENT_PORT=${BDR_AGENT_PORT:-8443}
       - BDR_KOPIA_PORT=${BDR_KOPIA_PORT:-51515}
+      - BDR_TRUST_PROXY=${BDR_TRUST_PROXY:-false}
       - BDR_ADMIN_EMAIL=${BDR_ADMIN_EMAIL:-}
       - BDR_ADMIN_PASSWORD=${BDR_ADMIN_PASSWORD:-}
     # The wrapper loads the fingerprint of the repository server certificate
@@ -24,10 +26,13 @@ services:
     command:
       - |
         set -e
-        [ -n "$$BDR_ADMIN_TOKEN" ] && [ -n "$$BDR_SECRET_KEY" ] && [ -n "$$BDR_KOPIA_PASSWORD" ] && [ -n "$$BDR_KOPIA_CONTROL_PASSWORD" ] && [ -n "$$BDR_PUBLIC_HOST" ] && [ -n "$$BDR_PUBLIC_URL" ] || {
-          echo "bdr: BDR_ADMIN_TOKEN, BDR_SECRET_KEY, BDR_KOPIA_PASSWORD, BDR_KOPIA_CONTROL_PASSWORD, BDR_PUBLIC_HOST and BDR_PUBLIC_URL are required" >&2
+        [ -n "$$BDR_ADMIN_TOKEN" ] && [ -n "$$BDR_SECRET_KEY" ] && [ -n "$$BDR_KOPIA_PASSWORD" ] && [ -n "$$BDR_KOPIA_CONTROL_PASSWORD" ] && [ -n "$$BDR_PUBLIC_HOST" ] || {
+          echo "bdr: BDR_ADMIN_TOKEN, BDR_SECRET_KEY, BDR_KOPIA_PASSWORD, BDR_KOPIA_CONTROL_PASSWORD and BDR_PUBLIC_HOST are required" >&2
           exit 1
         }
+        if [ -z "$$BDR_PUBLIC_URL" ]; then
+          BDR_PUBLIC_URL="http://$$BDR_PUBLIC_HOST:$$BDR_PORT"
+        fi
         set -a
         . /data/krs.env
         set +a
@@ -35,7 +40,7 @@ services:
           BDR_KOPIA_SERVER_URL="https://$$BDR_PUBLIC_HOST:$$BDR_KOPIA_PORT" \
           BDR_KOPIA_SERVER_CONTROL_USER=bdr-control \
           BDR_KOPIA_SERVER_CONTROL_PASSWORD="$$BDR_KOPIA_CONTROL_PASSWORD"
-        exec /opt/bdr/bin/bdr-control \
+        set -- \
           --addr 0.0.0.0:8080 \
           --agent-addr 0.0.0.0:8443 \
           --public-url "$$BDR_PUBLIC_URL" \
@@ -43,9 +48,13 @@ services:
           --agent-tls-names "$$BDR_PUBLIC_HOST,localhost" \
           --data-dir /data \
           --downloads-dir /opt/bdr/agents \
-          --kopia-binary /opt/bdr/bin/kopia \
-          --trust-proxy
+          --kopia-binary /opt/bdr/bin/kopia
+        if [ "$$BDR_TRUST_PROXY" = "true" ] || [ "$$BDR_TRUST_PROXY" = "1" ]; then
+          set -- "$$@" --trust-proxy
+        fi
+        exec /opt/bdr/bin/bdr-control "$$@"
     ports:
+      - "${BDR_PORT:-8080}:8080"
       - "${BDR_AGENT_PORT:-8443}:8443"
     expose:
       - 8080
@@ -65,7 +74,7 @@ services:
   # only sees its own snapshots. It ships in the control image, on the same
   # Kopia version the control plane drives, and shares the /data volume.
   kopia-server:
-    image: ghcr.io/juansoler/bdr-control:v0.33.0
+    image: ghcr.io/juansoler/bdr-control:v0.35.1
     restart: unless-stopped
     environment:
       - BDR_KOPIA_PASSWORD=${BDR_KOPIA_PASSWORD}

@@ -5,6 +5,7 @@ secret_key = "${base64:48}"
 
 [config]
 env = [
+  "main_domain=${main_domain}",
   "db_password=${db_password}",
   "secret_key=${secret_key}",
 ]

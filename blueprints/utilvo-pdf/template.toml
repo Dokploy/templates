@@ -1,0 +1,11 @@
+[variables]
+main_domain = "${domain}"
+DISABLE_IPV6 = "false"
+DISABLE_INDEXING = "false"
+
+[config]
+[[config.domains]]
+serviceName = "utilvo-pdf"
+port = 8080
+host = "${main_domain}"
+path = "/"

@@ -1,0 +1,106 @@
+services:
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch-oss:7.4.2
+    restart: unless-stopped
+    command: ["elasticsearch", "-Ediscovery.type=single-node", "-Ebootstrap.memory_lock=true"]
+    environment:
+      - ES_JAVA_OPTS=-Xms512m -Xmx512m
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+    expose:
+      - "9200"
+    volumes:
+      - es-data:/usr/share/elasticsearch/data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9200/_cluster/health"]
+      interval: 15s
+      timeout: 10s
+      retries: 15
+      start_period: 30s
+
+  skywalking:
+    image: ghcr.io/apache/skywalking/oap:f34b9c7ef04792fcd48869aaa44c88f2e802ebc4
+    restart: unless-stopped
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    environment:
+      SW_HEALTH_CHECKER: default
+      SW_TELEMETRY: prometheus
+      JAVA_OPTS: "-Xms1024m -Xmx1024m"
+      SW_STORAGE: elasticsearch
+      SW_STORAGE_ES_CLUSTER_NODES: elasticsearch:9200
+    expose:
+      - "11800"
+      - "12800"
+      - "17128"
+
+  skywalking-ui:
+    image: ghcr.io/apache/skywalking-horizon-ui:1.1.0
+    restart: unless-stopped
+    depends_on:
+      skywalking:
+        condition: service_started
+    x-dtm-interpolation:
+      - HORIZON_AUTH_LOCAL_USERS
+    entrypoint:
+      - sh
+      - -c
+    command:
+      - |
+        node -e '
+        const argon2 = require("argon2");
+        const fs = require("fs");
+        argon2.hash("${HORIZON_AUTH_LOCAL_USERS}").then(hash => {
+          const users = JSON.stringify([{ username: "admin", passwordHash: hash, roles: ["admin"] }]);
+          const base = fs.readFileSync("/tmp/horizon-base.yaml", "utf8");
+          if (!base.includes("__HORIZON_AUTH_LOCAL_USERS__")) throw new Error("auth users placeholder not found");
+          fs.writeFileSync("/data/horizon.yaml", base.replace("__HORIZON_AUTH_LOCAL_USERS__", users));
+        }).catch(err => { console.error(err); process.exit(1); });
+        ' && exec node server.js
+    environment:
+      HORIZON_CONFIG: /data/horizon.yaml
+      HORIZON_SERVER_PORT: 8081
+      HORIZON_OAP_QUERY_URL: http://skywalking:12800
+      HORIZON_OAP_ADMIN_URL: http://skywalking:17128
+      HORIZON_OAP_ZIPKIN_URL: http://skywalking:9412/zipkin
+      HORIZON_WIRE_LOG_FILE: /data/horizon-wire.jsonl
+      HORIZON_SESSION_COOKIE_SECURE: ${HORIZON_SESSION_COOKIE_SECURE}
+    expose:
+      - "8081"
+    volumes:
+      - horizon-data:/data
+      - ../files/horizon-base.yaml:/tmp/horizon-base.yaml:ro
+
+  skywalking-proxy:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    depends_on:
+      skywalking-ui:
+        condition: service_started
+    expose:
+      - "80"
+    tmpfs:
+      - /var/cache/nginx
+    command:
+      - sh
+      - -c
+      - |
+        cat > /etc/nginx/conf.d/default.conf <<'EOF'
+        server {
+          listen 80;
+          server_name _;
+          location ~ /\. { return 404; }
+          location / {
+            proxy_pass http://skywalking-ui:8081;
+            proxy_http_version 1.1;
+          }
+        }
+        EOF
+        exec nginx -g 'daemon off;'
+
+volumes:
+  es-data:
+  horizon-data:

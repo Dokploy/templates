@@ -1,0 +1,17 @@
+{
+  "id": "openemr",
+  "name": "OpenEMR",
+  "version": "8.6.0",
+  "description": "Electronic health record and practice-management system with MariaDB; first boot auto-installs.",
+  "links": {
+    "github": "https://github.com/openemr/openemr",
+    "website": "https://www.open-emr.org",
+    "docs": "https://www.open-emr.org/wiki"
+  },
+  "logo": "openemr.svg",
+  "tags": [
+    "healthcare",
+    "ehr",
+    "medical"
+  ]
+}

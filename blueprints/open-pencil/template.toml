@@ -1,0 +1,44 @@
+[variables]
+main_domain = "${domain}"
+storage_domain = "${domain}"
+mailpit_domain = "${domain}"
+postgres_password = "${password:32}"
+better_auth_secret = "${password:64}"
+s3_secret_key = "${password:32}"
+mailpit_password = "${password:32}"
+
+[config]
+# Generated domains are HTTP. Once you enable HTTPS on the main and storage
+# domains in Dokploy, switch OPENPENCIL_PUBLIC_URL and S3_ENDPOINT to https://
+# and redeploy, so verification links and presigned uploads match the page.
+env = [
+  "MAIN_DOMAIN=${main_domain}",
+  "OPENPENCIL_PUBLIC_URL=http://${main_domain}",
+  "S3_ENDPOINT=http://${storage_domain}",
+  "POSTGRES_PASSWORD=${postgres_password}",
+  "BETTER_AUTH_SECRET=${better_auth_secret}",
+  "S3_SECRET_ACCESS_KEY=${s3_secret_key}",
+  "MAILPIT_PASSWORD=${mailpit_password}",
+]
+mounts = []
+
+# OpenPencil Cloud: editor, sign-in, account and admin pages, API and
+# collaboration relay, all served by this one service.
+[[config.domains]]
+serviceName = "open-pencil"
+port = 8787
+host = "${main_domain}"
+
+# SeaweedFS S3 API. Browsers upload and download documents directly through
+# presigned URLs on this domain, so it must stay publicly reachable.
+[[config.domains]]
+serviceName = "seaweedfs"
+port = 8333
+host = "${storage_domain}"
+
+# Mailpit inbox that captures sign-up confirmation and password-reset mail.
+# Protected by basic auth: user "admin", password in MAILPIT_PASSWORD.
+[[config.domains]]
+serviceName = "mailpit"
+port = 8025
+host = "${mailpit_domain}"

@@ -6,6 +6,7 @@ app_key = "base64:${base64:32}"
 
 [config]
 env = [
+  "main_domain=${main_domain}",
   "db_password=${db_password}",
   "db_root_password=${db_root_password}",
   "app_key=${app_key}",

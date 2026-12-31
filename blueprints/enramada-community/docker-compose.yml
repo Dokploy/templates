@@ -1,0 +1,12 @@
+services:
+  enramada-community:
+    image: ghcr.io/sharpccess/enramada-community:v0.84.4
+    restart: unless-stopped
+    environment:
+      - ENRAMADA_DATA_DIR=/var/lib/enramada
+    expose:
+      - 80
+    volumes:
+      - enramada-data:/var/lib/enramada
+volumes:
+  enramada-data: {}

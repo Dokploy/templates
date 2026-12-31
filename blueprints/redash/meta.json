@@ -1,0 +1,17 @@
+{
+  "id": "redash",
+  "name": "Redash",
+  "version": "26.9.0",
+  "description": "SQL-first dashboards and data exploration with PostgreSQL and Redis.",
+  "links": {
+    "github": "https://github.com/getredash/redash",
+    "website": "https://redash.io",
+    "docs": "https://redash.io/help"
+  },
+  "logo": "redash.svg",
+  "tags": [
+    "analytics",
+    "dashboard",
+    "bi"
+  ]
+}

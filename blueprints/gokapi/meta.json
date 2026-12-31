@@ -1,0 +1,17 @@
+{
+  "id": "gokapi",
+  "name": "Gokapi",
+  "version": "2.2.4",
+  "description": "Gokapi is a lightweight self-hosted file sharing server. Authenticated users upload files that expire after a set number of downloads or days.",
+  "logo": "gokapi.png",
+  "links": {
+    "github": "https://github.com/Forceu/Gokapi",
+    "website": "https://github.com/Forceu/Gokapi/releases",
+    "docs": "https://github.com/Forceu/Gokapi/blob/master/README.md"
+  },
+  "tags": [
+    "file-sharing",
+    "storage",
+    "uploads"
+  ]
+}

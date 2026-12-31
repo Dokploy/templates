@@ -1,0 +1,18 @@
+{
+  "id": "wger",
+  "name": "wger",
+  "version": "2.7",
+  "description": "Self-hosted workout, nutrition, and weight tracker with a browser dashboard, REST API, and optional mobile-app sync.",
+  "logo": "wger.png",
+  "links": {
+    "github": "https://github.com/wger-project/wger",
+    "website": "https://wger.de",
+    "docs": "https://wger.readthedocs.io/en/latest/installation/docker.html"
+  },
+  "tags": [
+    "fitness",
+    "workout",
+    "nutrition",
+    "health"
+  ]
+}

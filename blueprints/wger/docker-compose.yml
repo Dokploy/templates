@@ -1,0 +1,455 @@
+services:
+  wger:
+    image: wger/server:2.7
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      cache:
+        condition: service_healthy
+    environment:
+      - SECRET_KEY=${SECRET_KEY}
+      - SITE_URL=${SITE_URL}
+      - JWT_PUBLIC_KEY=
+      - JWT_PRIVATE_KEY=
+      - TIME_ZONE=UTC
+      - TZ=UTC
+      - PS_STORAGE_PG_URI=${PS_STORAGE_PG_URI}
+      - PS_PORT=8080
+      - POWERSYNC_URL_PATH=ps
+      - CSRF_TRUSTED_ORIGINS=${CSRF_TRUSTED_ORIGINS}
+      - X_FORWARDED_PROTO_HEADER_SET=True
+      - USE_X_FORWARDED_HOST=True
+      - WGER_INSTANCE=${WGER_INSTANCE}
+      - ALLOW_REGISTRATION=${ALLOW_REGISTRATION}
+      - ALLOW_GUEST_USERS=False
+      - ALLOW_UPLOAD_VIDEOS=True
+      - MIN_ACCOUNT_AGE_TO_TRUST=21
+      - SYNC_EXERCISES_CELERY=True
+      - SYNC_EXERCISE_IMAGES_CELERY=True
+      - SYNC_EXERCISE_VIDEOS_CELERY=True
+      - SYNC_INGREDIENTS_CELERY=True
+      - SYNC_INGREDIENTS_DUMP_URL=${SYNC_INGREDIENTS_DUMP_URL}
+      - DOWNLOAD_INGREDIENTS_FROM=WGER
+      - CACHE_API_EXERCISES_CELERY=True
+      - CACHE_API_EXERCISES_CELERY_FORCE_UPDATE=True
+      - USE_CELERY=True
+      - CELERY_BROKER=redis://cache:6379/2
+      - CELERY_BACKEND=redis://cache:6379/2
+      - CELERY_FLOWER_PASSWORD=${CELERY_FLOWER_PASSWORD}
+      - CELERY_WORKER_CONCURRENCY=4
+      - POSTGRES_USER=wger
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_DB=wger
+      - PS_DATABASE_URI=${PS_DATABASE_URI}
+      - DJANGO_PERFORM_MIGRATIONS=True
+      - DJANGO_CACHE_BACKEND=django_redis.cache.RedisCache
+      - DJANGO_CACHE_LOCATION=redis://cache:6379/1
+      - DJANGO_CACHE_TIMEOUT=1296000
+      - DJANGO_CACHE_CLIENT_CLASS=django_redis.client.DefaultClient
+      - AXES_ENABLED=True
+      - AXES_FAILURE_LIMIT=10
+      - AXES_COOLOFF_TIME=30
+      - AXES_HANDLER=axes.handlers.cache.AxesCacheHandler
+      - AXES_LOCKOUT_PARAMETERS=ip_address
+      - AXES_IPWARE_PROXY_COUNT=1
+      - AXES_IPWARE_META_PRECEDENCE_ORDER=HTTP_X_FORWARDED_FOR,REMOTE_ADDR
+      - DJANGO_DEBUG=False
+      - WGER_USE_GUNICORN=True
+      - EXERCISE_CACHE_TTL=2419200
+      - WGER_PORT=8000
+      - ACCESS_TOKEN_LIFETIME=10
+      - REFRESH_TOKEN_LIFETIME=2880
+      - AUTH_PROXY_HEADER=
+      - AUTH_PROXY_TRUSTED_IPS=
+      - AUTH_PROXY_CREATE_UNKNOWN_USER=False
+      - AUTH_PROXY_USER_EMAIL_HEADER=
+      - AUTH_PROXY_USER_NAME_HEADER=
+      - LOG_LEVEL_PYTHON=INFO
+      - CAPTCHA_PROVIDER=none
+      - DJANGO_CLEAR_STATIC_FIRST=False
+      - DJANGO_COLLECTSTATIC_ON_STARTUP=True
+      - FROM_EMAIL=wger Workout Manager <wger@example.com>
+      - NUMBER_OF_PROXIES=2
+      - GUNICORN_CMD_ARGS=--workers 3 --threads 2 --worker-class gthread --timeout 240
+      - EXPOSE_PROMETHEUS_METRICS=False
+    expose:
+      - 8000
+    stop_grace_period: 60s
+    command:
+      - /bin/bash
+      - -c
+      - |
+        if [ -e /home/wger/media/.jwt.env ]; then
+          rm -f /home/wger/media/.jwt.env /home/wger/.jwt-keys/jwt.env
+        fi
+        if [ ! -s /home/wger/.jwt-keys/jwt.env ]; then
+          umask 077
+          python3 manage.py generate-jwt-keys | grep 'JWT_' > /home/wger/.jwt-keys/jwt.env
+        fi
+        set -a
+        . /home/wger/.jwt-keys/jwt.env
+        set +a
+        (
+          for i in $$(seq 1 90); do
+            python3 manage.py setup-powersync-storage && break
+            sleep 4
+          done
+        ) &
+        exec /home/wger/entrypoint.sh
+    volumes:
+      - static:/home/wger/static
+      - media:/home/wger/media
+      - jwt-keys:/home/wger/.jwt-keys
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "-O", "/dev/null", "http://localhost:8000/api/v2/version/"]
+      interval: 10s
+      timeout: 5s
+      start_period: 300s
+      retries: 5
+
+  nginx:
+    image: nginx:1.28.3
+    restart: unless-stopped
+    depends_on:
+      - wger
+      - powersync
+    expose:
+      - 80
+    volumes:
+      - ../files/nginx.conf:/etc/nginx/conf.d/default.conf
+      - static:/wger/static:ro
+      - media:/wger/media:ro
+    healthcheck:
+      test: ["CMD", "service", "nginx", "status"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  db:
+    image: postgres:15-alpine
+    restart: unless-stopped
+    shm_size: 256mb
+    environment:
+      - TZ=UTC
+      - POSTGRES_USER=wger
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_DB=wger
+    volumes:
+      - postgres-data:/var/lib/postgresql/data/
+    expose:
+      - 5432
+    command:
+      - postgres
+      - -c
+      - wal_level=logical
+      - -c
+      - shared_buffers=256MB
+      - -c
+      - effective_cache_size=768MB
+      - -c
+      - work_mem=8MB
+      - -c
+      - random_page_cost=1.1
+      - -c
+      - max_connections=30
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h localhost -U $$POSTGRES_USER"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  cache:
+    image: redis:7.4-alpine
+    restart: unless-stopped
+    expose:
+      - 6379
+    volumes:
+      - ../files/redis.conf:/usr/local/etc/redis/redis.conf
+      - redis-data:/data
+    command: ["redis-server", "/usr/local/etc/redis/redis.conf"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  celery_worker:
+    image: wger/server:2.7
+    restart: unless-stopped
+    command:
+      - /bin/bash
+      - -c
+      - |
+        for i in $$(seq 1 90); do
+          [ -s /home/wger/.jwt-keys/jwt.env ] && break
+          sleep 4
+        done
+        set -a
+        . /home/wger/.jwt-keys/jwt.env
+        set +a
+        exec /start-worker
+    environment:
+      - SECRET_KEY=${SECRET_KEY}
+      - SITE_URL=${SITE_URL}
+      - JWT_PUBLIC_KEY=
+      - JWT_PRIVATE_KEY=
+      - TIME_ZONE=UTC
+      - TZ=UTC
+      - PS_STORAGE_PG_URI=${PS_STORAGE_PG_URI}
+      - PS_PORT=8080
+      - POWERSYNC_URL_PATH=ps
+      - CSRF_TRUSTED_ORIGINS=${CSRF_TRUSTED_ORIGINS}
+      - X_FORWARDED_PROTO_HEADER_SET=True
+      - USE_X_FORWARDED_HOST=True
+      - WGER_INSTANCE=${WGER_INSTANCE}
+      - ALLOW_REGISTRATION=${ALLOW_REGISTRATION}
+      - ALLOW_GUEST_USERS=False
+      - ALLOW_UPLOAD_VIDEOS=True
+      - MIN_ACCOUNT_AGE_TO_TRUST=21
+      - SYNC_EXERCISES_CELERY=True
+      - SYNC_EXERCISE_IMAGES_CELERY=True
+      - SYNC_EXERCISE_VIDEOS_CELERY=True
+      - SYNC_INGREDIENTS_CELERY=True
+      - SYNC_INGREDIENTS_DUMP_URL=${SYNC_INGREDIENTS_DUMP_URL}
+      - DOWNLOAD_INGREDIENTS_FROM=WGER
+      - CACHE_API_EXERCISES_CELERY=True
+      - CACHE_API_EXERCISES_CELERY_FORCE_UPDATE=True
+      - USE_CELERY=True
+      - CELERY_BROKER=redis://cache:6379/2
+      - CELERY_BACKEND=redis://cache:6379/2
+      - CELERY_FLOWER_PASSWORD=${CELERY_FLOWER_PASSWORD}
+      - CELERY_WORKER_CONCURRENCY=4
+      - POSTGRES_USER=wger
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_DB=wger
+      - PS_DATABASE_URI=${PS_DATABASE_URI}
+      - DJANGO_PERFORM_MIGRATIONS=True
+      - DJANGO_CACHE_BACKEND=django_redis.cache.RedisCache
+      - DJANGO_CACHE_LOCATION=redis://cache:6379/1
+      - DJANGO_CACHE_TIMEOUT=1296000
+      - DJANGO_CACHE_CLIENT_CLASS=django_redis.client.DefaultClient
+      - AXES_ENABLED=True
+      - AXES_FAILURE_LIMIT=10
+      - AXES_COOLOFF_TIME=30
+      - AXES_HANDLER=axes.handlers.cache.AxesCacheHandler
+      - AXES_LOCKOUT_PARAMETERS=ip_address
+      - AXES_IPWARE_PROXY_COUNT=1
+      - AXES_IPWARE_META_PRECEDENCE_ORDER=HTTP_X_FORWARDED_FOR,REMOTE_ADDR
+      - DJANGO_DEBUG=False
+      - WGER_USE_GUNICORN=True
+      - EXERCISE_CACHE_TTL=2419200
+      - WGER_PORT=8000
+      - ACCESS_TOKEN_LIFETIME=10
+      - REFRESH_TOKEN_LIFETIME=2880
+      - AUTH_PROXY_HEADER=
+      - AUTH_PROXY_TRUSTED_IPS=
+      - AUTH_PROXY_CREATE_UNKNOWN_USER=False
+      - AUTH_PROXY_USER_EMAIL_HEADER=
+      - AUTH_PROXY_USER_NAME_HEADER=
+      - LOG_LEVEL_PYTHON=INFO
+      - CAPTCHA_PROVIDER=none
+      - DJANGO_CLEAR_STATIC_FIRST=False
+      - DJANGO_COLLECTSTATIC_ON_STARTUP=True
+      - FROM_EMAIL=wger Workout Manager <wger@example.com>
+      - NUMBER_OF_PROXIES=2
+      - GUNICORN_CMD_ARGS=--workers 3 --threads 2 --worker-class gthread --timeout 240
+      - EXPOSE_PROMETHEUS_METRICS=False
+    volumes:
+      - static:/home/wger/static:ro
+      - media:/home/wger/media
+      - jwt-keys:/home/wger/.jwt-keys:ro
+    depends_on:
+      wger:
+        condition: service_healthy
+    healthcheck:
+      # A busy worker (first exercise/ingredient sync) can take longer than 5s to answer a ping.
+      test: ["CMD-SHELL", "celery -A wger inspect ping -d celery@$$HOSTNAME --timeout 20"]
+      interval: 30s
+      timeout: 30s
+      retries: 10
+      start_period: 120s
+
+  celery_beat:
+    image: wger/server:2.7
+    restart: unless-stopped
+    command:
+      - /bin/bash
+      - -c
+      - |
+        for i in $$(seq 1 90); do
+          [ -s /home/wger/.jwt-keys/jwt.env ] && break
+          sleep 4
+        done
+        set -a
+        . /home/wger/.jwt-keys/jwt.env
+        set +a
+        exec /start-beat
+    environment:
+      - SECRET_KEY=${SECRET_KEY}
+      - SITE_URL=${SITE_URL}
+      - JWT_PUBLIC_KEY=
+      - JWT_PRIVATE_KEY=
+      - TIME_ZONE=UTC
+      - TZ=UTC
+      - PS_STORAGE_PG_URI=${PS_STORAGE_PG_URI}
+      - PS_PORT=8080
+      - POWERSYNC_URL_PATH=ps
+      - CSRF_TRUSTED_ORIGINS=${CSRF_TRUSTED_ORIGINS}
+      - X_FORWARDED_PROTO_HEADER_SET=True
+      - USE_X_FORWARDED_HOST=True
+      - WGER_INSTANCE=${WGER_INSTANCE}
+      - ALLOW_REGISTRATION=${ALLOW_REGISTRATION}
+      - ALLOW_GUEST_USERS=False
+      - ALLOW_UPLOAD_VIDEOS=True
+      - MIN_ACCOUNT_AGE_TO_TRUST=21
+      - SYNC_EXERCISES_CELERY=True
+      - SYNC_EXERCISE_IMAGES_CELERY=True
+      - SYNC_EXERCISE_VIDEOS_CELERY=True
+      - SYNC_INGREDIENTS_CELERY=True
+      - SYNC_INGREDIENTS_DUMP_URL=${SYNC_INGREDIENTS_DUMP_URL}
+      - DOWNLOAD_INGREDIENTS_FROM=WGER
+      - CACHE_API_EXERCISES_CELERY=True
+      - CACHE_API_EXERCISES_CELERY_FORCE_UPDATE=True
+      - USE_CELERY=True
+      - CELERY_BROKER=redis://cache:6379/2
+      - CELERY_BACKEND=redis://cache:6379/2
+      - CELERY_FLOWER_PASSWORD=${CELERY_FLOWER_PASSWORD}
+      - CELERY_WORKER_CONCURRENCY=4
+      - POSTGRES_USER=wger
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_DB=wger
+      - PS_DATABASE_URI=${PS_DATABASE_URI}
+      - DJANGO_PERFORM_MIGRATIONS=True
+      - DJANGO_CACHE_BACKEND=django_redis.cache.RedisCache
+      - DJANGO_CACHE_LOCATION=redis://cache:6379/1
+      - DJANGO_CACHE_TIMEOUT=1296000
+      - DJANGO_CACHE_CLIENT_CLASS=django_redis.client.DefaultClient
+      - AXES_ENABLED=True
+      - AXES_FAILURE_LIMIT=10
+      - AXES_COOLOFF_TIME=30
+      - AXES_HANDLER=axes.handlers.cache.AxesCacheHandler
+      - AXES_LOCKOUT_PARAMETERS=ip_address
+      - AXES_IPWARE_PROXY_COUNT=1
+      - AXES_IPWARE_META_PRECEDENCE_ORDER=HTTP_X_FORWARDED_FOR,REMOTE_ADDR
+      - DJANGO_DEBUG=False
+      - WGER_USE_GUNICORN=True
+      - EXERCISE_CACHE_TTL=2419200
+      - WGER_PORT=8000
+      - ACCESS_TOKEN_LIFETIME=10
+      - REFRESH_TOKEN_LIFETIME=2880
+      - AUTH_PROXY_HEADER=
+      - AUTH_PROXY_TRUSTED_IPS=
+      - AUTH_PROXY_CREATE_UNKNOWN_USER=False
+      - AUTH_PROXY_USER_EMAIL_HEADER=
+      - AUTH_PROXY_USER_NAME_HEADER=
+      - LOG_LEVEL_PYTHON=INFO
+      - CAPTCHA_PROVIDER=none
+      - DJANGO_CLEAR_STATIC_FIRST=False
+      - DJANGO_COLLECTSTATIC_ON_STARTUP=True
+      - FROM_EMAIL=wger Workout Manager <wger@example.com>
+      - NUMBER_OF_PROXIES=2
+      - GUNICORN_CMD_ARGS=--workers 3 --threads 2 --worker-class gthread --timeout 240
+      - EXPOSE_PROMETHEUS_METRICS=False
+    volumes:
+      - celery-beat:/home/wger/beat/
+      - media:/home/wger/media
+      - jwt-keys:/home/wger/.jwt-keys:ro
+    depends_on:
+      celery_worker:
+        condition: service_healthy
+
+  powersync:
+    image: journeyapps/powersync-service:1.32.4
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      wger:
+        condition: service_healthy
+    command: ["start", "-r", "unified"]
+    environment:
+      - SECRET_KEY=${SECRET_KEY}
+      - SITE_URL=${SITE_URL}
+      - JWT_PUBLIC_KEY=
+      - JWT_PRIVATE_KEY=
+      - TIME_ZONE=UTC
+      - TZ=UTC
+      - PS_STORAGE_PG_URI=${PS_STORAGE_PG_URI}
+      - PS_PORT=8080
+      - POWERSYNC_URL_PATH=ps
+      - CSRF_TRUSTED_ORIGINS=${CSRF_TRUSTED_ORIGINS}
+      - X_FORWARDED_PROTO_HEADER_SET=True
+      - USE_X_FORWARDED_HOST=True
+      - WGER_INSTANCE=${WGER_INSTANCE}
+      - ALLOW_REGISTRATION=${ALLOW_REGISTRATION}
+      - ALLOW_GUEST_USERS=False
+      - ALLOW_UPLOAD_VIDEOS=True
+      - MIN_ACCOUNT_AGE_TO_TRUST=21
+      - SYNC_EXERCISES_CELERY=True
+      - SYNC_EXERCISE_IMAGES_CELERY=True
+      - SYNC_EXERCISE_VIDEOS_CELERY=True
+      - SYNC_INGREDIENTS_CELERY=True
+      - SYNC_INGREDIENTS_DUMP_URL=${SYNC_INGREDIENTS_DUMP_URL}
+      - DOWNLOAD_INGREDIENTS_FROM=WGER
+      - CACHE_API_EXERCISES_CELERY=True
+      - CACHE_API_EXERCISES_CELERY_FORCE_UPDATE=True
+      - USE_CELERY=True
+      - CELERY_BROKER=redis://cache:6379/2
+      - CELERY_BACKEND=redis://cache:6379/2
+      - CELERY_FLOWER_PASSWORD=${CELERY_FLOWER_PASSWORD}
+      - CELERY_WORKER_CONCURRENCY=4
+      - POSTGRES_USER=wger
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_DB=wger
+      - PS_DATABASE_URI=${PS_DATABASE_URI}
+      - DJANGO_PERFORM_MIGRATIONS=True
+      - DJANGO_CACHE_BACKEND=django_redis.cache.RedisCache
+      - DJANGO_CACHE_LOCATION=redis://cache:6379/1
+      - DJANGO_CACHE_TIMEOUT=1296000
+      - DJANGO_CACHE_CLIENT_CLASS=django_redis.client.DefaultClient
+      - AXES_ENABLED=True
+      - AXES_FAILURE_LIMIT=10
+      - AXES_COOLOFF_TIME=30
+      - AXES_HANDLER=axes.handlers.cache.AxesCacheHandler
+      - AXES_LOCKOUT_PARAMETERS=ip_address
+      - AXES_IPWARE_PROXY_COUNT=1
+      - AXES_IPWARE_META_PRECEDENCE_ORDER=HTTP_X_FORWARDED_FOR,REMOTE_ADDR
+      - DJANGO_DEBUG=False
+      - WGER_USE_GUNICORN=True
+      - EXERCISE_CACHE_TTL=2419200
+      - WGER_PORT=8000
+      - ACCESS_TOKEN_LIFETIME=10
+      - REFRESH_TOKEN_LIFETIME=2880
+      - AUTH_PROXY_HEADER=
+      - AUTH_PROXY_TRUSTED_IPS=
+      - AUTH_PROXY_CREATE_UNKNOWN_USER=False
+      - AUTH_PROXY_USER_EMAIL_HEADER=
+      - AUTH_PROXY_USER_NAME_HEADER=
+      - LOG_LEVEL_PYTHON=INFO
+      - CAPTCHA_PROVIDER=none
+      - DJANGO_CLEAR_STATIC_FIRST=False
+      - DJANGO_COLLECTSTATIC_ON_STARTUP=True
+      - FROM_EMAIL=wger Workout Manager <wger@example.com>
+      - NUMBER_OF_PROXIES=2
+      - GUNICORN_CMD_ARGS=--workers 3 --threads 2 --worker-class gthread --timeout 240
+      - EXPOSE_PROMETHEUS_METRICS=False
+      - POWERSYNC_CONFIG_PATH=/config/powersync.yaml
+      - PS_JWKS_URL=http://wger:8000/api/v2/powersync-keys
+    volumes:
+      - ../files/powersync.yaml:/config/powersync.yaml:ro
+      - ../files/sync_rules.yaml:/config/sync_rules.yaml:ro
+    expose:
+      - 8080
+      - 9090
+
+volumes:
+  postgres-data:
+  celery-beat:
+  redis-data:
+  media:
+  static:
+  jwt-keys:

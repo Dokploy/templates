@@ -1,0 +1,19 @@
+{
+  "id": "vvveb",
+  "name": "Vvveb CMS",
+  "version": "php8.6-fpm-alpine",
+  "description": "Powerful drag-and-drop CMS for websites, blogs, and ecommerce with a visual page builder and multi-site support.",
+  "logo": "vvveb.png",
+  "links": {
+    "github": "https://github.com/givanz/Vvveb",
+    "website": "https://www.vvveb.com",
+    "docs": "https://docs.vvveb.com"
+  },
+  "tags": [
+    "cms",
+    "page-builder",
+    "ecommerce",
+    "blog",
+    "php"
+  ]
+}

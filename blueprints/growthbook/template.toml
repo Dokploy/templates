@@ -7,6 +7,8 @@ encryption_key = "${base64:32}"
 
 [config]
 env = [
+  "main_domain=${main_domain}",
+  "api_domain=${api_domain}",
   "db_password=${db_password}",
   "jwt_secret=${jwt_secret}",
   "encryption_key=${encryption_key}",

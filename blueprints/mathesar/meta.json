@@ -1,0 +1,17 @@
+{
+  "id": "mathesar",
+  "name": "Mathesar",
+  "version": "0.12.0",
+  "description": "Spreadsheet-like web interface for PostgreSQL databases to view, edit and collaborate on data.",
+  "links": {
+    "github": "https://github.com/mathesar-foundation/mathesar",
+    "website": "https://mathesar.org",
+    "docs": "https://docs.mathesar.org"
+  },
+  "logo": "mathesar.png",
+  "tags": [
+    "database",
+    "postgres",
+    "spreadsheet"
+  ]
+}

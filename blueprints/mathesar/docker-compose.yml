@@ -1,0 +1,88 @@
+services:
+  mathesar:
+    image: mathesar/mathesar:0.12.0
+    restart: unless-stopped
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings.production
+      SECRET_KEY: ${secret_key}
+      ALLOWED_HOSTS: ${main_domain}
+      DOMAIN_NAME: https://${main_domain}
+      POSTGRES_DB: mathesar_django
+      POSTGRES_USER: mathesar
+      POSTGRES_PASSWORD: ${db_password}
+      POSTGRES_HOST: mathesar-postgres
+      POSTGRES_PORT: "5432"
+      WEB_CONCURRENCY: "2"
+    volumes:
+      - mathesar-media:/code/.media
+      - mathesar-secrets:/code/.secrets
+    depends_on:
+      mathesar-postgres:
+        condition: service_healthy
+    expose:
+      - "8000"
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - |
+          python3 - <<'PYEOF'
+          import urllib.request, urllib.error, sys
+          req = urllib.request.Request('http://127.0.0.1:8000/', headers={'Host': '${main_domain}'})
+          try:
+              urllib.request.urlopen(req, timeout=3)
+          except urllib.error.HTTPError as e:
+              sys.exit(0 if e.code < 500 else 1)
+          except Exception:
+              sys.exit(1)
+          PYEOF
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 40s
+  mathesar-proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - mathesar
+    expose:
+      - "8080"
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        cat > /etc/caddy/Caddyfile <<'EOF'
+        :8080 {
+            reverse_proxy mathesar:8000 {
+                header_up X-Forwarded-Proto https
+                header_up X-Forwarded-Host {host}
+                header_up X-Forwarded-Port 443
+            }
+        }
+        EOF
+        exec caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:2019/config/"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+  mathesar-postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: mathesar_django
+      POSTGRES_USER: mathesar
+      POSTGRES_PASSWORD: ${db_password}
+    volumes:
+      - mathesar-postgres-data:/var/lib/postgresql/data
+    expose:
+      - "5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mathesar -d mathesar_django"]
+      interval: 5s
+      timeout: 5s
+      retries: 18
+      start_period: 20s
+volumes:
+  mathesar-media:
+  mathesar-secrets:
+  mathesar-postgres-data:

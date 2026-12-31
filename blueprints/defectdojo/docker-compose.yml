@@ -1,6 +1,6 @@
 services:
   nginx:
-    image: defectdojo/defectdojo-nginx:3.6.0
+    image: defectdojo/defectdojo-nginx:3.6.200
     restart: unless-stopped
     depends_on:
       - uwsgi
@@ -18,7 +18,7 @@ services:
         volume:
           nocopy: true
   uwsgi:
-    image: defectdojo/defectdojo-django:3.6.0
+    image: defectdojo/defectdojo-django:3.6.200
     restart: unless-stopped
     depends_on:
       initializer:
@@ -42,7 +42,7 @@ services:
     volumes:
       - defectdojo_media:/app/media
   celerybeat:
-    image: defectdojo/defectdojo-django:3.6.0
+    image: defectdojo/defectdojo-django:3.6.200
     restart: unless-stopped
     depends_on:
       initializer:
@@ -60,7 +60,7 @@ services:
       - DD_CREDENTIAL_AES_256_KEY=${DD_CREDENTIAL_AES_256_KEY}
       - DD_CSRF_TRUSTED_ORIGINS=${DD_CSRF_TRUSTED_ORIGINS}
   celeryworker:
-    image: defectdojo/defectdojo-django:3.6.0
+    image: defectdojo/defectdojo-django:3.6.200
     restart: unless-stopped
     depends_on:
       initializer:
@@ -84,7 +84,7 @@ services:
         volume:
           nocopy: true
   initializer:
-    image: defectdojo/defectdojo-django:3.6.0
+    image: defectdojo/defectdojo-django:3.6.200
     depends_on:
       postgres:
         condition: service_started

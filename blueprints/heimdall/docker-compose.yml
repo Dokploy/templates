@@ -1,6 +1,6 @@
 services:
   heimdall:
-    image: linuxserver/heimdall:2.8.4
+    image: linuxserver/heimdall:2.8.8
     restart: unless-stopped
     environment:
       - PUID=1000

@@ -74,7 +74,6 @@ services:
         [network]
         server_address           = "0.0.0.0"
         postgres_port            = 5432
-        postgres_autocommit_writes = false
         http_port                = 23820
         client_port              = 23817
         connection_pool_size     = 128

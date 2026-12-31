@@ -1,0 +1,15 @@
+[variables]
+main_domain = "${domain}"
+admin_password = "${password:32}"
+
+[config]
+env = [
+  "TZ=UTC",
+  "BASE_URL=http://${main_domain}",
+  "ADMIN_SETUP_PW=${admin_password}",
+]
+
+[[config.domains]]
+serviceName = "multi-scrobbler"
+port = 9078
+host = "${main_domain}"

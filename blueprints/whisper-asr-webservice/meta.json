@@ -1,0 +1,18 @@
+{
+  "id": "whisper-asr-webservice",
+  "name": "Whisper ASR Webservice",
+  "version": "2.0.1",
+  "description": "Self-hosted OpenAI Whisper speech recognition, translation, and language identification service with an interactive Swagger UI.",
+  "logo": "logo.svg",
+  "links": {
+    "github": "https://github.com/ahmetoner/whisper-asr-webservice",
+    "website": "https://ahmetoner.github.io/whisper-asr-webservice",
+    "docs": "https://ahmetoner.github.io/whisper-asr-webservice/environmental-variables/"
+  },
+  "tags": [
+    "speech-recognition",
+    "whisper",
+    "ai",
+    "transcription"
+  ]
+}

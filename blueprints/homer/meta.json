@@ -5,9 +5,9 @@
   "description": "Homer is a very simple static homepage for your server - a dead-simple, fast dashboard for all your services, configured with a single YAML file and searchable from the keyboard.",
   "logo": "homer.png",
   "links": {
-    "github": "https://github.com/bastienwirtz/homer",
+    "github": "https://github.com/homer-dashboard/homer",
     "website": "https://homer-demo.netlify.app/",
-    "docs": "https://github.com/bastienwirtz/homer"
+    "docs": "https://github.com/homer-dashboard/homer"
   },
   "tags": [
     "dashboard",

@@ -4,7 +4,7 @@
   "version": "9.4.0",
   "description": "HTTP mock server and proxy for testing APIs, with a live dashboard of requests and expectations.",
   "links": {
-    "github": "https://github.com/mock-server/mockserver",
+    "github": "https://github.com/mock-server/mockserver-monorepo",
     "website": "https://www.mock-server.com",
     "docs": "https://www.mock-server.com/mock_server/getting_started.html"
   },

@@ -1,0 +1,227 @@
+services:
+  pg:
+    image: docker.io/postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      - POSTGRES_USER=db_user
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_DB=hyperswitch_db
+    expose:
+      - "5432"
+    volumes:
+      - pg_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -d $${POSTGRES_DB} -U $${POSTGRES_USER}"]
+      interval: 5s
+      retries: 10
+      start_period: 5s
+      timeout: 5s
+
+  redis-standalone:
+    image: docker.io/redis:7
+    restart: unless-stopped
+    expose:
+      - "6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 10
+      start_period: 5s
+      timeout: 5s
+
+  hyperswitch-schema:
+    image: ghcr.io/juspay/superposition-demo:0.113.0
+    restart: unless-stopped
+    depends_on:
+      pg:
+        condition: service_healthy
+    environment:
+      - DATABASE_URL=postgresql://db_user:${POSTGRES_PASSWORD}@pg:5432/hyperswitch_db
+    volumes:
+      - migration_cache:/app
+      - hs_config:/local/config
+      - hs_files:/local/bin/files
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        chown -R 999:999 /local/config /local/bin/files
+        if [ ! -d /app/hyperswitch-865af740b82e23598d1d160f7aea016bdefdd588/migrations ]; then
+          curl -fsSL -o /app/source.tar.gz https://codeload.github.com/juspay/hyperswitch/tar.gz/865af740b82e23598d1d160f7aea016bdefdd588
+          echo "52c65b524455310de3ce19e91bb2164214088db2e0f5a2af85b4f80a8f998223  /app/source.tar.gz" | sha256sum -c -
+          tar -xzf /app/source.tar.gz -C /app
+          rm -f /app/source.tar.gz
+        fi
+        psql "$$DATABASE_URL" -v ON_ERROR_STOP=1 -c "CREATE TABLE IF NOT EXISTS __diesel_schema_migrations (version VARCHAR(255) PRIMARY KEY, run_on TIMESTAMP NOT NULL DEFAULT NOW());"
+        for dir in /app/hyperswitch-865af740b82e23598d1d160f7aea016bdefdd588/migrations/*/; do
+          version=$$(basename "$$dir")
+          if psql "$$DATABASE_URL" -tAc "SELECT 1 FROM __diesel_schema_migrations WHERE version='$$version'" | grep -q 1; then
+            continue
+          fi
+          psql "$$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$$dir/up.sql"
+          psql "$$DATABASE_URL" -c "INSERT INTO __diesel_schema_migrations (version) VALUES ('$$version');"
+        done
+        psql "$$DATABASE_URL" -c "INSERT INTO configs (key, config) VALUES ('payment_callback', '{\"mode\":\"migration\"}') ON CONFLICT (key) DO NOTHING;"
+        exec tail -f /dev/null
+    healthcheck:
+      test: ["CMD-SHELL", "psql $$DATABASE_URL -tAc 'SELECT 1 FROM __diesel_schema_migrations LIMIT 1'"]
+      interval: 10s
+      retries: 60
+      start_period: 10s
+      timeout: 5s
+
+  superposition:
+    image: ghcr.io/juspay/superposition-demo:0.113.0
+    restart: unless-stopped
+    environment:
+      - API_HOSTNAME=http://superposition:8080
+      - REDIS_URL=redis://redis-standalone:6379
+    expose:
+      - "8080"
+    volumes:
+      - ../files/superposition_start.sh:/usr/local/bin/superposition_start.sh:ro
+    command: ["/bin/bash", "/usr/local/bin/superposition_start.sh"]
+    depends_on:
+      hyperswitch-schema:
+        condition: service_healthy
+      redis-standalone:
+        condition: service_healthy
+
+  superposition-config:
+    image: docker.io/python:3.12-slim
+    restart: unless-stopped
+    environment:
+      - SUPERPOSITION_URL=http://superposition:8080
+      - SEED_FILE=/app/hyperswitch-865af740b82e23598d1d160f7aea016bdefdd588/config/superposition_seed.toml
+      - WORKSPACE_ID=dev
+      - ORG_ID=localorg
+    volumes:
+      - migration_cache:/app
+      - ../files/seed_superposition.py:/usr/local/bin/seed_superposition.py:ro
+      - ../files/seed_health.py:/usr/local/bin/seed_health.py:ro
+    entrypoint:
+      - python3
+      - /usr/local/bin/seed_superposition.py
+    depends_on:
+      hyperswitch-schema:
+        condition: service_healthy
+      superposition:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "python3", "/usr/local/bin/seed_health.py"]
+      interval: 10s
+      retries: 60
+      start_period: 5s
+      timeout: 5s
+
+  hyperswitch:
+    image: docker.juspay.io/juspaydotin/hyperswitch-router:2026.12.30.0-standalone
+    restart: unless-stopped
+    command: ["/local/bin/router", "-f", "/etc/hyperswitch/docker_compose.toml"]
+    expose:
+      - "8080"
+    volumes:
+      - ../files/docker_compose.toml:/etc/hyperswitch/docker_compose.toml:ro
+      - hs_config:/local/config
+      - hs_files:/local/bin/files
+    depends_on:
+      hyperswitch-schema:
+        condition: service_healthy
+      superposition-config:
+        condition: service_healthy
+      pg:
+        condition: service_healthy
+      redis-standalone:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://127.0.0.1:8080/health"]
+      interval: 10s
+      retries: 12
+      start_period: 20s
+      timeout: 5s
+
+  hyperswitch-web:
+    image: docker.juspay.io/juspaydotin/hyperswitch-web:v0.137.0
+    restart: unless-stopped
+    environment:
+      - ENABLE_LOGGING=true
+      - SDK_ENV=local
+      - ENV_LOGGING_URL=http://localhost:3103
+      - ENV_BACKEND_URL=${ENV_BACKEND_URL}
+    expose:
+      - "9050"
+    depends_on:
+      hyperswitch-schema:
+        condition: service_healthy
+      hyperswitch:
+        condition: service_healthy
+
+  hyperswitch-control-center:
+    image: docker.juspay.io/juspaydotin/hyperswitch-control-center:v1.41.0
+    restart: unless-stopped
+    expose:
+      - "9000"
+    volumes:
+      - ../files/dashboard.toml:/usr/src/app/dist/server/config/config.toml:ro
+      - ../files/dashboard_theme.json:/usr/src/app/dist/server/config/theme.json:ro
+    depends_on:
+      hyperswitch-schema:
+        condition: service_healthy
+      hyperswitch:
+        condition: service_healthy
+      hyperswitch-web:
+        condition: service_started
+
+  hyperswitch-admin-create:
+    image: docker.io/curlimages/curl-base:8.9.1
+    restart: unless-stopped
+    environment:
+      - HYPERSWITCH_SERVER_URL=http://hyperswitch:8080
+      - HYPERSWITCH_CONTROL_CENTER_URL=http://hyperswitch-control-center:9000
+      - DASHBOARD_EMAIL=${DASHBOARD_EMAIL}
+      - DASHBOARD_PASSWORD=${DASHBOARD_PASSWORD}
+      - ADMIN_API_KEY=${ADMIN_API_KEY}
+    volumes:
+      - ../files/create_default_user.sh:/usr/local/bin/create_default_user.sh:ro
+    entrypoint:
+      - /bin/sh
+      - /usr/local/bin/create_default_user.sh
+    depends_on:
+      hyperswitch-schema:
+        condition: service_healthy
+      hyperswitch:
+        condition: service_healthy
+      hyperswitch-control-center:
+        condition: service_started
+
+  hyperswitch-proxy:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    expose:
+      - "80"
+    tmpfs:
+      - /var/cache/nginx
+    volumes:
+      - ../files/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      hyperswitch:
+        condition: service_healthy
+      hyperswitch-control-center:
+        condition: service_started
+      hyperswitch-web:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+volumes:
+  pg_data:
+  redis_data:
+  migration_cache:
+  hs_config:
+  hs_files:

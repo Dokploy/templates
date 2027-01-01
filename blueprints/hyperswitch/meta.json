@@ -1,0 +1,18 @@
+{
+  "id": "hyperswitch",
+  "name": "Hyperswitch",
+  "version": "2026.12.30.0-standalone",
+  "description": "Open-source payments orchestration platform with a merchant Control Center, payment API, PostgreSQL, Redis, and Superposition configuration service.",
+  "logo": "hyperswitch-logo.svg",
+  "links": {
+    "github": "https://github.com/juspay/hyperswitch",
+    "website": "https://hyperswitch.io/",
+    "docs": "https://docs.hyperswitch.io/hyperswitch-open-source/overview/unified-local-setup-using-docker"
+  },
+  "tags": [
+    "payments",
+    "payment-orchestration",
+    "fintech",
+    "checkout"
+  ]
+}

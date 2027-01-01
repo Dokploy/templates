@@ -1,0 +1,18 @@
+{
+  "id": "maxkb",
+  "name": "MaxKB",
+  "version": "3.0.0",
+  "description": "MaxKB is an open-source platform for building RAG knowledge bases and AI agents, shipped as a single container with bundled PostgreSQL and pgvector.",
+  "logo": "maxkb.png",
+  "links": {
+    "github": "https://github.com/1Panel-dev/MaxKB",
+    "website": "https://maxkb.pro",
+    "docs": "https://maxkb.pro/docs/"
+  },
+  "tags": [
+    "ai",
+    "rag",
+    "knowledge-base",
+    "agents"
+  ]
+}

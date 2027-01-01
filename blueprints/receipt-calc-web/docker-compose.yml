@@ -1,0 +1,6 @@
+services:
+  receipt-calc-web:
+    image: ghcr.io/dunwar/receipt-calc-web:1.0.0
+    environment:
+      - PORT=8080
+    restart: unless-stopped

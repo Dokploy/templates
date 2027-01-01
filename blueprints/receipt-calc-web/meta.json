@@ -1,0 +1,18 @@
+{
+  "id": "receipt-calc-web",
+  "name": "Receipt Calc Web",
+  "version": "1.0.0",
+  "description": "Tiny self-hosted receipt totals calculator: integer-cent math, discount before tax, partial-payment balance. No database, nothing stored.",
+  "logo": "receipt-calc-web.png",
+  "links": {
+    "github": "https://github.com/dunwar/receipt-calc-web",
+    "website": "https://buildreceipt.com/receipt-maker",
+    "docs": "https://buildreceipt.com/api-docs"
+  },
+  "tags": [
+    "receipt",
+    "invoice",
+    "finance",
+    "calculator"
+  ]
+}

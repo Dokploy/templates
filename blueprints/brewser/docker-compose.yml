@@ -1,0 +1,36 @@
+services:
+  brewser:
+    image: ghcr.io/mohammadchehab/brewser-releases:0.2.2
+    restart: unless-stopped
+    stop_grace_period: 30s
+    shm_size: 1g
+    mem_limit: 6g
+    pids_limit: 4096
+    security_opt:
+      # Lets the browser use its own sandbox instead of turning it off.
+      - seccomp=../files/seccomp-userns.json
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        # Brewser only gets the hash of the owner key.
+        export BREWSER_OWNER_KEY_SHA256="$$(printf %s "$$OWNER_KEY" | sha256sum | cut -d' ' -f1)"
+        # The live picture needs the server's public IP. If it isn't set, use the one the domain points to.
+        export BREWSER_PUBLIC_IP="$${BREWSER_PUBLIC_IP:-$$(getent ahostsv4 "$$BREWSER_HOST" | head -n 1 | cut -d' ' -f1)}"
+        unset OWNER_KEY
+        exec /start.sh
+    environment:
+      - OWNER_KEY=${OWNER_KEY}
+      - BREWSER_HOST=${BREWSER_HOST}
+      - BREWSER_URL=https://${BREWSER_HOST}
+      - BREWSER_PUBLIC_IP=${BREWSER_PUBLIC_IP}
+    expose:
+      - "8080"
+    ports:
+      # The live picture (WebRTC)
+      - "50100-50109:50100-50109/udp"
+    volumes:
+      - brewser-data:/data
+
+volumes:
+  brewser-data:

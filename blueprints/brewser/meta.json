@@ -1,0 +1,18 @@
+{
+  "id": "brewser",
+  "name": "Brewser",
+  "version": "0.2.2",
+  "description": "A browser you host yourself and use together with your AI agent. The agent works over MCP, and you can watch and take over for sign-ins, codes and payments.",
+  "logo": "brewser.svg",
+  "links": {
+    "github": "https://github.com/mohammadchehab/brewser-releases",
+    "website": "https://brewser.ai/",
+    "docs": "https://brewser.ai/install"
+  },
+  "tags": [
+    "browser",
+    "ai",
+    "mcp",
+    "automation"
+  ]
+}

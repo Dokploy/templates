@@ -1,0 +1,20 @@
+[variables]
+main_domain = "${domain}"
+postgres_password = "${hash:64}"
+worker_secret = "${hash:64}"
+initial_password = "${hash:32}"
+
+[config]
+env = [
+  "MEDIA_TRACK_PROXY_ORIGIN=https://${main_domain}",
+  "POSTGRES_PASSWORD=${postgres_password}",
+  "MEDIA_TRACK_WORKER_SECRET=${worker_secret}",
+  "MEDIARY_INITIAL_PASSWORD=${initial_password}",
+]
+
+[[config.domains]]
+serviceName = "mediary-scout"
+port = 3301
+host = "${main_domain}"
+https = true
+certificateType = "letsencrypt"

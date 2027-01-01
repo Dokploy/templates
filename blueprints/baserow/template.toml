@@ -2,7 +2,7 @@
 main_domain = "${domain}"
 
 [config]
-env = ["BASEROW_HOST=${main_domain}"]
+env = ["BASEROW_PUBLIC_URL=http://${main_domain}"]
 mounts = []
 
 [[config.domains]]

@@ -1,7 +1,7 @@
 {
   "id": "baserow",
   "name": "Baserow",
-  "version": "1.25.2",
+  "version": "3.0.3",
   "description": "Baserow is an open source database management tool that allows you to create and manage databases.",
   "logo": "baserow.webp",
   "links": {

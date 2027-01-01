@@ -1,0 +1,19 @@
+{
+  "id": "khoj",
+  "name": "Khoj",
+  "version": "2.0.0",
+  "description": "Self-hosted AI second brain for chatting with your documents and the web, building custom agents, and scheduling automations with cloud or local LLMs.",
+  "logo": "khoj-logo.svg",
+  "links": {
+    "github": "https://github.com/khoj-ai/khoj",
+    "website": "https://khoj.dev",
+    "docs": "https://docs.khoj.dev/"
+  },
+  "tags": [
+    "ai",
+    "rag",
+    "assistant",
+    "search",
+    "knowledge-base"
+  ]
+}

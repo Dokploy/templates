@@ -1,0 +1,73 @@
+[variables]
+main_domain = "${domain}"
+postgres_password = "${password:32}"
+django_secret_key = "${password:50}"
+admin_password = "${password:24}"
+searxng_secret = "${hash:64}"
+khoj_no_https = "True"
+khoj_allowed_domain = "khoj"
+khoj_admin_email = "admin@khoj.local"
+postgres_host = "database"
+searxng_base_url = "http://search:8080/"
+
+[config]
+env = [
+  "POSTGRES_PASSWORD=${postgres_password}",
+  "POSTGRES_HOST=${postgres_host}",
+  "KHOJ_DJANGO_SECRET_KEY=${django_secret_key}",
+  "KHOJ_ADMIN_EMAIL=${khoj_admin_email}",
+  "KHOJ_ADMIN_PASSWORD=${admin_password}",
+  "KHOJ_DOMAIN=${main_domain}",
+  "KHOJ_ALLOWED_DOMAIN=${khoj_allowed_domain}",
+  "KHOJ_NO_HTTPS=${khoj_no_https}",
+  "SEARXNG_BASE_URL=${searxng_base_url}"
+]
+
+[[config.domains]]
+serviceName = "khoj-proxy"
+port = 80
+host = "${main_domain}"
+
+[[config.mounts]]
+filePath = "./default.conf"
+content = '''
+server {
+  listen 80;
+  server_name _;
+  client_max_body_size 100m;
+
+  location ~ /\. {
+    return 404;
+  }
+
+  location ~* \.(env|key|pem|p12|pfx)$ {
+    return 404;
+  }
+
+  location / {
+    proxy_pass http://khoj:42110;
+    proxy_http_version 1.1;
+    proxy_set_header Host $http_host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection "upgrade";
+    proxy_read_timeout 300s;
+    proxy_send_timeout 300s;
+  }
+}
+'''
+
+[[config.mounts]]
+filePath = "./settings.yml"
+content = '''
+use_default_settings: true
+search:
+  formats:
+    - html
+    - json
+server:
+  secret_key: "${searxng_secret}"
+  limiter: false
+'''

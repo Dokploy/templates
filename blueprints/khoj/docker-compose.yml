@@ -1,0 +1,87 @@
+services:
+  khoj-proxy:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    depends_on:
+      - khoj
+    expose:
+      - "80"
+    tmpfs:
+      - /var/cache/nginx
+    volumes:
+      - ../files/default.conf:/etc/nginx/conf.d/default.conf:ro
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/api/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+
+  database:
+    image: pgvector/pgvector:pg15
+    restart: unless-stopped
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_DB=postgres
+    expose:
+      - "5432"
+    volumes:
+      - khoj_db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  search:
+    image: searxng/searxng:2026.12.26-34c191342
+    restart: unless-stopped
+    expose:
+      - "8080"
+    volumes:
+      - khoj_search:/etc/searxng
+      - khoj_search_cache:/var/cache/searxng
+      - ../files/settings.yml:/etc/searxng/settings.yml:ro
+    environment:
+      - SEARXNG_BASE_URL=${SEARXNG_BASE_URL}
+
+  khoj:
+    image: ghcr.io/khoj-ai/khoj:2.0.0
+    restart: unless-stopped
+    depends_on:
+      database:
+        condition: service_healthy
+    expose:
+      - "42110"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    working_dir: /app
+    volumes:
+      - khoj_config:/root/.khoj
+      - khoj_models:/root/.cache/torch/sentence_transformers
+      - khoj_hf:/root/.cache/huggingface
+    environment:
+      - POSTGRES_DB=postgres
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_HOST=${POSTGRES_HOST}
+      - POSTGRES_PORT=5432
+      - KHOJ_DJANGO_SECRET_KEY=${KHOJ_DJANGO_SECRET_KEY}
+      - KHOJ_DEBUG=False
+      - KHOJ_ADMIN_EMAIL=${KHOJ_ADMIN_EMAIL}
+      - KHOJ_ADMIN_PASSWORD=${KHOJ_ADMIN_PASSWORD}
+      - KHOJ_SEARXNG_URL=http://search:8080
+      - KHOJ_NO_HTTPS=${KHOJ_NO_HTTPS}
+      - KHOJ_DOMAIN=${KHOJ_DOMAIN}
+      - KHOJ_ALLOWED_DOMAIN=${KHOJ_ALLOWED_DOMAIN}
+      - KHOJ_TELEMETRY_DISABLE=True
+    command: ["--host=0.0.0.0", "--port=42110", "-vv", "--anonymous-mode", "--non-interactive"]
+
+volumes:
+  khoj_config:
+  khoj_db:
+  khoj_models:
+  khoj_hf:
+  khoj_search:
+  khoj_search_cache:

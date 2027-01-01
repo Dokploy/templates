@@ -4,7 +4,7 @@ admin_password = "${password:24}"
 
 [config]
 env = [
-  "COPYPARTY_ADMIN_PASSWORD=<redacted>",
+  "COPYPARTY_ADMIN_PASSWORD=${admin_password}",
 ]
 mounts = []
 

@@ -1,0 +1,15 @@
+[variables]
+main_domain = "${domain}"
+allowed_hosts = "${main_domain}"
+tileserver_file = ""
+
+[config]
+env = [
+  "TILESERVER_GL_ALLOWED_HOSTS=${allowed_hosts}",
+  "TILESERVER_GL_FILE=${tileserver_file}",
+]
+
+[[config.domains]]
+serviceName = "tileserver-gl"
+port = 8080
+host = "${main_domain}"

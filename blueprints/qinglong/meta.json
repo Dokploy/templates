@@ -1,0 +1,17 @@
+{
+  "id": "qinglong",
+  "name": "Qinglong",
+  "version": "2.25.0",
+  "description": "Timed task management panel for scripts (cron jobs, env vars, notifications).",
+  "links": {
+    "github": "https://github.com/whyour/qinglong",
+    "website": "https://qinglong.online",
+    "docs": "https://qinglong.online"
+  },
+  "logo": "qinglong.svg",
+  "tags": [
+    "cron",
+    "automation",
+    "scripts"
+  ]
+}

@@ -1,0 +1,28 @@
+# ChartDB, using upstream's official image. The editor is a static
+# web app served on port 80; diagrams are stored in each visitor's
+# browser, so there is no database and no volume to back up.
+# Upstream describes ChartDB as currently in public beta.
+#
+# WARNING — auth exposure: ChartDB has NO login and no account
+# system. Anyone who can reach this domain can open the editor.
+# Nothing is stored server-side and visitors cannot see each
+# other's diagrams, but do not treat the domain as private.
+#
+# WARNING — OpenAI key exposure: OPENAI_API_KEY is empty by
+# default. ChartDB runs in the browser, so if you set a key, it is
+# delivered to every visitor and anyone who can reach the domain
+# can extract and spend it. Only set it on an instance you have
+# restricted yourself. See README.md.
+
+services:
+  chartdb:
+    image: ghcr.io/chartdb/chartdb:1.21.0
+    restart: unless-stopped
+    expose:
+      - 80
+    environment:
+      # Optional, empty by default. Enables AI-powered export.
+      # Read the key-exposure warning above before setting it.
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      # Turn off upstream's Fathom analytics.
+      DISABLE_ANALYTICS: ${DISABLE_ANALYTICS:-true}

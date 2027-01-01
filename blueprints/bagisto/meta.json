@@ -1,0 +1,18 @@
+{
+  "id": "bagisto",
+  "name": "Bagisto",
+  "version": "2.5.3",
+  "description": "Bagisto is an open-source Laravel e-commerce platform with a storefront and admin panel, shipped here as a single-container production appliance with bundled MySQL.",
+  "logo": "bagisto.svg",
+  "links": {
+    "github": "https://github.com/bagisto/bagisto",
+    "website": "https://bagisto.com",
+    "docs": "https://devdocs.bagisto.com/"
+  },
+  "tags": [
+    "ecommerce",
+    "storefront",
+    "laravel",
+    "shop"
+  ]
+}

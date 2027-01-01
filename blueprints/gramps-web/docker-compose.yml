@@ -1,6 +1,6 @@
 services:
   gramps-web:
-    image: ghcr.io/gramps-project/grampsweb:26.11.3
+    image: ghcr.io/gramps-project/grampsweb:26.12.1
     restart: unless-stopped
     expose:
       - "5000"
@@ -23,7 +23,7 @@ services:
       - gramps_media:/app/media
       - gramps_tmp:/tmp
   gramps-web-celery:
-    image: ghcr.io/gramps-project/grampsweb:26.11.3
+    image: ghcr.io/gramps-project/grampsweb:26.12.1
     restart: unless-stopped
     command: celery -A gramps_webapi.celery worker --loglevel=INFO --concurrency=2
     environment:

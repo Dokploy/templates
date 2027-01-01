@@ -12,7 +12,8 @@ override="$(mktemp)"
 APP_KEY="base64:$(openssl rand -base64 32)"
 DB_PASSWORD="$(openssl rand -hex 16)"
 APP_URL="http://localhost:${port}"
-export APP_KEY DB_PASSWORD APP_URL
+MAIL_HOST="mail.example.test"
+export APP_KEY DB_PASSWORD APP_URL MAIL_HOST
 
 cat > "$override" <<EOF
 services:
@@ -54,5 +55,16 @@ echo "ok: / redirects to /app"
 status="$(curl -s -o /dev/null -w '%{http_code}' "${APP_URL}/app/login")"
 [ "$status" = "200" ] || fail "/app/login returned ${status}"
 echo "ok: /app/login returned 200"
+
+for service in relaticle relaticle-horizon relaticle-scheduler; do
+    [ "$(compose exec -T "$service" printenv MAIL_HOST)" = "$MAIL_HOST" ] || fail "${service} does not get the mail settings"
+done
+echo "ok: the app, the worker and the scheduler get the mail settings"
+
+# The socket stays open, so curl stops at its time limit after it read the status.
+status="$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 -H 'Connection: Upgrade' -H 'Upgrade: websocket' \
+    -H 'Sec-WebSocket-Version: 13' -H 'Sec-WebSocket-Key: c21va2UtdGVzdC1rZXkhIQ==' "${APP_URL}/reverb/app/relaticle" || true)"
+[ "$status" = "101" ] || fail "the websocket returned ${status}, expected 101"
+echo "ok: the app forwards websockets to reverb"
 
 echo "PASS"

@@ -1,0 +1,17 @@
+[variables]
+main_domain = "${domain}"
+vigil_manager_token = "${password:48}"
+vigil_reporter_token = "${password:48}"
+
+[config]
+env = [
+  "VIGIL_DOMAIN=${main_domain}",
+  "VIGIL_MANAGER_TOKEN=${vigil_manager_token}",
+  "VIGIL_REPORTER_TOKEN=${vigil_reporter_token}",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "vigil"
+port = 8080
+host = "${main_domain}"

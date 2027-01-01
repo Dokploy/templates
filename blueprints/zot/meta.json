@@ -1,0 +1,20 @@
+{
+  "id": "zot",
+  "name": "zot",
+  "version": "2.1.24",
+  "description": "Vendor-neutral OCI-native container image and artifact registry with a web UI, search, and basic authentication.",
+  "logo": "zot.svg",
+  "links": {
+    "github": "https://github.com/project-zot/zot",
+    "website": "https://zotregistry.dev",
+    "docs": "https://zotregistry.dev/v2.1.24/admin-guide/admin-configuration/"
+  },
+  "tags": [
+    "registry",
+    "oci",
+    "docker",
+    "container-images",
+    "artifacts",
+    "self-hosted"
+  ]
+}

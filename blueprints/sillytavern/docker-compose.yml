@@ -1,6 +1,6 @@
 services:
   sillytavern:
-    image: ghcr.io/sillytavern/sillytavern:1.19.1
+    image: ghcr.io/sillytavern/sillytavern:1.20.1
     restart: unless-stopped
     environment:
       - NODE_ENV=production

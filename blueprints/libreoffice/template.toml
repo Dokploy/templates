@@ -5,7 +5,7 @@ password = "${password:16}"
 [config]
 env = [
   "TZ=Etc/UTC",
-  "PASSWORD=<redacted>",
+  "PASSWORD=${password}",
 ]
 mounts = []
 

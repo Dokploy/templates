@@ -1,0 +1,47 @@
+services:
+  unmanic:
+    image: josh5/unmanic:0.4.1
+    restart: unless-stopped
+    environment:
+      PUID: "1000"
+      PGID: "1000"
+    volumes:
+      - unmanic-config:/config
+      - unmanic-library:/library
+      - unmanic-cache:/tmp/unmanic
+    expose:
+      - "8888"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8888/ || curl -fsS -o /dev/null http://127.0.0.1:8888/"]
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 40s
+  proxy:
+    image: caddy:2.11.9-alpine
+    restart: unless-stopped
+    depends_on:
+      - unmanic
+    expose:
+      - "8080"
+    environment:
+      PROXY_USERNAME: ${proxy_username}
+      PROXY_PASSWORD: ${proxy_password}
+    # The app has no login of its own: Caddy puts HTTP basic auth in front of it.
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        HASH=$$(caddy hash-password --plaintext "$$PROXY_PASSWORD")
+        cat > /etc/caddy/Caddyfile <<EOF
+        :8080 {
+            basic_auth {
+                $$PROXY_USERNAME $$HASH
+            }
+            reverse_proxy unmanic:8888
+        }
+        EOF
+        exec caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
+volumes:
+  unmanic-config:
+  unmanic-library:
+  unmanic-cache:

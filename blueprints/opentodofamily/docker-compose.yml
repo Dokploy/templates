@@ -1,0 +1,25 @@
+# Written by scripts/deploy.mjs.
+services:
+  opentodofamily:
+    image: ghcr.io/opentodoapp/opentodofamily:0.7.0
+    restart: unless-stopped
+    expose:
+      - 8080
+    environment:
+      - OTF_SETUP_CODE=${OTF_SETUP_CODE:-}
+      - OTF_PUBLIC_URL=${OTF_PUBLIC_URL:-}
+      - TZ=${TZ:-UTC}
+    volumes:
+      - opentodofamily-data:/data
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "/opentodofamily", "healthcheck"]
+      interval: 30s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
+
+volumes:
+  opentodofamily-data:

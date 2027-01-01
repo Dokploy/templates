@@ -1,0 +1,20 @@
+[variables]
+proxy_username = "admin"
+proxy_password = "${password:24}"
+main_domain = "${domain}"
+zm_db_pass = "${password:32}"
+mariadb_root_password = "${password:32}"
+
+[config]
+env = [
+  "proxy_username=${proxy_username}",
+  "proxy_password=${proxy_password}",
+  "ZM_DB_PASS=${zm_db_pass}",
+  "MARIADB_ROOT_PASSWORD=${mariadb_root_password}",
+  "ZM_PUBLIC_URL=http://${main_domain}",
+]
+
+[[config.domains]]
+serviceName = "proxy"
+port = 8080
+host = "${main_domain}"

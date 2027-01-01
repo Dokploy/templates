@@ -1,0 +1,18 @@
+{
+  "id": "ech0",
+  "name": "Ech0",
+  "version": "6.1.0",
+  "description": "Ech0 is a lightweight self-hosted microblog and timeline for short posts, with tags, RSS, a public feed and a minimal writing interface.",
+  "logo": "ech0.svg",
+  "links": {
+    "github": "https://github.com/lin-snow/Ech0",
+    "website": "https://www.ech0.app",
+    "docs": "https://github.com/lin-snow/Ech0#readme"
+  },
+  "tags": [
+    "microblog",
+    "blog",
+    "timeline",
+    "social"
+  ]
+}

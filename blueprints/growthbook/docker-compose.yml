@@ -1,0 +1,56 @@
+services:
+  growthbook:
+    image: growthbook/growthbook:5.2.2
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      BACKEND_PORT: "3100"
+      MONGODB_URI: mongodb://growthbook:${db_password}@growthbook-mongo:27017/growthbook?authSource=admin
+      JWT_SECRET: ${jwt_secret}
+      ENCRYPTION_KEY: ${encryption_key}
+      # UI and API must be exact public URLs on two hostnames of the
+      # same registrable domain (session cookie); see template.toml.
+      APP_ORIGIN: https://${main_domain}
+      API_HOST: https://${api_domain}
+      UPLOAD_METHOD: local
+    volumes:
+      - growthbook-uploads:/usr/local/src/app/packages/back-end/uploads
+    depends_on:
+      growthbook-init:
+        condition: service_completed_successfully
+      growthbook-mongo:
+        condition: service_healthy
+    expose:
+      - "3000"
+      - "3100"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.status<500?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 30
+      start_period: 90s
+  growthbook-init:
+    image: busybox:1.37
+    volumes:
+      - growthbook-uploads:/uploads
+    entrypoint: ["/bin/sh", "-c", "chown -R 1000:1000 /uploads"]
+  growthbook-mongo:
+    image: mongo:7.0.48
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: growthbook
+      MONGO_INITDB_ROOT_PASSWORD: ${db_password}
+    volumes:
+      - growthbook-mongo-data:/data/db
+    expose:
+      - "27017"
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 30s
+volumes:
+  growthbook-uploads:
+  growthbook-mongo-data:

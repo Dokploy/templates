@@ -1,0 +1,37 @@
+services:
+  chat2db:
+    image: chat2db/chat2db:5.3.8
+    restart: unless-stopped
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        if [ ! -s /root/.chat2db-community/encryption.key ]; then
+          openssl rand -base64 -out /root/.chat2db-community/encryption.key 32
+          chmod 600 /root/.chat2db-community/encryption.key
+        fi
+        if [ ! -s /root/.chat2db-community/jdbc-lib/sqlite-jdbc-3.39.3.0.jar ]; then
+          mkdir -p /root/.chat2db-community/jdbc-lib
+          curl -fsSL https://cdn.chat2db-ai.com/lib/sqlite-jdbc-3.39.3.0.jar -o /root/.chat2db-community/jdbc-lib/sqlite-jdbc-3.39.3.0.jar
+          echo '7abc3c24d94af944794ccf31b2d3ac706c018dcc99cbfa17150f631593dfadf5  /root/.chat2db-community/jdbc-lib/sqlite-jdbc-3.39.3.0.jar' | sha256sum -c -
+        fi
+        exec java -Dloader.path=/app/lib -Dserver.forward-headers-strategy=framework -Dchat2db.gui=false -Dchat2db.runtime.mode=community -Dchat2db.network.status=OFFLINE -Dserver.address=0.0.0.0 -Dserver.port=10825 -Dspring.profiles.active=dev -Dchat2db.community.encryption-key-file=/root/.chat2db-community/encryption.key -jar /app/chat2db-community.jar
+    expose:
+      - "10825"
+    volumes:
+      - chat2db-data:/root/.chat2db-community
+
+  chat2db-proxy:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    depends_on:
+      - chat2db
+    expose:
+      - "80"
+    tmpfs:
+      - /var/cache/nginx
+    volumes:
+      - ../files/default.conf:/etc/nginx/conf.d/default.conf:ro
+
+volumes:
+  chat2db-data:

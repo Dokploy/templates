@@ -1,0 +1,18 @@
+{
+  "id": "cells",
+  "name": "Pydio Cells",
+  "version": "4.4.19",
+  "description": "Self-hosted document sharing and content collaboration platform built in Go with a modern web interface.",
+  "logo": "cells.png",
+  "links": {
+    "github": "https://github.com/pydio/cells",
+    "website": "https://pydio.com",
+    "docs": "https://pydio.com/en/docs/cells/v4"
+  },
+  "tags": [
+    "file-sharing",
+    "collaboration",
+    "cloud-storage",
+    "documents"
+  ]
+}

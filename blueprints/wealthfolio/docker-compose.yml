@@ -1,6 +1,6 @@
 services:
   wealthfolio:
-    image: wealthfolio/wealthfolio:3.13.1
+    image: wealthfolio/wealthfolio:3.14.1
     restart: unless-stopped
     expose:
       - "8088"

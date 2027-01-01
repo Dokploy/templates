@@ -1,6 +1,6 @@
 services:
   redis-insight:
-    image: redis/redisinsight:3.10.2
+    image: redis/redisinsight:3.12.0
     restart: unless-stopped
     expose:
       - "5540"

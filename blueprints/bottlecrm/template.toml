@@ -1,0 +1,47 @@
+[variables]
+app_domain = "${domain}"
+api_domain = "${domain}"
+secret_key = "${hash:64}"
+relay_secret = "${hash:64}"
+db_password = "${hash:32}"
+postgres_password = "${hash:32}"
+
+[config]
+env = [
+  "# Sign-in needs HTTPS on both domains and a working SMTP account.",
+  "# If you change a domain, change it here too, without https://.",
+  "APP_DOMAIN=${app_domain}",
+  "API_DOMAIN=${api_domain}",
+  "EMAIL_HOST=smtp.example.com",
+  "EMAIL_PORT=587",
+  "EMAIL_HOST_USER=",
+  "EMAIL_HOST_PASSWORD=",
+  "EMAIL_USE_TLS=True",
+  "DEFAULT_FROM_EMAIL=crm@example.com",
+  "SECRET_KEY=${secret_key}",
+  "RELAY_SECRET=${relay_secret}",
+  "DB_PASSWORD=${db_password}",
+  "POSTGRES_PASSWORD=${postgres_password}",
+]
+
+[[config.domains]]
+serviceName = "bottlecrm"
+port = 3000
+host = "${app_domain}"
+
+[[config.domains]]
+serviceName = "bottlecrm-api"
+port = 8000
+host = "${api_domain}"
+
+# The app must not connect as a superuser: PostgreSQL skips row-level security
+# for those, and with it the isolation between organizations.
+[[config.mounts]]
+filePath = "init-db.sh"
+content = """
+psql -v ON_ERROR_STOP=1 -v password="$DB_PASSWORD" --username postgres --dbname crm_db <<'SQL'
+CREATE ROLE crm_user WITH LOGIN NOSUPERUSER NOBYPASSRLS PASSWORD :'password';
+GRANT ALL PRIVILEGES ON DATABASE crm_db TO crm_user;
+GRANT ALL ON SCHEMA public TO crm_user;
+SQL
+"""

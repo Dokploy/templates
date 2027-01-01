@@ -10,6 +10,13 @@ port = 8080
 host = "${main_domain}"
 
 [config.env]
+APP_NAME = "Relaticle"
 APP_KEY = "${app_key}"
 APP_URL = "http://${main_domain}"
 DB_PASSWORD = "${db_password}"
+MAIL_MAILER = "log"
+MAIL_HOST = ""
+MAIL_PORT = "587"
+MAIL_USERNAME = ""
+MAIL_PASSWORD = ""
+MAIL_FROM_ADDRESS = "hello@example.com"

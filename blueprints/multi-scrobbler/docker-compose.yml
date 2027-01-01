@@ -1,0 +1,15 @@
+services:
+  multi-scrobbler:
+    image: foxxmd/multi-scrobbler:0.21.7
+    restart: unless-stopped
+    environment:
+      - TZ=UTC
+      - BASE_URL=${BASE_URL}
+      - ADMIN_SETUP_PW=${ADMIN_SETUP_PW}
+    expose:
+      - "9078"
+    volumes:
+      - multi-scrobbler-config:/config
+
+volumes:
+  multi-scrobbler-config:

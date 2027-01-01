@@ -1,0 +1,17 @@
+[variables]
+main_domain = "${domain}"
+db_password = "${password:20}"
+auth_jwt_secret = "${base64:48}"
+
+[config]
+env = [
+  "main_domain=${main_domain}",
+  "db_password=${db_password}",
+  "auth_jwt_secret=${auth_jwt_secret}",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "corteza"
+port = 80
+host = "${main_domain}"

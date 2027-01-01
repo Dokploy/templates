@@ -26,7 +26,7 @@ services:
       retries: 5
 
   senddock:
-    image: ghcr.io/senddock/senddock:0.8.3
+    image: ghcr.io/senddock/senddock:0.9.0
     restart: unless-stopped
     depends_on:
       postgres:
@@ -37,8 +37,8 @@ services:
       - DATABASE_URL=postgres://senddock:${POSTGRES_PASSWORD}@postgres:5432/senddock?sslmode=disable
       - REDIS_URL=redis://redis:6379
       - JWT_SECRET=${JWT_SECRET}
-      - PUBLIC_URL=${PUBLIC_URL}
-      - FRONTEND_URL=${PUBLIC_URL}
+      - ENCRYPTION_KEY=${ENCRYPTION_KEY}
+      - FRONTEND_URL=${FRONTEND_URL}
       - PORT=8080
     expose:
       - 8080

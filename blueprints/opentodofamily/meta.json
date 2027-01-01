@@ -1,0 +1,16 @@
+{
+  "id": "opentodofamily",
+  "name": "OpenTodoFamily",
+  "version": "0.7.0",
+  "description": "Chores, shopping and meals for the people you live with, on your own OpenTodo.",
+  "logo": "opentodofamily.svg",
+  "links": {
+    "github": "https://github.com/OpenTodoApp/OpenTodoFamily",
+    "website": "https://github.com/OpenTodoApp/OpenTodoFamily",
+    "docs": "https://github.com/OpenTodoApp/OpenTodoFamily/blob/main/docs/platforms.md#dokploy"
+  },
+  "tags": [
+    "productivity",
+    "self-hosted"
+  ]
+}

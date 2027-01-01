@@ -1,0 +1,48 @@
+services:
+  dory:
+    image: dorylab/dory:v0.43.1
+    restart: unless-stopped
+    init: true
+    expose:
+      - "3000"
+    environment:
+      DORY_RUNTIME: docker
+      NEXT_PUBLIC_DORY_RUNTIME: docker
+      NEXT_PUBLIC_REQUIRE_EMAIL_VERIFICATION: "false"
+      DB_TYPE: postgres
+      DATABASE_URL: postgresql://dory:${POSTGRES_PASSWORD}@postgres:5432/dory
+      BETTER_AUTH_URL: ${DORY_URL}
+      TRUSTED_ORIGINS: ${DORY_URL}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET}
+      DS_SECRET_KEY: ${DS_SECRET_KEY}
+      DORY_LOCAL_FILES_STORAGE_DIR: /app/localdata/local-files
+    volumes:
+      - dory-localdata:/app/localdata
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/healthz').then(r => process.exit(r.ok ? 0 : 1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: dory
+      POSTGRES_USER: dory
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dory -d dory"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  dory-localdata:
+  postgres-data:

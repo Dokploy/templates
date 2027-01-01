@@ -1,0 +1,18 @@
+{
+  "id": "selenium",
+  "name": "Selenium",
+  "version": "4.55.0-20261212",
+  "description": "Selenium Grid hub with Chrome, Firefox, and Edge nodes for browser automation, plus a web UI for sessions and node status.",
+  "logo": "selenium.svg",
+  "links": {
+    "github": "https://github.com/SeleniumHQ/selenium",
+    "website": "https://www.selenium.dev",
+    "docs": "https://www.selenium.dev/documentation/grid/"
+  },
+  "tags": [
+    "testing",
+    "browser-automation",
+    "selenium-grid",
+    "webdriver"
+  ]
+}

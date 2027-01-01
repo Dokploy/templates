@@ -1,0 +1,15 @@
+[variables]
+main_domain = "${domain}"
+vestigo_password = "${password:32}"
+
+[config]
+mounts = []
+
+[[config.domains]]
+serviceName = "vestigo"
+port = 7720
+host = "${main_domain}"
+
+[config.env]
+TZ = "UTC"
+VESTIGO_PASSWORD = "${vestigo_password}"

@@ -4,7 +4,8 @@ services:
     restart: unless-stopped
     environment:
       - MICROBIN_AUTH_USERNAME=${MICROBIN_AUTH_USERNAME}
-      - MICROBIN_AUTH_PASSWORD=<redacted>      - MICROBIN_EDITABLE=true
+      - MICROBIN_AUTH_PASSWORD=${MICROBIN_AUTH_PASSWORD}
+      - MICROBIN_EDITABLE=true
       - MICROBIN_TITLE=MicroBin
     expose:
       - "8080"

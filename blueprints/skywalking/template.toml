@@ -1,0 +1,99 @@
+[variables]
+main_domain = "${domain}"
+admin_password = "${password:32}"
+session_cookie_secure = "false"
+
+[config]
+env = [
+  "HORIZON_AUTH_LOCAL_USERS=${admin_password}",
+  "SW_STORAGE_ES_CLUSTER_NODES=elasticsearch:9200",
+  "HORIZON_SESSION_COOKIE_SECURE=${session_cookie_secure}"
+]
+
+[[config.domains]]
+serviceName = "skywalking-proxy"
+port = 80
+host = "${main_domain}"
+[[config.mounts]]
+filePath = "./horizon-base.yaml"
+content = """
+server:
+  host: "${HORIZON_SERVER_HOST:127.0.0.1}"
+  port: ${HORIZON_SERVER_PORT:8081}
+  publicUrl: "${HORIZON_PUBLIC_URL:}"
+  trustProxy: ${HORIZON_TRUST_PROXY:false}
+templates:
+  mode: "${HORIZON_TEMPLATES_MODE:live}"
+security:
+  trustedLinkDomains: ${HORIZON_TRUSTED_LINK_DOMAINS:["skywalking.apache.org"]}
+oap:
+  queryUrl: "${HORIZON_OAP_QUERY_URL:http://skywalking:12800}"
+  adminUrl: "${HORIZON_OAP_ADMIN_URL:http://skywalking:17128}"
+  zipkinUrl: "${HORIZON_OAP_ZIPKIN_URL:http://skywalking:9412/zipkin}"
+  timeoutMs: ${HORIZON_OAP_TIMEOUT_MS:15000}
+  auth: ${HORIZON_OAP_AUTH:null}
+layers:
+  excluded: ${HORIZON_LAYERS_EXCLUDED:null}
+auth:
+  backend: "${HORIZON_AUTH_BACKEND:local}"
+  local:
+    users: __HORIZON_AUTH_LOCAL_USERS__
+  ldap: ${HORIZON_AUTH_LDAP:null}
+  breakGlass: ${HORIZON_AUTH_BREAK_GLASS:null}
+  sso: ${HORIZON_AUTH_SSO:null}
+  tokensFile: "${HORIZON_AUTH_TOKENS_FILE:}"
+rbac:
+  enabled: ${HORIZON_RBAC_ENABLED:true}
+  builtinRoles: ${HORIZON_RBAC_BUILTIN_ROLES:replace}
+  roles: ${HORIZON_RBAC_ROLES:null}
+  landingByRole: ${HORIZON_RBAC_LANDING_BY_ROLE:null}
+session:
+  ttlMinutes: ${HORIZON_SESSION_TTL_MINUTES:60}
+  cookieName: "${HORIZON_SESSION_COOKIE_NAME:horizon_sid}"
+  cookieSecure: ${HORIZON_SESSION_COOKIE_SECURE:false}
+debugLog:
+  enabled: ${HORIZON_DEBUG_LOG_ENABLED:false}
+  file: "${HORIZON_WIRE_LOG_FILE:./horizon-wire.jsonl}"
+  maxBodyChars: ${HORIZON_DEBUG_LOG_MAX_BODY_CHARS:8192}
+  redactAuthHeaders: ${HORIZON_DEBUG_LOG_REDACT_AUTH:true}
+query:
+  landingServiceCap: ${HORIZON_QUERY_LANDING_SERVICE_CAP:100}
+  overviewTopN: ${HORIZON_QUERY_OVERVIEW_TOPN:100}
+sourceMaps:
+  enabled: ${HORIZON_SOURCEMAPS_ENABLED:true}
+  maxFileBytes: ${HORIZON_SOURCEMAPS_MAX_FILE_BYTES:67108864}
+  maxTotalBytes: ${HORIZON_SOURCEMAPS_MAX_TOTAL_BYTES:536870912}
+  maxFileCount: ${HORIZON_SOURCEMAPS_MAX_FILE_COUNT:128}
+  bootMountDir: "${HORIZON_SOURCEMAPS_DIR:}"
+ai:
+  enabled: ${HORIZON_AI_ENABLED:false}
+  provider: "${HORIZON_AI_PROVIDER:openai-compatible}"
+  model: "${HORIZON_AI_MODEL:}"
+  baseUrl: "${HORIZON_AI_BASE_URL:}"
+  region: "${HORIZON_AI_REGION:}"
+  apiKey: "${HORIZON_AI_API_KEY:}"
+  systemPrompt: "${HORIZON_AI_SYSTEM_PROMPT:}"
+  starters: ${HORIZON_AI_STARTERS:null}
+  history:
+    maxMb: ${HORIZON_AI_HISTORY_MAX_MB:500}
+mcp:
+  enabled: ${HORIZON_MCP_ENABLED:true}
+  name: "${HORIZON_MCP_NAME:}"
+oauth:
+  enabled: ${HORIZON_OAUTH_ENABLED:false}
+  issuer: "${HORIZON_OAUTH_ISSUER:}"
+  signingKey: "${HORIZON_OAUTH_SIGNING_KEY:}"
+  accessTokenMinutes: ${HORIZON_OAUTH_ACCESS_TOKEN_MINUTES:60}
+  refreshTokenDays: ${HORIZON_OAUTH_REFRESH_TOKEN_DAYS:30}
+  clientMetadataHosts: ${HORIZON_OAUTH_CLIENT_METADATA_HOSTS:[]}
+audit:
+  enabled: ${HORIZON_AUDIT_ENABLED:false}
+  maxRowsPerHour: ${HORIZON_AUDIT_MAX_ROWS_PER_HOUR:1000}
+  flushIntervalSeconds: ${HORIZON_AUDIT_FLUSH_INTERVAL_SECONDS:60}
+  eventBatchRows: ${HORIZON_AUDIT_EVENT_BATCH_ROWS:50}
+  eventBatchSeconds: ${HORIZON_AUDIT_EVENT_BATCH_SECONDS:15}
+  provider: "${HORIZON_AUDIT_PROVIDER:none}"
+  postgres: ${HORIZON_AUDIT_POSTGRES:null}
+  banyandb: ${HORIZON_AUDIT_BANYANDB:null}
+performance: ${HORIZON_PERFORMANCE:null}
+"""

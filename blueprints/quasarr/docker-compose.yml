@@ -1,0 +1,21 @@
+services:
+  quasarr:
+    image: ghcr.io/rix1337/quasarr:9.1.11
+    restart: unless-stopped
+    expose:
+      - "8080"
+    volumes:
+      - quasarr-config:/config
+    environment:
+      - TZ=${TZ}
+      - PORT=8080
+      - INTERNAL_ADDRESS=${INTERNAL_ADDRESS}
+      - EXTERNAL_ADDRESS=${EXTERNAL_ADDRESS}
+      - USER=${USER}
+      - PASS=${PASS}
+      - LOG=${LOG}
+      - AUTH=${AUTH}
+      - QUASARR_SECURE_COOKIES=${QUASARR_SECURE_COOKIES}
+
+volumes:
+  quasarr-config:

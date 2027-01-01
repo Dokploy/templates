@@ -1,0 +1,20 @@
+[variables]
+main_domain = "${domain}"
+app_key = "${password:32}"
+app_locale = "en"
+app_currency = "USD"
+app_timezone = "UTC"
+
+[config]
+env = [
+  "APP_URL=http://${main_domain}",
+  "APP_KEY=${app_key}",
+  "APP_LOCALE=${app_locale}",
+  "APP_CURRENCY=${app_currency}",
+  "APP_TIMEZONE=${app_timezone}"
+]
+
+[[config.domains]]
+serviceName = "bagisto"
+port = 80
+host = "${main_domain}"

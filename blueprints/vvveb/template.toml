@@ -1,0 +1,17 @@
+[variables]
+main_domain = "${domain}"
+mysql_root_password = "${password:32}"
+mysql_password = "${password:32}"
+
+[config]
+env = [
+  "MYSQL_ROOT_PASSWORD=${mysql_root_password}",
+  "MYSQL_PASSWORD=${mysql_password}",
+  "VVVEB_PASSWORD=${mysql_password}",
+  "DB_PASSWORD=${mysql_password}",
+]
+
+[[config.domains]]
+serviceName = "vvveb"
+port = 80
+host = "${main_domain}"

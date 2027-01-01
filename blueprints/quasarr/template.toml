@@ -1,0 +1,21 @@
+[variables]
+main_domain = "${domain}"
+quasarr_pass = "${password:32}"
+
+[config]
+env = [
+  "TZ=UTC",
+  "PORT=8080",
+  "INTERNAL_ADDRESS=http://${main_domain}",
+  "EXTERNAL_ADDRESS=http://${main_domain}",
+  "USER=admin",
+  "PASS=${quasarr_pass}",
+  "LOG=INFO",
+  "AUTH=form",
+  "QUASARR_SECURE_COOKIES=false",
+]
+
+[[config.domains]]
+serviceName = "quasarr"
+port = 8080
+host = "${main_domain}"

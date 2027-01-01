@@ -1,6 +1,6 @@
 services:
   sparkyfitness:
-    image: codewithcj/sparkyfitness:v1.12.1
+    image: codewithcj/sparkyfitness:v1.13.2
     restart: unless-stopped
     depends_on:
       - server
@@ -14,7 +14,7 @@ services:
       - "80"
 
   server:
-    image: codewithcj/sparkyfitness_server:v1.12.1
+    image: codewithcj/sparkyfitness_server:v1.13.2
     restart: unless-stopped
     depends_on:
       postgres:

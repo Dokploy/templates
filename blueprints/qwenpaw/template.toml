@@ -1,0 +1,13 @@
+[variables]
+main_domain = "${domain}"
+auth_password = "${password:32}"
+
+[config]
+env = [
+  "QWENPAW_AUTH_PASSWORD=${auth_password}",
+]
+
+[[config.domains]]
+serviceName = "qwenpaw"
+port = 8088
+host = "${main_domain}"

@@ -1,0 +1,16 @@
+[variables]
+main_domain = "${domain}"
+
+[config]
+env = [
+  "DORY_URL=http://${main_domain}",
+  "POSTGRES_PASSWORD=${hash:48}",
+  "BETTER_AUTH_SECRET=${hash:64}",
+  "DS_SECRET_KEY=${base64:32}"
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "dory"
+port = 3000
+host = "${main_domain}"

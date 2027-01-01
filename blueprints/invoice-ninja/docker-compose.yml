@@ -1,6 +1,6 @@
 services:
   app:
-    image: invoiceninja/invoiceninja-debian:5.13.56
+    image: invoiceninja/invoiceninja-debian:5.14.1
     restart: unless-stopped
     depends_on:
       - mysql

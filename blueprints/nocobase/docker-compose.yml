@@ -1,6 +1,6 @@
 services:
   nocobase:
-    image: nocobase/nocobase:2.2.53
+    image: nocobase/nocobase:2.2.64
     restart: unless-stopped
     expose:
       - "13000"

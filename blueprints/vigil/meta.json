@@ -1,0 +1,18 @@
+{
+  "id": "vigil",
+  "name": "Vigil",
+  "version": "1.29.1",
+  "description": "Vigil is a microservices status page: it polls or receives pushes from your services and publishes a public health page with announcements through its manager API.",
+  "logo": "vigil.svg",
+  "links": {
+    "github": "https://github.com/valeriansaliou/vigil",
+    "website": "https://valeriansaliou.github.io/vigil",
+    "docs": "https://github.com/valeriansaliou/vigil#readme"
+  },
+  "tags": [
+    "status-page",
+    "monitoring",
+    "uptime",
+    "health"
+  ]
+}

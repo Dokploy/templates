@@ -1,0 +1,11 @@
+[variables]
+# Connect with the app to <server IP>:7443, then menu (three dots) -> "Become owner..." and
+# enter OWNER_TOKEN from the Environment tab. It works once.
+owner_token = "${password:32}"
+server_name = "TeamSay"
+
+[config]
+env = [
+    "SERVER_NAME=${server_name}",
+    "OWNER_TOKEN=${owner_token}",
+]

@@ -1,0 +1,13 @@
+[variables]
+main_domain = "${domain}"
+
+[config]
+env = [
+  "GOKAPI_PORT=53842"
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "gokapi"
+port = 53842
+host = "${main_domain}"

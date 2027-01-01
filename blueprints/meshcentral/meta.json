@@ -1,0 +1,17 @@
+{
+  "id": "meshcentral",
+  "name": "MeshCentral",
+  "version": "1.3.2",
+  "description": "Self-hosted remote computer management server with remote desktop, terminal and file transfer in the browser.",
+  "links": {
+    "github": "https://github.com/Ylianst/MeshCentral",
+    "website": "https://meshcentral.com",
+    "docs": "https://ylianst.github.io/MeshCentral/"
+  },
+  "logo": "meshcentral.png",
+  "tags": [
+    "remote-access",
+    "remote-desktop",
+    "device-management"
+  ]
+}

@@ -1,6 +1,6 @@
 services:
   jean:
-    image: ghcr.io/coollabsio/jean-server:v1.0.20
+    image: ghcr.io/coollabsio/jean-server:v1.1.6
     environment:
       - JEAN_TOKEN=${JEAN_TOKEN}
       - JEAN_HEADLESS=1

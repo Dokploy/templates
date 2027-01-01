@@ -1,0 +1,17 @@
+{
+  "id": "humhub",
+  "name": "HumHub",
+  "version": "1.19",
+  "description": "Open-source social network / intranet platform with MariaDB (official image).",
+  "links": {
+    "github": "https://github.com/humhub/humhub",
+    "website": "https://www.humhub.org",
+    "docs": "https://docs.humhub.org"
+  },
+  "logo": "humhub.svg",
+  "tags": [
+    "social",
+    "intranet",
+    "community"
+  ]
+}

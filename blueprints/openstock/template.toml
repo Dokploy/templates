@@ -1,0 +1,63 @@
+[variables]
+main_domain = "${domain}"
+mongo_root_password = "${password:32}"
+auth_secret = "${hash:32}"
+better_auth_url = "http://openstock.localhost"
+finnhub_api_key = ""
+adanos_api_base_url = ""
+alphai_api_key = ""
+adanos_api_key = ""
+inngest_signing_key = ""
+inngest_event_key = ""
+ai_provider = ""
+gemini_api_key = ""
+gemini_model = ""
+minimax_api_key = ""
+minimax_model = ""
+minimax_base_url = ""
+siray_api_key = ""
+nodemailer_email = ""
+nodemailer_password = ""
+kit_api_key = ""
+kit_api_secret = ""
+kit_welcome_form_id = ""
+google_client_id = ""
+google_client_secret = ""
+github_client_id = ""
+github_client_secret = ""
+
+[config]
+env = [
+  "MONGO_ROOT_PASSWORD=${mongo_root_password}",
+  "MONGODB_URI=mongodb://root:${mongo_root_password}@mongodb:27017/openstock?authSource=admin",
+  "BETTER_AUTH_SECRET=${auth_secret}",
+  "BETTER_AUTH_URL=${better_auth_url}",
+  "FINNHUB_API_KEY=${finnhub_api_key}",
+  "ADANOS_API_KEY=${adanos_api_key}",
+  "ADANOS_API_BASE_URL=${adanos_api_base_url}",
+  "ALPHAI_API_KEY=${alphai_api_key}",
+  "INNGEST_SIGNING_KEY=${inngest_signing_key}",
+  "INNGEST_EVENT_KEY=${inngest_event_key}",
+  "AI_PROVIDER=${ai_provider}",
+  "GEMINI_API_KEY=${gemini_api_key}",
+  "GEMINI_MODEL=${gemini_model}",
+  "MINIMAX_API_KEY=${minimax_api_key}",
+  "MINIMAX_MODEL=${minimax_model}",
+  "MINIMAX_BASE_URL=${minimax_base_url}",
+  "SIRAY_API_KEY=${siray_api_key}",
+  "NODEMAILER_EMAIL=${nodemailer_email}",
+  "NODEMAILER_PASSWORD=${nodemailer_password}",
+  "KIT_API_KEY=${kit_api_key}",
+  "KIT_API_SECRET=${kit_api_secret}",
+  "KIT_WELCOME_FORM_ID=${kit_welcome_form_id}",
+  "GOOGLE_CLIENT_ID=${google_client_id}",
+  "GOOGLE_CLIENT_SECRET=${google_client_secret}",
+  "GITHUB_CLIENT_ID=${github_client_id}",
+  "GITHUB_CLIENT_SECRET=${github_client_secret}"
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "openstock"
+port = 3000
+host = "${main_domain}"

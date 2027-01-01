@@ -1,0 +1,64 @@
+[variables]
+main_domain = "${domain}"
+otlp_domain = "${domain}"
+postgres_password = "${password:48}"
+clickhouse_ingest_password = "${password:48}"
+clickhouse_web_password = "${password:48}"
+auth_secret = "${password:64}"
+
+[config]
+[[config.domains]]
+serviceName = "obstack"
+port = 3000
+host = "${main_domain}"
+
+[[config.domains]]
+serviceName = "ingest"
+port = 4318
+host = "${otlp_domain}"
+
+[config.env]
+# Change both to https:// once HTTPS is on for the domains. Sign-in works at the first one only.
+OBSTACK_URL = "http://${main_domain}"
+OBSTACK_OTLP_URL = "http://${otlp_domain}"
+POSTGRES_PASSWORD = "${postgres_password}"
+CLICKHOUSE_INGEST_PASSWORD = "${clickhouse_ingest_password}"
+CLICKHOUSE_WEB_PASSWORD = "${clickhouse_web_password}"
+BETTER_AUTH_SECRET = "${auth_secret}"
+# Days of telemetry to keep, 1 to 90.
+OBSTACK_RETENTION_DAYS = "30"
+# Optional: your own Anthropic key turns on the AI features.
+ANTHROPIC_API_KEY = ""
+# The ids of the only workspaces that may use that key. Empty means all of them.
+OBSTACK_AI_WORKSPACES = ""
+
+[[config.mounts]]
+filePath = "/clickhouse/zz-obstack.xml"
+content = """
+<clickhouse>
+  <logger>
+    <level>information</level>
+    <console>1</console>
+    <log remove="remove"/>
+    <errorlog remove="remove"/>
+  </logger>
+  <!-- The cache defaults, 5 GB and up, assume a much larger machine. -->
+  <max_server_memory_usage_to_ram_ratio>0.8</max_server_memory_usage_to_ram_ratio>
+  <mark_cache_size>268435456</mark_cache_size>
+  <index_mark_cache_size>67108864</index_mark_cache_size>
+  <uncompressed_cache_size>0</uncompressed_cache_size>
+  <max_concurrent_queries>50</max_concurrent_queries>
+  <!-- Tables about ClickHouse itself that never expire and that nothing reads. -->
+  <asynchronous_insert_log remove="remove"/>
+  <background_schedule_pool_log remove="remove"/>
+  <error_log remove="remove"/>
+  <opentelemetry_span_log remove="remove"/>
+  <processors_profile_log remove="remove"/>
+  <query_metric_log remove="remove"/>
+  <query_views_log remove="remove"/>
+  <send_crash_reports>
+    <enabled>false</enabled>
+    <send_logical_errors>false</send_logical_errors>
+  </send_crash_reports>
+</clickhouse>
+"""

@@ -1,7 +1,7 @@
 {
   "id": "relaticle",
   "name": "Relaticle",
-  "version": "3.12.0",
+  "version": "3.25.0",
   "description": "Open-source CRM your AI agents can read and update: companies, people, opportunities, tasks and notes. REST API, self-hosted or cloud.",
   "logo": "relaticle.svg",
   "links": {

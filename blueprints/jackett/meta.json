@@ -1,0 +1,19 @@
+{
+  "id": "jackett",
+  "name": "Jackett",
+  "version": "0.25.360",
+  "description": "Jackett works as a proxy server between media-automation apps like Sonarr and Radarr and torrent tracker sites, translating queries into tracker-specific requests and returning Torznab results.",
+  "logo": "jackett.svg",
+  "links": {
+    "github": "https://github.com/Jackett/Jackett",
+    "website": "",
+    "docs": "https://docs.linuxserver.io/images/docker-jackett/"
+  },
+  "tags": [
+    "indexer",
+    "torznab",
+    "sonarr",
+    "radarr",
+    "media"
+  ]
+}

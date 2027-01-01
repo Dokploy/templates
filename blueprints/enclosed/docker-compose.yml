@@ -1,0 +1,18 @@
+services:
+  enclosed:
+    image: corentinth/enclosed:1.16.1
+    restart: unless-stopped
+    expose:
+      - 8787
+    environment:
+      PORT: 8787
+      # Optional auth: set PUBLIC_IS_AUTHENTICATION_REQUIRED=true, add
+      # AUTHENTICATION_USERS=email:bcryptHash (see README) and keep the
+      # generated JWT secret. Open by default - see warning in README.
+      PUBLIC_IS_AUTHENTICATION_REQUIRED: ${PUBLIC_IS_AUTHENTICATION_REQUIRED:-false}
+      AUTHENTICATION_USERS: ${AUTHENTICATION_USERS:-}
+      AUTHENTICATION_JWT_SECRET: ${AUTHENTICATION_JWT_SECRET}
+    volumes:
+      - enclosed-data:/app/.data
+volumes:
+  enclosed-data:

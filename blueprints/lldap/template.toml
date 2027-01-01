@@ -6,7 +6,7 @@ key_seed = "${password:32}"
 
 [config]
 env = [
-  "LLDAP_JWT_SECRET=<redacted>",
+  "LLDAP_JWT_SECRET=${jwt_secret}",
   "LLDAP_KEY_SEED=${key_seed}",
   "LLDAP_LDAP_BASE_DN=dc=example,dc=com",
   "LLDAP_LDAP_USER_DN=admin",

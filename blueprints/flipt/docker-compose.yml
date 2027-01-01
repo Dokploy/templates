@@ -1,6 +1,6 @@
 services:
   flipt:
-    image: ghcr.io/flipt-io/flipt:v2.14.2
+    image: ghcr.io/flipt-io/flipt:v2.14.3
     restart: unless-stopped
     volumes:
       # Flag state (a local Git-backed store), configuration and data.

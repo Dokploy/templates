@@ -1,6 +1,6 @@
 services:
   ejabberd:
-    image: ghcr.io/processone/ejabberd:26.09
+    image: ghcr.io/processone/ejabberd:26.12
     restart: unless-stopped
     expose:
       - "1880"

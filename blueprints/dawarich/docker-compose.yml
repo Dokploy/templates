@@ -1,0 +1,120 @@
+services:
+  dawarich:
+    image: freikin/dawarich:1.26.1
+    restart: unless-stopped
+    command: ["bin/rails", "server", "-p", "3000", "-b", "::"]
+    depends_on:
+      dawarich-db:
+        condition: service_healthy
+      dawarich-redis:
+        condition: service_healthy
+      dawarich-init:
+        condition: service_completed_successfully
+    environment: &dawarich-env
+      RAILS_ENV: production
+      REDIS_URL: redis://dawarich-redis:6379
+      DATABASE_HOST: dawarich-db
+      DATABASE_PORT: "5432"
+      DATABASE_USERNAME: dawarich
+      DATABASE_PASSWORD: ${db_password}
+      DATABASE_NAME: dawarich
+      SECRET_KEY_BASE: ${secret_key_base}
+      APPLICATION_HOSTS: ${main_domain}
+      APPLICATION_PROTOCOL: https
+      RAILS_ASSUME_SSL: "true"
+      TIME_ZONE: Africa/Cairo
+      STORE_GEODATA: "true"
+    volumes: &dawarich-volumes
+      - dawarich-storage:/var/app/storage
+      - dawarich-public:/var/app/public
+      - dawarich-watched:/var/app/tmp/imports/watched
+    expose:
+      - "3000"
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/3000' || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 90s
+  dawarich-init:
+    image: freikin/dawarich:1.26.1
+    restart: "on-failure"
+    command: ["bin/rails", "db:prepare"]
+    depends_on:
+      dawarich-db:
+        condition: service_healthy
+      dawarich-redis:
+        condition: service_healthy
+    environment: *dawarich-env
+    volumes: *dawarich-volumes
+  dawarich-sidekiq:
+    image: freikin/dawarich:1.26.1
+    restart: unless-stopped
+    command: ["bundle", "exec", "sidekiq"]
+    depends_on:
+      dawarich-db:
+        condition: service_healthy
+      dawarich-redis:
+        condition: service_healthy
+      dawarich-init:
+        condition: service_completed_successfully
+    environment: *dawarich-env
+    volumes: *dawarich-volumes
+  dawarich-db:
+    image: postgis/postgis:17-3.5-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: dawarich
+      POSTGRES_USER: dawarich
+      POSTGRES_PASSWORD: ${db_password}
+    volumes:
+      - dawarich-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dawarich -d dawarich"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+  dawarich-redis:
+    image: redis:8-alpine
+    restart: unless-stopped
+    volumes:
+      - dawarich-redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+  dawarich-proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - dawarich
+    expose:
+      - "8080"
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        cat > /etc/caddy/Caddyfile <<'EOF'
+        :8080 {
+            reverse_proxy dawarich:3000 {
+                header_up X-Forwarded-Proto https
+                header_up X-Forwarded-Host {host}
+                header_up X-Forwarded-Port 443
+            }
+        }
+        EOF
+        exec caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:2019/config/"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+volumes:
+  dawarich-storage:
+  dawarich-public:
+  dawarich-watched:
+  dawarich-db-data:
+  dawarich-redis-data:

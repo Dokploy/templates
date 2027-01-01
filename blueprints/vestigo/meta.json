@@ -1,0 +1,13 @@
+{
+  "id": "vestigo",
+  "name": "Vestigo",
+  "version": "1.3.0",
+  "description": "Vestigo is a self-hosted game tracker. It keeps playtime, sessions and achievements from Steam, Xbox, PlayStation, Nintendo and more in one place.",
+  "logo": "vestigo.svg",
+  "links": {
+    "github": "https://github.com/cmgfender/playtracker",
+    "website": "https://github.com/cmgfender/playtracker",
+    "docs": "https://github.com/cmgfender/playtracker#readme"
+  },
+  "tags": ["gaming", "tracker", "self-hosted"]
+}

@@ -7,7 +7,7 @@ services:
       - jotty-config:/config
       - jotty-cache:/cache
   jotty:
-    image: ghcr.io/fccview/jotty:1.31.0
+    image: ghcr.io/fccview/jotty:1.32.0
     restart: unless-stopped
     user: "1000:1000"
     expose:

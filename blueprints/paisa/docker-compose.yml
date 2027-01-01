@@ -1,6 +1,6 @@
 services:
   paisa:
-    image: ananthakumaran/paisa:v0.8.1
+    image: ananthakumaran/paisa:v0.8.2
     restart: unless-stopped
     expose:
       - "7500"

@@ -1,13 +1,3 @@
-[variables]
-main_domain = "${domain}"
-public_host = "${main_domain}"
-
-[config]
-[[config.domains]]
-serviceName = "bdr"
-port = 8080
-host = "${main_domain}"
-
 [config.env]
 # Generated once when the template is imported. BDR_SECRET_KEY (32 bytes in
 # base64), BDR_KOPIA_PASSWORD and BDR_KOPIA_CONTROL_PASSWORD are bound to the
@@ -16,14 +6,21 @@ BDR_ADMIN_TOKEN = "${hash:32}"
 BDR_SECRET_KEY = "${base64:32}"
 BDR_KOPIA_PASSWORD = "${hash:32}"
 BDR_KOPIA_CONTROL_PASSWORD = "${hash:32}"
-# Base URL of the panel and API, as opened in the browser. Enable HTTPS on the
-# domain in Dokploy to keep the default: the admin token and the one-time
-# enrollment tokens travel in these requests.
-BDR_PUBLIC_URL = "https://${main_domain}"
-# Hostname the agents use to reach this server: the mTLS listener (the names
-# of its certificate) and the repository server. Change it if the agents do
-# not reach the server by the domain above.
-BDR_PUBLIC_HOST = "${public_host}"
-# Host ports published for the agents: mTLS listener and repository server.
+# LAN IP or internal hostname of the Dokploy server used by both your browser
+# and the agents (e.g. 192.168.1.50 or bdr.lan). Used for the panel URL (when
+# BDR_PUBLIC_URL is empty), the mTLS listener certificate, the agent URL and
+# the Kopia Repository Server URL. Set this to your server's LAN IP before
+# enrolling agents.
+BDR_PUBLIC_HOST = "127.0.0.1"
+# Optional override for the panel/API base URL. Leave empty for LAN access: it
+# defaults automatically to http://${BDR_PUBLIC_HOST}:${BDR_PORT}. Set to
+# https://bdr.example.com only if you manually add an HTTPS domain in Dokploy.
+BDR_PUBLIC_URL = ""
+# Host ports published for LAN access: web panel/API, mTLS agent listener,
+# and Kopia Repository Server.
+BDR_PORT = "8080"
 BDR_AGENT_PORT = "8443"
 BDR_KOPIA_PORT = "51515"
+# Trust X-Forwarded-For headers from a reverse proxy. Keep false for direct
+# LAN access; set to true only if you expose the panel behind Dokploy/Traefik.
+BDR_TRUST_PROXY = "false"

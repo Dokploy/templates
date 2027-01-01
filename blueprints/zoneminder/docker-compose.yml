@@ -1,0 +1,88 @@
+services:
+  zoneminder:
+    image: ghcr.io/zoneminder/zoneminder:1.38.6
+    restart: unless-stopped
+    expose:
+      - 80
+    depends_on:
+      db:
+        condition: service_healthy
+    stop_grace_period: 60s
+    environment:
+      TZ: UTC
+      ZM_DB_HOST: db
+      ZM_DB_NAME: zm
+      ZM_DB_USER: zmuser
+      ZM_DB_PASS: ${ZM_DB_PASS}
+      PUID: ""
+      PGID: ""
+      ZM_PUBLIC_URL: ${ZM_PUBLIC_URL}
+      GO2RTC_API_ALLOW: ""
+      SMTP_HOST: ""
+      SMTP_PORT: ""
+      SMTP_TLS: ""
+      SMTP_USER: ""
+      SMTP_PASS: ""
+      SMTP_FROM: ""
+      ZMES_USE_HOOKS: "no"
+      ZMES_ML_GATEWAY: http://pyzm-serve:5000
+    volumes:
+      - events:/var/cache/zoneminder
+      - logs:/var/log/zm
+      - config:/config
+    tmpfs:
+      - /dev/shm:size=1g
+      - /run:exec,mode=0755
+      - /tmp
+
+  db:
+    image: mariadb:11.8
+    restart: unless-stopped
+    command:
+      - --transaction-isolation=READ-COMMITTED
+      - --skip-log-bin
+      - --innodb-buffer-pool-size=256M
+    environment:
+      TZ: UTC
+      MARIADB_DATABASE: zm
+      MARIADB_USER: zmuser
+      MARIADB_PASSWORD: ${ZM_DB_PASS}
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD}
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  proxy:
+    image: caddy:2.11.9-alpine
+    restart: unless-stopped
+    depends_on:
+      - zoneminder
+    expose:
+      - "8080"
+    environment:
+      PROXY_USERNAME: ${proxy_username}
+      PROXY_PASSWORD: ${proxy_password}
+    # The app has no login of its own: Caddy puts HTTP basic auth in front of it.
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        HASH=$$(caddy hash-password --plaintext "$$PROXY_PASSWORD")
+        cat > /etc/caddy/Caddyfile <<EOF
+        :8080 {
+            basic_auth {
+                $$PROXY_USERNAME $$HASH
+            }
+            reverse_proxy zoneminder:80
+        }
+        EOF
+        exec caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
+volumes:
+  events:
+  logs:
+  config:
+  db-data:

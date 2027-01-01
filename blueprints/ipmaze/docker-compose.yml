@@ -1,0 +1,28 @@
+services:
+  ipmaze:
+    image: ghcr.io/amaze-labs/ipmaze:3.23.0
+    restart: unless-stopped
+    security_opt:
+      - "no-new-privileges:true"
+    cap_drop:
+      - ALL
+    environment:
+      - SECRET_KEY=${SECRET_KEY}
+      - AUTH_MODE=${AUTH_MODE}
+      - FORWARDED_ALLOW_IPS=${FORWARDED_ALLOW_IPS}
+      - COOKIE_SECURE=${COOKIE_SECURE}
+      - REGISTRATION_ENABLED=${REGISTRATION_ENABLED}
+      - PUBLIC_BASE_URL=${PUBLIC_BASE_URL}
+    expose:
+      - "8000"
+    volumes:
+      - ipmaze-data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  ipmaze-data:

@@ -3,6 +3,7 @@ main_domain = "${domain}"
 db_name = "wordpress"
 db_user = "wordpress"
 db_password = "${password:32}"
+db_root_password = "${password:32}"
 
 [config]
 env = [
@@ -10,6 +11,7 @@ env = [
   "DB_NAME=${db_name}",
   "DB_USER=${db_user}",
   "DB_PASSWORD=${db_password}",
+  "DB_ROOT_PASSWORD=${db_root_password}",
   "WP_DOMAIN=${main_domain}"
 ]
 

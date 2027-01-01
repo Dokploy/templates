@@ -1,0 +1,19 @@
+{
+  "id": "quasarr",
+  "name": "Quasarr",
+  "version": "9.1.11",
+  "description": "Quasarr emulates a Newznab indexer and a SABnzbd download client so Radarr, Sonarr, and related apps can route releases to JDownloader, Haul, or pyLoad, including CAPTCHA-protected links.",
+  "logo": "quasarr.png",
+  "links": {
+    "github": "https://github.com/rix1337/Quasarr",
+    "website": "https://github.com/rix1337/Quasarr",
+    "docs": "https://github.com/rix1337/Quasarr#readme"
+  },
+  "tags": [
+    "newznab",
+    "usenet",
+    "radarr",
+    "sonarr",
+    "downloads"
+  ]
+}

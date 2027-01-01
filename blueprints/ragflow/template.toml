@@ -1,0 +1,22 @@
+[variables]
+main_domain = "${domain}"
+mysql_password = "${password:32}"
+minio_password = "${password:32}"
+redis_password = "${password:32}"
+admin_default_password = "${password:32}"
+connector_key = "${base64:32}"
+
+[config]
+env = [
+  "MINIO_USER=rag_flow",
+  "MYSQL_PASSWORD=${mysql_password}",
+  "MINIO_PASSWORD=${minio_password}",
+  "REDIS_PASSWORD=${redis_password}",
+  "ADMIN_DEFAULT_PASSWORD=${admin_default_password}",
+  "RAGFLOW_CONNECTOR_KEY=${connector_key}",
+]
+
+[[config.domains]]
+serviceName = "ragflow"
+port = 80
+host = "${main_domain}"

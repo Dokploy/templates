@@ -1,0 +1,14 @@
+[variables]
+main_domain = "${domain}"
+
+[config]
+env = [
+  "DOPBASE_PUBLIC_URL=http://${main_domain}",
+  "DOPBASE_TRUSTED_PROXIES=10.0.0.0/8,172.16.0.0/12,192.168.0.0/16",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "dopbase"
+port = 8840
+host = "${main_domain}"

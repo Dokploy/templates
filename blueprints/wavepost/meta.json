@@ -1,0 +1,19 @@
+{
+  "id": "wavepost",
+  "name": "WavePost",
+  "version": "1.3.1",
+  "description": "WavePost is a self-hosted WhatsApp gateway with a REST API, webhooks, live events, an MCP server and a dashboard. It runs as one container without a separate database.",
+  "logo": "wavepost.svg",
+  "links": {
+    "github": "https://github.com/blackshrub/wavepost",
+    "website": "https://wavepost.dev",
+    "docs": "https://wavepost.dev/docs"
+  },
+  "tags": [
+    "whatsapp",
+    "api",
+    "gateway",
+    "messaging",
+    "mcp"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "id": "notediscovery",
+  "name": "NoteDiscovery",
+  "version": "0.37.0",
+  "description": "NoteDiscovery is a lightweight self-hosted knowledge base: Markdown notes stored as plain files, with folders, full-text search, tags, backlinks, a graph view, templates and themes.",
+  "logo": "notediscovery.svg",
+  "links": {
+    "github": "https://github.com/gamosoft/NoteDiscovery",
+    "website": "https://notediscovery.com",
+    "docs": "https://github.com/gamosoft/NoteDiscovery#readme"
+  },
+  "tags": [
+    "notes",
+    "markdown",
+    "knowledge-base",
+    "wiki",
+    "search"
+  ]
+}

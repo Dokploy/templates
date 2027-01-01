@@ -1,0 +1,36 @@
+services:
+  vane:
+    image: itzcrazykns1337/vane:v1.12.2
+    command: ["sh", "-c", "unset HOSTNAME; exec /home/vane/entrypoint.sh"]
+    restart: unless-stopped
+    expose:
+      - 3000
+    volumes:
+      - vane_data:/home/vane/data
+
+  proxy:
+    image: caddy:2.11.9-alpine
+    restart: unless-stopped
+    depends_on:
+      - vane
+    expose:
+      - "8080"
+    environment:
+      PROXY_USERNAME: ${proxy_username}
+      PROXY_PASSWORD: ${proxy_password}
+    # The app has no login of its own: Caddy puts HTTP basic auth in front of it.
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        HASH=$$(caddy hash-password --plaintext "$$PROXY_PASSWORD")
+        cat > /etc/caddy/Caddyfile <<EOF
+        :8080 {
+            basic_auth {
+                $$PROXY_USERNAME $$HASH
+            }
+            reverse_proxy vane:3000
+        }
+        EOF
+        exec caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
+volumes:
+  vane_data:

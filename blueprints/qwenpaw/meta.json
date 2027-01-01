@@ -1,0 +1,19 @@
+{
+  "id": "qwenpaw",
+  "name": "QwenPaw",
+  "version": "2.3.1.post1",
+  "description": "Personal AI assistant with a browser Console, three-layer memory, skills and plugins, local model runtime, and multi-channel messaging.",
+  "logo": "qwenpaw-icon.png",
+  "links": {
+    "github": "https://github.com/agentscope-ai/QwenPaw",
+    "website": "http://qwenpaw.agentscope.io",
+    "docs": "https://qwenpaw.agentscope.io/docs/quickstart"
+  },
+  "tags": [
+    "ai",
+    "agent",
+    "assistant",
+    "chat",
+    "llm"
+  ]
+}

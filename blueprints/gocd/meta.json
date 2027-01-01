@@ -1,0 +1,18 @@
+{
+  "id": "gocd",
+  "name": "GoCD",
+  "version": "26.2.0",
+  "description": "Continuous delivery server for automating build, test, and release pipelines with a browser dashboard.",
+  "logo": "gocd_logo.svg",
+  "links": {
+    "github": "https://github.com/gocd/gocd",
+    "website": "https://www.gocd.org",
+    "docs": "https://docs.gocd.org/current/"
+  },
+  "tags": [
+    "ci",
+    "cd",
+    "pipelines",
+    "continuous-delivery"
+  ]
+}

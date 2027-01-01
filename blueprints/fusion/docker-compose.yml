@@ -1,0 +1,13 @@
+services:
+  fusion:
+    image: ghcr.io/0x2e/fusion:1.3.2
+    restart: unless-stopped
+    expose:
+      - 8080
+    environment:
+      FUSION_PASSWORD: ${FUSION_PASSWORD}
+      FUSION_DB_PATH: /data/fusion.db
+    volumes:
+      - fusion-data:/data
+volumes:
+  fusion-data:

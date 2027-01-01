@@ -1,0 +1,70 @@
+[variables]
+main_domain = "${domain}"
+secret_key = "${base64:32}"
+db_password = "${password:24}"
+admin_password = "${password:24}"
+
+[config]
+env = [
+  "INVENTREE_SITE_URL=http://${main_domain}",
+  "INVENTREE_ALLOWED_HOSTS=localhost,127.0.0.1,.localhost,${main_domain}",
+  "INVENTREE_TRUSTED_ORIGINS=http://${main_domain},http://*.localhost",
+  "INVENTREE_SECRET_KEY=${secret_key}",
+  "INVENTREE_DB_NAME=inventree",
+  "INVENTREE_DB_USER=pguser",
+  "INVENTREE_DB_PASSWORD=${db_password}",
+  "INVENTREE_ADMIN_USER=admin",
+  "INVENTREE_ADMIN_EMAIL=admin@example.com",
+  "INVENTREE_ADMIN_PASSWORD=${admin_password}",
+]
+
+[[config.mounts]]
+filePath = "Caddyfile"
+content = """
+:9090 {
+	handle /api/system/health/* {
+		reverse_proxy http://inventree-server:8000
+	}
+
+	handle {
+		respond 404
+	}
+}
+
+:80 {
+	encode gzip
+
+	request_body {
+		max_size 100MB
+	}
+
+	@sensitive path /.env /.env.* /.git /.git/* */.env */.env.* */.git */.git/* /private.key /private.pem /secret.key /signing.key */private.key */private.pem */secret.key */signing.key
+	handle @sensitive {
+		respond 404
+	}
+
+	handle_path /static/* {
+		root * /var/www/static/static
+		file_server
+	}
+
+	handle_path /media/* {
+		root * /var/www/media/media
+		file_server
+		header Content-Disposition attachment
+
+		forward_auth http://inventree-server:8000 {
+			uri /auth/
+		}
+	}
+
+	handle {
+		reverse_proxy http://inventree-server:8000
+	}
+}
+"""
+
+[[config.domains]]
+serviceName = "inventree"
+port = 80
+host = "${main_domain}"

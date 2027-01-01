@@ -1,0 +1,19 @@
+{
+  "id": "overleaf",
+  "name": "Overleaf",
+  "version": "6.4.2",
+  "description": "Open-source, real-time collaborative LaTeX editor (Community Edition) with MongoDB and Redis.",
+  "logo": "overleaf.svg",
+  "links": {
+    "github": "https://github.com/overleaf/overleaf",
+    "website": "https://www.overleaf.com",
+    "docs": "https://github.com/overleaf/overleaf/wiki"
+  },
+  "tags": [
+    "latex",
+    "editor",
+    "collaboration",
+    "documents",
+    "writing"
+  ]
+}

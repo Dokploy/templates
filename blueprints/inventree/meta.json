@@ -1,0 +1,19 @@
+{
+  "id": "inventree",
+  "name": "InvenTree",
+  "version": "1.8.1",
+  "description": "Open-source inventory management system with part tracking, stock control, bills of materials, and purchasing workflows.",
+  "logo": "inventree.png",
+  "links": {
+    "github": "https://github.com/inventree/InvenTree",
+    "website": "https://inventree.org/",
+    "docs": "https://github.com/inventree/InvenTree/tree/master/docs"
+  },
+  "tags": [
+    "inventory",
+    "erp",
+    "warehouse",
+    "parts",
+    "bom"
+  ]
+}

@@ -1,0 +1,145 @@
+services:
+  inventree-db:
+    image: postgres:17
+    restart: unless-stopped
+    expose:
+      - "5432"
+    environment:
+      PGDATA: /var/lib/postgresql/data/pgdb
+      POSTGRES_USER: ${INVENTREE_DB_USER}
+      POSTGRES_PASSWORD: ${INVENTREE_DB_PASSWORD}
+      POSTGRES_DB: ${INVENTREE_DB_NAME}
+    volumes:
+      - inventree-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "pguser", "-d", "inventree"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  inventree-cache:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    expose:
+      - "6379"
+    volumes:
+      - inventree-cache-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  inventree-server:
+    image: inventree/inventree:1.8.1
+    restart: unless-stopped
+    command:
+      - sh
+      - -c
+      - "INVENTREE_AUTO_UPDATE=False invoke static && exec gunicorn -c ./gunicorn.conf.py InvenTree.wsgi -b 0.0.0.0:8000 --chdir /home/inventree/src/backend/InvenTree"
+    expose:
+      - "8000"
+    depends_on:
+      inventree-db:
+        condition: service_healthy
+      inventree-cache:
+        condition: service_healthy
+    environment:
+      INVENTREE_SITE_URL: ${INVENTREE_SITE_URL}
+      INVENTREE_ALLOWED_HOSTS: ${INVENTREE_ALLOWED_HOSTS}
+      INVENTREE_TRUSTED_ORIGINS: ${INVENTREE_TRUSTED_ORIGINS}
+      INVENTREE_SECRET_KEY: ${INVENTREE_SECRET_KEY}
+      INVENTREE_WEB_PORT: "8000"
+      INVENTREE_SERVER: http://inventree-server:8000
+      INVENTREE_LOG_LEVEL: WARNING
+      INVENTREE_PLUGINS_ENABLED: "True"
+      INVENTREE_AUTO_UPDATE: "True"
+      INVENTREE_ADMIN_USER: ${INVENTREE_ADMIN_USER}
+      INVENTREE_ADMIN_PASSWORD: ${INVENTREE_ADMIN_PASSWORD}
+      INVENTREE_ADMIN_EMAIL: ${INVENTREE_ADMIN_EMAIL}
+      INVENTREE_DB_ENGINE: postgresql
+      INVENTREE_DB_NAME: ${INVENTREE_DB_NAME}
+      INVENTREE_DB_HOST: inventree-db
+      INVENTREE_DB_PORT: "5432"
+      INVENTREE_DB_USER: ${INVENTREE_DB_USER}
+      INVENTREE_DB_PASSWORD: ${INVENTREE_DB_PASSWORD}
+      INVENTREE_CACHE_ENABLED: "True"
+      INVENTREE_CACHE_HOST: inventree-cache
+      INVENTREE_CACHE_PORT: "6379"
+      INVENTREE_GUNICORN_TIMEOUT: "90"
+    volumes:
+      - inventree-data:/home/inventree/data
+    healthcheck:
+      test: ["CMD", "invoke", "server-health", "--address", "http://localhost:8000"]
+      interval: 20s
+      timeout: 5s
+      retries: 15
+      start_period: 240s
+
+  inventree-worker:
+    image: inventree/inventree:1.8.1
+    restart: unless-stopped
+    command: ["invoke", "worker"]
+    depends_on:
+      inventree-server:
+        condition: service_healthy
+    environment:
+      INVENTREE_SITE_URL: ${INVENTREE_SITE_URL}
+      INVENTREE_ALLOWED_HOSTS: ${INVENTREE_ALLOWED_HOSTS}
+      INVENTREE_TRUSTED_ORIGINS: ${INVENTREE_TRUSTED_ORIGINS}
+      INVENTREE_SECRET_KEY: ${INVENTREE_SECRET_KEY}
+      INVENTREE_LOG_LEVEL: WARNING
+      INVENTREE_PLUGINS_ENABLED: "True"
+      INVENTREE_AUTO_UPDATE: "True"
+      INVENTREE_DB_ENGINE: postgresql
+      INVENTREE_DB_NAME: ${INVENTREE_DB_NAME}
+      INVENTREE_DB_HOST: inventree-db
+      INVENTREE_DB_PORT: "5432"
+      INVENTREE_DB_USER: ${INVENTREE_DB_USER}
+      INVENTREE_DB_PASSWORD: ${INVENTREE_DB_PASSWORD}
+      INVENTREE_CACHE_ENABLED: "True"
+      INVENTREE_CACHE_HOST: inventree-cache
+      INVENTREE_CACHE_PORT: "6379"
+    volumes:
+      - inventree-data:/home/inventree/data
+    healthcheck:
+      test: ["CMD", "invoke", "worker-health"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 180s
+
+  inventree:
+    image: caddy:2.11.9-alpine
+    restart: unless-stopped
+    expose:
+      - "80"
+    depends_on:
+      inventree-server:
+        condition: service_healthy
+      inventree-worker:
+        condition: service_healthy
+    volumes:
+      - ../files/Caddyfile:/etc/caddy/Caddyfile:ro
+      - inventree-data:/var/www/static
+      - inventree-data:/var/www/media
+      - inventree-proxy-logs:/var/log
+      - caddy-data:/data
+      - caddy-config:/config
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://127.0.0.1:9090/api/system/health/"]
+      interval: 20s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+volumes:
+  inventree-db-data:
+  inventree-cache-data:
+  inventree-data:
+  inventree-proxy-logs:
+  caddy-data:
+  caddy-config:

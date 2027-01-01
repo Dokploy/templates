@@ -1,0 +1,79 @@
+services:
+  mediary-scout:
+    image: ghcr.io/fancydirty/mediary-scout:v2027.01.01
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    expose:
+      - 3301
+    environment:
+      # Only the authenticated proxy listener should be reachable from Traefik.
+      HOSTNAME: 127.0.0.1
+      MEDIA_TRACK_PROXY_ORIGIN: ${MEDIA_TRACK_PROXY_ORIGIN:?Set the public HTTPS origin}
+      MEDIA_TRACK_PROXY_BIND: 0.0.0.0
+      MEDIA_TRACK_PROXY_PORT: "3301"
+      MEDIA_TRACK_POSTGRES_URL: postgres://mediary:${POSTGRES_PASSWORD:?Missing database password}@postgres:5432/mediary
+      MEDIA_TRACK_WORKER_SECRET: ${MEDIA_TRACK_WORKER_SECRET:?Missing worker secret}
+      MEDIA_TRACK_SEARCH_PROVIDER: tmdb
+      MEDIA_TRACK_WORKFLOW_ADAPTER: connector
+      MEDIA_TRACK_EXA_MCP: "1"
+      MEDIA_TRACK_STORAGE_ADAPTER: "115"
+      MEDIA_TRACK_AGENT_ADAPTER: vercel-ai
+      MEDIA_TRACK_DEMO_SEED: "0"
+      MEDIA_TRACK_DATA_DIR: /app/data
+      MEDIA_TRACK_REMOTE_ACCESS: "1"
+      MEDIA_TRACK_TAILNET: "0"
+    volumes:
+      - mediary-data:/app/data
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r => process.exit(r.status === 200 ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 40s
+    # Only local requests can set the first password. Keep subsequent changes on redeploy.
+    post_start:
+      - environment:
+          INITIAL_PASSWORD: ${MEDIARY_INITIAL_PASSWORD:?Missing initial login password}
+        command:
+          - node
+          - --input-type=module
+          - -e
+          - |
+            const origin = 'http://127.0.0.1:3000';
+            for (let i = 0; i < 60; i++) {
+              const state = await fetch(origin + '/api/auth/bootstrap', {signal: AbortSignal.timeout(3000)})
+                .then(r => r.ok ? r.json() : null).catch(() => null);
+              if (state?.passwordSet === true) process.exit(0);
+              if (state?.passwordSet === false) {
+                const res = await fetch(origin + '/api/auth/password', {
+                  method: 'POST',
+                  headers: {origin, 'Content-Type': 'application/json'},
+                  body: JSON.stringify({password: process.env.INITIAL_PASSWORD})
+                });
+                if (!res.ok) throw new Error('Password setup failed: HTTP ' + res.status);
+                process.exit(0);
+              }
+              await new Promise(resolve => setTimeout(resolve, 1000));
+            }
+            throw new Error('Timed out waiting for Mediary Scout');
+
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: mediary
+      POSTGRES_USER: mediary
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Missing database password}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "mediary", "-d", "mediary"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+volumes:
+  mediary-data:
+  postgres-data:

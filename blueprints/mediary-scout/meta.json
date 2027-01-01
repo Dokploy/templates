@@ -1,0 +1,13 @@
+{
+  "id": "mediary-scout",
+  "name": "Mediary Scout",
+  "version": "2027.01.01",
+  "description": "Track movies and TV shows, organize a personal media library and keep viewing progress in sync across devices.",
+  "logo": "mediary-scout.svg",
+  "links": {
+    "github": "https://github.com/fancydirty/mediary-scout",
+    "website": "https://mediaryscout.app/",
+    "docs": "https://github.com/fancydirty/mediary-scout/blob/main/docs/deploy.md"
+  },
+  "tags": ["media", "movies", "tv-shows", "watchlist"]
+}

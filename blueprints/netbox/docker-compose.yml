@@ -1,0 +1,175 @@
+services:
+  netbox-proxy:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    depends_on:
+      netbox:
+        condition: service_healthy
+    expose:
+      - "80"
+    tmpfs:
+      - /var/cache/nginx
+    volumes:
+      - ../files/default.conf:/etc/nginx/conf.d/default.conf:ro
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/login/"]
+      start_period: 10s
+      timeout: 5s
+      interval: 15s
+      retries: 5
+
+  netbox:
+    image: netboxcommunity/netbox:v4.7-5.1.2
+    restart: unless-stopped
+    user: "netbox:root"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      redis-cache:
+        condition: service_healthy
+    environment:
+      - ALLOWED_HOSTS=${ALLOWED_HOSTS}
+      - API_TOKEN_PEPPER_1=${API_TOKEN_PEPPER_1}
+      - CORS_ORIGIN_ALLOW_ALL=True
+      - DB_HOST=postgres
+      - DB_NAME=netbox
+      - DB_USER=netbox
+      - DB_PASSWORD=${POSTGRES_PASSWORD}
+      - EMAIL_FROM=netbox@example.com
+      - GRAPHQL_ENABLED=true
+      - MEDIA_ROOT=/opt/netbox/netbox/media
+      - METRICS_ENABLED=false
+      - REDIS_HOST=redis
+      - REDIS_PASSWORD=${REDIS_PASSWORD}
+      - REDIS_DATABASE=0
+      - REDIS_CACHE_HOST=redis-cache
+      - REDIS_CACHE_PASSWORD=${REDIS_CACHE_PASSWORD}
+      - REDIS_CACHE_DATABASE=1
+      - SECRET_KEY=${SECRET_KEY}
+      - SUPERUSER_NAME=admin
+      - SUPERUSER_EMAIL=admin@example.com
+      - SUPERUSER_PASSWORD=${SUPERUSER_PASSWORD}
+      - WEBHOOKS_ENABLED=true
+    expose:
+      - "8080"
+    volumes:
+      - ../files/configuration.py:/etc/netbox/config/configuration.py:ro
+      - netbox-media-files:/opt/netbox/netbox/media
+      - netbox-reports-files:/opt/netbox/netbox/reports
+      - netbox-scripts-files:/opt/netbox/netbox/scripts
+    healthcheck:
+      test: ["CMD", "/opt/netbox/health.sh"]
+      start_period: 90s
+      timeout: 3s
+      interval: 15s
+      retries: 30
+
+  netbox-worker:
+    image: netboxcommunity/netbox:v4.7-5.1.2
+    restart: unless-stopped
+    user: "netbox:root"
+    depends_on:
+      netbox:
+        condition: service_healthy
+    command:
+      - /opt/netbox/venv/bin/python
+      - /opt/netbox/netbox/manage.py
+      - rqworker
+    environment:
+      - ALLOWED_HOSTS=${ALLOWED_HOSTS}
+      - API_TOKEN_PEPPER_1=${API_TOKEN_PEPPER_1}
+      - CORS_ORIGIN_ALLOW_ALL=True
+      - DB_HOST=postgres
+      - DB_NAME=netbox
+      - DB_USER=netbox
+      - DB_PASSWORD=${POSTGRES_PASSWORD}
+      - EMAIL_FROM=netbox@example.com
+      - GRAPHQL_ENABLED=true
+      - MEDIA_ROOT=/opt/netbox/netbox/media
+      - METRICS_ENABLED=false
+      - REDIS_HOST=redis
+      - REDIS_PASSWORD=${REDIS_PASSWORD}
+      - REDIS_DATABASE=0
+      - REDIS_CACHE_HOST=redis-cache
+      - REDIS_CACHE_PASSWORD=${REDIS_CACHE_PASSWORD}
+      - REDIS_CACHE_DATABASE=1
+      - SECRET_KEY=${SECRET_KEY}
+      - SUPERUSER_NAME=admin
+      - SUPERUSER_EMAIL=admin@example.com
+      - SUPERUSER_PASSWORD=${SUPERUSER_PASSWORD}
+      - WEBHOOKS_ENABLED=true
+    volumes:
+      - ../files/configuration.py:/etc/netbox/config/configuration.py:ro
+      - ../files/usr/local/bin/worker-healthcheck.py:/usr/local/bin/worker-healthcheck.py:ro
+      - netbox-media-files:/opt/netbox/netbox/media
+      - netbox-reports-files:/opt/netbox/netbox/reports
+      - netbox-scripts-files:/opt/netbox/netbox/scripts
+    healthcheck:
+      test: ["CMD", "python3", "/usr/local/bin/worker-healthcheck.py"]
+      start_period: 20s
+      timeout: 3s
+      interval: 15s
+
+  postgres:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      - POSTGRES_DB=netbox
+      - POSTGRES_USER=netbox
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+    expose:
+      - "5432"
+    volumes:
+      - netbox-postgres:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-q", "-t", "2", "-U", "netbox", "-d", "netbox"]
+      start_period: 20s
+      timeout: 30s
+      interval: 10s
+      retries: 5
+
+  redis:
+    image: valkey/valkey:9.1-alpine
+    restart: unless-stopped
+    command: ["sh", "-c", "valkey-server --appendonly yes --requirepass $$REDIS_PASSWORD"]
+    environment:
+      - REDIS_PASSWORD=${REDIS_PASSWORD}
+    expose:
+      - "6379"
+    volumes:
+      - ../files/usr/local/bin/valkey-healthcheck.sh:/usr/local/bin/valkey-healthcheck.sh:ro
+      - netbox-redis-data:/data
+    healthcheck:
+      test: ["CMD", "sh", "/usr/local/bin/valkey-healthcheck.sh"]
+      start_period: 5s
+      timeout: 3s
+      interval: 1s
+      retries: 5
+
+  redis-cache:
+    image: valkey/valkey:9.1-alpine
+    restart: unless-stopped
+    command: ["sh", "-c", "valkey-server --requirepass $$REDIS_PASSWORD"]
+    environment:
+      - REDIS_PASSWORD=${REDIS_CACHE_PASSWORD}
+    expose:
+      - "6379"
+    volumes:
+      - ../files/usr/local/bin/valkey-healthcheck.sh:/usr/local/bin/valkey-healthcheck.sh:ro
+      - netbox-redis-cache-data:/data
+    healthcheck:
+      test: ["CMD", "sh", "/usr/local/bin/valkey-healthcheck.sh"]
+      start_period: 5s
+      timeout: 3s
+      interval: 1s
+      retries: 5
+
+volumes:
+  netbox-media-files:
+  netbox-reports-files:
+  netbox-scripts-files:
+  netbox-postgres:
+  netbox-redis-data:
+  netbox-redis-cache-data:

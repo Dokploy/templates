@@ -1,0 +1,20 @@
+[variables]
+main_domain = "${domain}"
+invite_token_secret = "${base64:32}"
+session_secret = "${base64:32}"
+
+[config]
+env = [
+  "OVERLEAF_SITE_URL=http://${main_domain}",
+  "OVERLEAF_INVITE_TOKEN_SECRET=${invite_token_secret}",
+  "OVERLEAF_SESSION_SECRET=${session_secret}",
+]
+
+[[config.mounts]]
+filePath = "mongodb-init-replica-set.js"
+content = "rs.initiate({ _id: 'overleaf', members: [{ _id: 0, host: 'mongo:27017' }] });\n"
+
+[[config.domains]]
+serviceName = "overleaf"
+port = 80
+host = "${main_domain}"

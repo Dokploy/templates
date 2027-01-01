@@ -1,0 +1,62 @@
+services:
+  overleaf:
+    image: sharelatex/sharelatex:6.4.2
+    restart: unless-stopped
+    stop_grace_period: 60s
+    depends_on:
+      mongo:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    expose:
+      - "80"
+    volumes:
+      - overleaf-data:/var/lib/overleaf
+      - overleaf-logs:/var/log
+      - overleaf-nginx:/var/lib/nginx
+    environment:
+      OVERLEAF_APP_NAME: Overleaf Community Edition
+      OVERLEAF_SITE_URL: ${OVERLEAF_SITE_URL}
+      OVERLEAF_MONGO_URL: mongodb://mongo/sharelatex
+      OVERLEAF_REDIS_HOST: redis
+      REDIS_HOST: redis
+      OVERLEAF_INVITE_TOKEN_SECRET: ${OVERLEAF_INVITE_TOKEN_SECRET}
+      OVERLEAF_SESSION_SECRET: ${OVERLEAF_SESSION_SECRET}
+      ENABLED_LINKED_FILE_TYPES: project_file,project_output_file
+      ENABLE_CONVERSIONS: "true"
+      EMAIL_CONFIRMATION_DISABLED: "true"
+
+  mongo:
+    image: mongo:8.0
+    restart: unless-stopped
+    command:
+      - --replSet
+      - overleaf
+    extra_hosts:
+      - mongo:127.0.0.1
+    environment:
+      MONGO_INITDB_DATABASE: sharelatex
+    volumes:
+      - mongo-data:/data/db
+      - mongo-configdb:/data/configdb
+      - ../files/mongodb-init-replica-set.js:/docker-entrypoint-initdb.d/mongodb-init-replica-set.js:ro
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 10s
+      retries: 5
+      start_period: 20s
+
+  redis:
+    image: redis:6.2
+    restart: unless-stopped
+    volumes:
+      - redis-data:/data
+
+volumes:
+  overleaf-data:
+  overleaf-logs:
+  overleaf-nginx:
+  mongo-data:
+  mongo-configdb:
+  redis-data:

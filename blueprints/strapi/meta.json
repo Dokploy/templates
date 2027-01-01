@@ -1,7 +1,7 @@
 {
   "id": "strapi",
   "name": "Strapi",
-  "version": "v5.33.0",
+  "version": "v5.68.0",
   "description": "Strapi is an open-source headless CMS for building APIs and managing content. Self-host it on your own server with Dokploy, which deploys Strapi as a Docker Compose service in a few clicks.",
   "logo": "strapi.svg",
   "links": {

@@ -1,6 +1,6 @@
 services:
   orderrestro:
-    image: ghcr.io/raktim94/nodedr-restaurant-pos-web:1.58.3
+    image: ghcr.io/raktim94/nodedr-restaurant-pos-web:1.59.5
     restart: unless-stopped
     depends_on:
       - backend
@@ -10,7 +10,7 @@ services:
       - 3000
 
   backend:
-    image: ghcr.io/raktim94/nodedr-restaurant-pos-backend:1.58.3
+    image: ghcr.io/raktim94/nodedr-restaurant-pos-backend:1.59.5
     restart: unless-stopped
     depends_on:
       db:

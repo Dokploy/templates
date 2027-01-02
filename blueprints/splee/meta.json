@@ -1,0 +1,13 @@
+{
+  "id": "splee",
+  "name": "Splee",
+  "version": "0.2.3",
+  "description": "Splee is an open-source AI SDR. It finds companies that could buy from you, writes each person a cold email, sends it from your own mailbox and drafts answers to the replies.",
+  "logo": "splee.svg",
+  "links": {
+    "github": "https://github.com/Iweisc/splee",
+    "website": "https://iweisc.github.io/splee/",
+    "docs": "https://github.com/Iweisc/splee/blob/main/docs/self-hosting.md"
+  },
+  "tags": ["ai", "email", "sales", "marketing"]
+}

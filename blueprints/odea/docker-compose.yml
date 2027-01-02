@@ -1,0 +1,133 @@
+services:
+  bootstrap:
+    image: ${ODEA_IMAGE:-ghcr.io/human-in-command/odea:1.4.1}
+    user: "0:0"
+    restart: "no"
+    healthcheck:
+      disable: true
+    volumes:
+      - agora-secrets:/secrets
+      - agora-minio:/minio-data
+    entrypoint:
+      - /bin/sh
+    command:
+      - -eu
+      - -c
+      - |
+        gen() { head -c "$$1" /dev/urandom | od -An -tx1 | tr -d ' \n'; }
+        [ -f /secrets/postgres_password ] || gen 24 > /secrets/postgres_password
+        [ -f /secrets/minio_password ]    || gen 24 > /secrets/minio_password
+        [ -f /secrets/odea_secret_key ] || [ -f /secrets/agora_secret_key ] || gen 32 > /secrets/odea_secret_key
+        chmod 644 /secrets/postgres_password /secrets/minio_password /secrets/*_secret_key
+        if [ -n "$$(find /minio-data \( ! -user 65532 -o ! -group 65532 \) 2>/dev/null | head -n 1)" ]; then
+          chown -R 65532:65532 /minio-data
+        fi
+
+  odea-postgres:
+    image: ${ODEA_POSTGRES_IMAGE:-postgres:17-alpine}
+    restart: unless-stopped
+    depends_on:
+      bootstrap:
+        condition: service_completed_successfully
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-agora}
+      POSTGRES_USER: ${POSTGRES_USER:-agora}
+      POSTGRES_PASSWORD_FILE: /secrets/postgres_password
+    volumes:
+      - agora-secrets:/secrets:ro
+      - agora-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U "${POSTGRES_USER:-agora}" -d "${POSTGRES_DB:-agora}"
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  odea-minio:
+    image: cgr.dev/chainguard/minio@sha256:c20251e189233dc49ed79646784d8ffa01ce5571f9a77754d2a53af0447ab904
+    restart: unless-stopped
+    depends_on:
+      bootstrap:
+        condition: service_completed_successfully
+    environment:
+      MC_CONFIG_DIR: /tmp/.mc
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        export MINIO_ROOT_USER="${MINIO_ROOT_USER:-agora}"
+        export MINIO_ROOT_PASSWORD="$(tr -d '\r\n' < /secrets/minio_password)"
+        exec minio server /data --console-address ":9001"
+    volumes:
+      - agora-secrets:/secrets:ro
+      - agora-minio:/data
+    healthcheck:
+      test:
+        - CMD
+        - mc
+        - ready
+        - local
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  odea:
+    image: ${ODEA_IMAGE:-ghcr.io/human-in-command/odea:1.4.1}
+    restart: unless-stopped
+    depends_on:
+      bootstrap:
+        condition: service_completed_successfully
+      odea-postgres:
+        condition: service_healthy
+      odea-minio:
+        condition: service_healthy
+    expose:
+      - 7820
+    environment:
+      ODEA_MODE: ${ODEA_MODE:-all}
+      ODEA_TIMEZONE: ${ODEA_TIMEZONE:-UTC}
+      ODEA_UPDATE_CHECK: ${ODEA_UPDATE_CHECK:-false}
+      ODEA_GOAL_REVIEW_REFUSE_AT: ${ODEA_GOAL_REVIEW_REFUSE_AT:-10}
+      ODEA_PROFILE: ${ODEA_PROFILE:-solo}
+      ODEA_LISTEN_ADDR: 0.0.0.0:7820
+      ODEA_POSTGRES_HOST: odea-postgres
+      ODEA_POSTGRES_PORT: "5432"
+      POSTGRES_DB: ${POSTGRES_DB:-agora}
+      POSTGRES_USER: ${POSTGRES_USER:-agora}
+      ODEA_AUTO_MIGRATE: "true"
+      ODEA_S3_ENDPOINT: odea-minio:9000
+      ODEA_S3_ACCESS_KEY: ${MINIO_ROOT_USER:-agora}
+      ODEA_S3_BUCKET: ${ODEA_S3_BUCKET:-agora-attachments}
+      ODEA_S3_REGION: ${ODEA_S3_REGION:-us-east-1}
+      ODEA_S3_USE_SSL: "false"
+      ODEA_SECRET_KEY_ID: ${ODEA_SECRET_KEY_ID:-v1}
+      ODEA_SECRET_FORMER_KEYS: ${ODEA_SECRET_FORMER_KEYS:-}
+      ODEA_CONTENT_ENCRYPTION: ${ODEA_CONTENT_ENCRYPTION:-}
+      ODEA_PUBLIC_URL: ${ODEA_PUBLIC_URL:-}
+      ODEA_PASSKEY_RP_ID: ${ODEA_PASSKEY_RP_ID:-}
+      ODEA_STATIC_DIR: /app/static
+      ODEA_BINARIES_DIR: /data/poste
+      ODEA_MODELS_DIR: ${ODEA_MODELS_DIR:-}
+      ODEA_SHUTDOWN_TIMEOUT: ${ODEA_SHUTDOWN_TIMEOUT:-10s}
+    volumes:
+      - agora-secrets:/secrets:ro
+      - agora-data:/data
+    healthcheck:
+      test:
+        - CMD
+        - curl
+        - -fsS
+        - http://127.0.0.1:7820/healthz
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+volumes:
+  agora-secrets: {}
+  agora-pgdata: {}
+  agora-minio: {}
+  agora-data: {}

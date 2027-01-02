@@ -1,0 +1,13 @@
+[variables]
+main_domain = "${domain}"
+
+[config]
+[[config.domains]]
+serviceName = "odea"
+port = 7820
+host = "${main_domain}"
+
+[config.env]
+ODEA_PUBLIC_URL = "https://${main_domain}"
+ODEA_PASSKEY_RP_ID = "${main_domain}"
+ODEA_TIMEZONE = "UTC"

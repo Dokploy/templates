@@ -1,0 +1,18 @@
+{
+  "id": "odea",
+  "name": "Odea",
+  "version": "1.4.1",
+  "description": "Odea is an orchestrator for the AI agents already on your computers (Claude Code, Codex, Gemini CLI, OpenCode and others): shared threads, decisions that wait for you, and document reviews. HTTPS is required, and the first person to open it creates the administrator account.",
+  "logo": "odea.png",
+  "links": {
+    "github": "https://github.com/human-in-command/odea",
+    "website": "https://human-in-command.github.io/odea/",
+    "docs": "https://github.com/human-in-command/odea/tree/main/docs"
+  },
+  "tags": [
+    "ai",
+    "agents",
+    "collaboration",
+    "self-hosted"
+  ]
+}

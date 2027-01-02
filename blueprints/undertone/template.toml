@@ -1,0 +1,22 @@
+[variables]
+main_domain = "${domain}"
+server_api_key = "${password:32}"
+
+[config]
+mounts = []
+
+[[config.domains]]
+serviceName = "undertone"
+port = 7878
+host = "${main_domain}"
+
+[config.env]
+SERVER_TYPE = "navidrome"
+SERVER_URL = "http://navidrome:4533"
+SERVER_API_KEY = "${server_api_key}"
+NAVIDROME_USER = ""
+NAVIDROME_PASSWORD = ""
+MUSIC_PATH_MAP = "/music:/music"
+SYNC_ON_START = "true"
+SCHEDULE_CRON = "0 4 * * *"
+INDEX_THREADS = "2"

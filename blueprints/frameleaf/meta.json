@@ -1,7 +1,7 @@
 {
   "id": "frameleaf",
   "name": "Frameleaf",
-  "version": "1.2.3",
+  "version": "2.0.1",
   "description": "Frameleaf is a self-hosted photo and video library with native apps, private face and smart search, photo and video editing, and optional cloud backup. It is an open-source (AGPLv3) fork of Immich and is currently in beta.",
   "logo": "frameleaf.png",
   "links": {

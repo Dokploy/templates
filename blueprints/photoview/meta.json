@@ -1,0 +1,19 @@
+{
+  "id": "photoview",
+  "name": "Photoview",
+  "version": "2.4.0",
+  "description": "Self-hosted photo gallery for personal servers that organizes directories of photos and videos with fast thumbnails and albums.",
+  "logo": "photoview.png",
+  "links": {
+    "github": "https://github.com/photoview/photoview",
+    "website": "https://photoview.github.io/",
+    "docs": "https://photoview.github.io/"
+  },
+  "tags": [
+    "photos",
+    "gallery",
+    "media",
+    "self-hosted",
+    "images"
+  ]
+}

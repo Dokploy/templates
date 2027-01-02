@@ -1,0 +1,37 @@
+[variables]
+main_domain = "${domain}"
+mariadb_password = "${password:32}"
+mariadb_root_password = "${password:32}"
+
+[config]
+env = [
+  "MARIADB_DATABASE=photoview",
+  "MARIADB_USER=photoview",
+  "MARIADB_PASSWORD=${mariadb_password}",
+  "MARIADB_ROOT_PASSWORD=${mariadb_root_password}"
+]
+
+[[config.domains]]
+serviceName = "photoview"
+port = 80
+host = "${main_domain}"
+
+[[config.mounts]]
+filePath = "Caddyfile"
+content = """
+:9090 {
+    handle /health {
+        reverse_proxy photoview-app:80 {
+            rewrite /
+        }
+    }
+}
+
+:80 {
+    @sensitive path_regexp (?i)(^|/)\\.(env|git|hg|svn|htaccess|htpasswd|aws|ssh|docker|npmrc|pypirc)(/|$|\\.)|\\.(key|pem|p12|pfx|crt|cer|der|jks|keystore|kdbx|sqlite|sqlite3|db|bak|backup|sql|dump|conf|ini|log)$|(^|/)(id_rsa|id_ed25519|id_ecdsa|id_dsa|secrets?|credentials?|config\\.json|config\\.ya?ml|docker-compose\\.ya?ml|wp-config\\.php)(\\.|$|/)
+    handle @sensitive {
+        respond 404
+    }
+    reverse_proxy photoview-app:80
+}
+"""

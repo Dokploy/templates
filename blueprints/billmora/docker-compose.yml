@@ -19,6 +19,7 @@ services:
       - SESSION_DRIVER=${SESSION_DRIVER}
       - CACHE_STORE=${CACHE_STORE}
       - QUEUE_CONNECTION=${QUEUE_CONNECTION}
+      - BILLMORA_SELF_UPDATE=false
       - AUTORUN_ENABLED=true
       - AUTORUN_LARAVEL_MIGRATION=true
       - AUTORUN_LARAVEL_MIGRATION_FORCE=true
@@ -29,6 +30,12 @@ services:
       - billmora-plugins:/var/www/html/plugin
       - billmora-themes-resources:/var/www/html/resources/themes
       - billmora-themes-public:/var/www/html/public/themes
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/auth/login"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
     depends_on:
       billmora-db:
         condition: service_healthy
@@ -56,6 +63,7 @@ services:
       - SESSION_DRIVER=${SESSION_DRIVER}
       - CACHE_STORE=${CACHE_STORE}
       - QUEUE_CONNECTION=${QUEUE_CONNECTION}
+      - BILLMORA_SELF_UPDATE=false
       - AUTORUN_ENABLED=false
     volumes:
       - billmora-storage:/var/www/html/storage
@@ -63,6 +71,8 @@ services:
       - billmora-themes-resources:/var/www/html/resources/themes
       - billmora-themes-public:/var/www/html/public/themes
     depends_on:
+      billmora-app:
+        condition: service_healthy
       billmora-db:
         condition: service_healthy
       billmora-redis:
@@ -89,6 +99,7 @@ services:
       - SESSION_DRIVER=${SESSION_DRIVER}
       - CACHE_STORE=${CACHE_STORE}
       - QUEUE_CONNECTION=${QUEUE_CONNECTION}
+      - BILLMORA_SELF_UPDATE=false
       - AUTORUN_ENABLED=false
     volumes:
       - billmora-storage:/var/www/html/storage
@@ -96,6 +107,8 @@ services:
       - billmora-themes-resources:/var/www/html/resources/themes
       - billmora-themes-public:/var/www/html/public/themes
     depends_on:
+      billmora-app:
+        condition: service_healthy
       billmora-db:
         condition: service_healthy
       billmora-redis:

@@ -1,0 +1,19 @@
+{
+  "id": "traduora",
+  "name": "Traduora",
+  "version": "0.28.0",
+  "description": "Open-source translation management platform for teams with project localization, search, REST API, and multi-format import/export.",
+  "logo": "traduora.png",
+  "links": {
+    "github": "https://github.com/ever-co/traduora",
+    "website": "https://traduora.co",
+    "docs": "https://docs.traduora.co"
+  },
+  "tags": [
+    "translation",
+    "localization",
+    "i18n",
+    "collaboration",
+    "api"
+  ]
+}

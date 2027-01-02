@@ -1,0 +1,72 @@
+services:
+  postgresdb:
+    image: postgres:15-alpine
+    restart: unless-stopped
+    expose:
+      - "5432"
+    environment:
+      POSTGRES_DB: ${TR_DB_DATABASE}
+      POSTGRES_USER: ${TR_DB_USER}
+      POSTGRES_PASSWORD: ${TR_DB_PASSWORD}
+    volumes:
+      - traduora-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  traduora-app:
+    image: everco/ever-traduora:v0.28.0
+    restart: unless-stopped
+    expose:
+      - "8080"
+    depends_on:
+      postgresdb:
+        condition: service_healthy
+    environment:
+      TR_SECRET: ${TR_SECRET}
+      TR_DB_TYPE: postgres
+      TR_DB_USER: ${TR_DB_USER}
+      TR_DB_PASSWORD: ${TR_DB_PASSWORD}
+      TR_DB_DATABASE: ${TR_DB_DATABASE}
+      TR_DB_HOST: postgresdb
+      TR_DB_PORT: "5432"
+      NODE_ENV: production
+      TR_SIGNUPS_ENABLED: "false"
+      TR_SEED_DATA: "true"
+      TR_ADMIN_EMAIL: ${TR_ADMIN_EMAIL}
+      TR_ADMIN_PASSWORD: ${TR_ADMIN_PASSWORD}
+      TR_ADMIN_NAME: ${TR_ADMIN_NAME}
+      TR_EVER_STATS_ENABLED: "false"
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://127.0.0.1:8080/"]
+      interval: 20s
+      timeout: 5s
+      retries: 10
+      start_period: 40s
+
+  traduora:
+    image: caddy:2.11.9-alpine
+    restart: unless-stopped
+    expose:
+      - "80"
+    depends_on:
+      traduora-app:
+        condition: service_healthy
+    volumes:
+      - ../files/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://127.0.0.1:9090/health"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+volumes:
+  traduora-postgres-data:
+  caddy-data:
+  caddy-config:

@@ -1,0 +1,94 @@
+services:
+  photoview-prepare:
+    image: photoview/photoview:2.4.0
+    restart: "no"
+    user: root
+    entrypoint: []
+    command: ["/bin/sh", "-c", "chown -R photoview:photoview /home/photoview/media-cache /photos"]
+    volumes:
+      - photoview-storage:/home/photoview/media-cache
+      - photoview-photos:/photos
+    healthcheck:
+      disable: true
+
+  mariadb:
+    image: mariadb:11.4
+    restart: unless-stopped
+    depends_on:
+      photoview-prepare:
+        condition: service_completed_successfully
+    command:
+      - mariadbd
+      - --innodb-buffer-pool-size=512M
+      - --transaction-isolation=READ-COMMITTED
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --max-connections=512
+      - --innodb-rollback-on-timeout=OFF
+      - --innodb-lock-wait-timeout=120
+    environment:
+      MARIADB_AUTO_UPGRADE: "1"
+      MARIADB_DATABASE: ${MARIADB_DATABASE}
+      MARIADB_USER: ${MARIADB_USER}
+      MARIADB_PASSWORD: ${MARIADB_PASSWORD}
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD}
+    volumes:
+      - mariadb-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 30s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+
+  photoview-app:
+    image: photoview/photoview:2.4.0
+    restart: unless-stopped
+    expose:
+      - "80"
+    depends_on:
+      photoview-prepare:
+        condition: service_completed_successfully
+      mariadb:
+        condition: service_healthy
+    environment:
+      PHOTOVIEW_DATABASE_DRIVER: "mysql"
+      PHOTOVIEW_MYSQL_URL: "${MARIADB_USER}:${MARIADB_PASSWORD}@tcp(mariadb)/${MARIADB_DATABASE}"
+      PHOTOVIEW_LISTEN_IP: "0.0.0.0"
+    volumes:
+      - photoview-storage:/home/photoview/media-cache
+      - photoview-photos:/photos
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:80/"]
+      interval: 20s
+      timeout: 5s
+      retries: 10
+      start_period: 40s
+
+  photoview:
+    image: caddy:2.11.9-alpine
+    restart: unless-stopped
+    expose:
+      - "80"
+    depends_on:
+      photoview-prepare:
+        condition: service_completed_successfully
+      photoview-app:
+        condition: service_healthy
+    volumes:
+      - ../files/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://127.0.0.1:9090/health"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+volumes:
+  photoview-storage:
+  photoview-photos:
+  mariadb-data:
+  caddy-data:
+  caddy-config:

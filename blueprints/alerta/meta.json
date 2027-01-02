@@ -1,0 +1,19 @@
+{
+  "id": "alerta",
+  "name": "Alerta",
+  "version": "9.4.0",
+  "description": "Open-source alert management and monitoring console that consolidates and deduplicates alerts from multiple monitoring tools in a single web UI.",
+  "logo": "alerta.png",
+  "links": {
+    "github": "https://github.com/alerta/alerta",
+    "website": "https://alerta.io",
+    "docs": "https://docs.alerta.io"
+  },
+  "tags": [
+    "monitoring",
+    "alerting",
+    "observability",
+    "devops",
+    "self-hosted"
+  ]
+}

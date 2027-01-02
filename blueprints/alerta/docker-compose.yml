@@ -1,0 +1,48 @@
+services:
+  alerta:
+    image: alerta/alerta-web:9.4.0
+    restart: unless-stopped
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    expose:
+      - "8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD}@db:5432/monitoring
+      AUTH_REQUIRED: "True"
+      SIGNUP_ENABLED: "False"
+      ADMIN_USERS: ${ADMIN_USERS}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      ADMIN_KEY: ${ADMIN_KEY}
+      ADMIN_KEY_MAXAGE: "315360000"
+      SECRET_KEY: ${SECRET_KEY}
+    command: ["sh", "-c", "cp /etc/nginx/alerta.conf /app/nginx.conf && exec supervisord -c /app/supervisord.conf"]
+    volumes:
+      - ../files/nginx.conf:/etc/nginx/alerta.conf:ro
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/api/_"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: monitoring
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d monitoring"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+
+volumes:
+  pg-data:

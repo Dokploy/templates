@@ -1,0 +1,92 @@
+[variables]
+main_domain = "${domain}"
+admin_users = "admin@alerta.io"
+admin_password = "${password:32}"
+admin_key = "${password:32}"
+secret_key = "${password:32}"
+postgres_password = "${password:32}"
+
+[config]
+env = [
+  "ADMIN_USERS=${admin_users}",
+  "ADMIN_PASSWORD=${admin_password}",
+  "ADMIN_KEY=${admin_key}",
+  "SECRET_KEY=${secret_key}",
+  "POSTGRES_PASSWORD=${postgres_password}"
+]
+
+[[config.domains]]
+serviceName = "alerta"
+port = 8080
+host = "${main_domain}"
+
+[[config.mounts]]
+filePath = "/nginx.conf"
+content = """
+worker_processes 1;
+pid /tmp/nginx.pid;
+
+daemon off;
+error_log /dev/stderr warn;
+
+events {
+    worker_connections 1024;
+}
+
+http {
+    client_body_temp_path /tmp/client_body;
+    fastcgi_temp_path /tmp/fastcgi_temp;
+    proxy_temp_path /tmp/proxy_temp;
+    scgi_temp_path /tmp/scgi_temp;
+    uwsgi_temp_path /tmp/uwsgi_temp;
+
+    include /etc/nginx/mime.types;
+
+    server_tokens off;
+
+    gzip on;
+    gzip_disable "msie6";
+    client_max_body_size 2M;
+
+    log_format main '$remote_addr - $remote_user [$time_local] '
+        '"$request" $status $body_bytes_sent '
+        '"$http_referer" "$http_user_agent" - $request_time '
+        'x_forwarded_for=$http_x_forwarded_for host=$host '
+        '$request_id $sent_http_x_request_id';
+
+    default_type application/octet-stream;
+
+    upstream backend {
+        server 127.0.0.1:29000;
+    }
+
+    server {
+        listen 8080 default_server;
+
+        access_log /dev/stdout main;
+
+        location ~ /\\.(?!well-known) {
+            return 404;
+        }
+
+        location /api {
+            include /etc/nginx/uwsgi_params;
+            uwsgi_pass backend;
+
+            uwsgi_param HTTP_X_REAL_IP $remote_addr;
+            uwsgi_param HTTP_X_FORWARDED_FOR $remote_addr;
+            uwsgi_param HTTP_X_FORWARDED_PROTO $scheme;
+            uwsgi_param HTTP_X_FORWARDED_HOST $http_host;
+        }
+
+        root /web;
+        index index.html;
+        location / {
+            add_header X-Content-Type-Options nosniff always;
+            add_header X-Frame-Options DENY always;
+            add_header Referrer-Policy strict-origin-when-cross-origin always;
+            try_files $uri $uri/ /index.html;
+        }
+    }
+}
+"""

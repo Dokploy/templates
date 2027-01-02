@@ -1,0 +1,20 @@
+services:
+  dockhand:
+    image: fnsys/dockhand:v1.0.62
+    restart: unless-stopped
+    expose:
+      - 3000
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - dockhand-data:/app/data
+    environment:
+      - TZ=${TZ}
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:3000/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+
+volumes:
+  dockhand-data:

@@ -1,0 +1,13 @@
+[variables]
+main_domain = "${domain}"
+
+[config]
+env = [
+  "TZ=UTC",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "dockhand"
+port = 3000
+host = "${main_domain}"

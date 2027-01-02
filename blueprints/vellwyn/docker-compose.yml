@@ -1,0 +1,45 @@
+services:
+  vellwyn:
+    image: ghcr.io/vellwyn/vellwyn-selfhost:0.14.1
+    restart: unless-stopped
+    expose:
+      - 3000
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://vellwyn:${POSTGRES_PASSWORD}@db:5432/vellwyn
+      AUTH_SECRET: ${AUTH_SECRET}
+      PUBLIC_URL: ${PUBLIC_URL}
+      SIGNUP: ${SIGNUP:-closed}
+      TRUST_PROXY: ${TRUST_PROXY:-true}
+      SMTP_URL: ${SMTP_URL:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      AI_PROTOCOL: ${AI_PROTOCOL:-}
+      AI_BASE_URL: ${AI_BASE_URL:-}
+      AI_API_KEY: ${AI_API_KEY:-}
+      AI_MODEL: ${AI_MODEL:-}
+      LICENSE_KEY: ${LICENSE_KEY:-}
+    volumes:
+      - vellwyn-data:/data
+
+  db:
+    image: pgvector/pgvector:pg17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: vellwyn
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: vellwyn
+    volumes:
+      - vellwyn-pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vellwyn -d vellwyn"]
+      interval: 3s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  vellwyn-data:
+  vellwyn-pg:

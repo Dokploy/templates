@@ -1,6 +1,6 @@
 services:
   solidping:
-    image: ghcr.io/fclairamb/solidping:0.41.0
+    image: ghcr.io/fclairamb/solidping:0.69.2
     restart: unless-stopped
     expose:
       - 4000

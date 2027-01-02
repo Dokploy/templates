@@ -1,0 +1,18 @@
+{
+  "id": "dockhand",
+  "name": "Dockhand",
+  "version": "v1.0.62",
+  "description": "Dockhand is a modern, self-hosted Docker and Docker Compose management platform with container lifecycle controls, stack editing, live logs, terminal access, and vulnerability scanning.",
+  "logo": "dockhand.svg",
+  "links": {
+    "github": "https://github.com/Finsys/dockhand",
+    "website": "https://dockhand.pro",
+    "docs": "https://dockhand.pro/manual"
+  },
+  "tags": [
+    "docker",
+    "compose",
+    "management",
+    "containers"
+  ]
+}

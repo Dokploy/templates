@@ -1,0 +1,6 @@
+variables = {}
+
+[config]
+domains = []
+mounts = []
+env = []

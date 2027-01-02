@@ -1,0 +1,17 @@
+{
+  "id": "nano-node",
+  "name": "Nano Node",
+  "version": "V28.2",
+  "description": "The official Nano (XNO) full node. It keeps its own copy of the ledger, peers with the network on port 7075, and serves RPC (7076) and WebSocket (7078) on the project network for wallets and payment backends.",
+  "logo": "nano-node.svg",
+  "links": {
+    "github": "https://github.com/nanocurrency/nano-node",
+    "website": "https://nano.org/",
+    "docs": "https://docs.nano.org/running-a-node/docker-management/"
+  },
+  "tags": [
+    "finance",
+    "blockchain",
+    "payments"
+  ]
+}

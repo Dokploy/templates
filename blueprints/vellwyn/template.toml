@@ -1,0 +1,28 @@
+[variables]
+main_domain = "${domain}"
+auth_secret = "${hash:64}"
+postgres_password = "${hash:32}"
+
+[config]
+env = [
+  "AUTH_SECRET=${auth_secret}",
+  "PUBLIC_URL=https://${main_domain}",
+  "POSTGRES_PASSWORD=${postgres_password}",
+  "SIGNUP=closed",
+  "TRUST_PROXY=true",
+  "SMTP_URL=",
+  "SMTP_FROM=",
+  "GOOGLE_CLIENT_ID=",
+  "GOOGLE_CLIENT_SECRET=",
+  "AI_PROTOCOL=",
+  "AI_BASE_URL=",
+  "AI_API_KEY=",
+  "AI_MODEL=",
+  "LICENSE_KEY="
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "vellwyn"
+port = 3000
+host = "${main_domain}"

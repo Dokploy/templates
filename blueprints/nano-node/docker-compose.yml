@@ -1,0 +1,12 @@
+# dokploy: allow-host-ports — other Nano nodes connect to the peering port 7075 directly over raw TCP; Traefik cannot route the node protocol.
+services:
+  nano-node:
+    image: nanocurrency/nano:V28.2
+    restart: unless-stopped
+    ports:
+      - "7075:7075"
+    volumes:
+      - nano-data:/root
+
+volumes:
+  nano-data: {}

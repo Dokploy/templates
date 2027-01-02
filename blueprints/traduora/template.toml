@@ -1,0 +1,44 @@
+[variables]
+main_domain = "${domain}"
+tr_secret = "${base64:32}"
+db_password = "${password:32}"
+admin_password = "${password:32}"
+
+[config]
+env = [
+  "TR_SECRET=${tr_secret}",
+  "TR_DB_DATABASE=traduora",
+  "TR_DB_USER=traduora",
+  "TR_DB_PASSWORD=${db_password}",
+  "TR_ADMIN_EMAIL=admin@example.com",
+  "TR_ADMIN_PASSWORD=${admin_password}",
+  "TR_ADMIN_NAME=Admin"
+]
+
+[[config.domains]]
+serviceName = "traduora"
+port = 80
+host = "${main_domain}"
+
+[[config.mounts]]
+filePath = "Caddyfile"
+content = """
+:9090 {
+    handle /health {
+        reverse_proxy traduora-app:8080 {
+            rewrite /
+        }
+    }
+}
+
+:80 {
+    @sensitive path_regexp (?i)(^|/)\\.(env|git|hg|svn|htaccess|htpasswd|aws|ssh|docker|npmrc|pypirc)(/|$|\\.)|\\.(key|pem|p12|pfx|crt|cer|der|jks|keystore|kdbx|sqlite|sqlite3|db|bak|backup|sql|dump|conf|ini|log)$|(^|/)(id_rsa|id_ed25519|id_ecdsa|id_dsa|secrets?|credentials?|config\\.json|config\\.ya?ml|docker-compose\\.ya?ml|wp-config\\.php)(\\.|$|/)
+    handle @sensitive {
+        respond 404
+    }
+    handle /signup* {
+        respond "Public signups are disabled." 404
+    }
+    reverse_proxy traduora-app:8080
+}
+"""

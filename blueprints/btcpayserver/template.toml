@@ -1,0 +1,17 @@
+[variables]
+main_domain = "${domain}"
+postgres_password = "${password:32}"
+nbitcoin_network = "regtest"
+btcpay_rootpath = "/"
+
+[config]
+env = [
+  "POSTGRES_PASSWORD=${postgres_password}",
+  "NBITCOIN_NETWORK=${nbitcoin_network}",
+  "BTCPAY_ROOTPATH=${btcpay_rootpath}"
+]
+
+[[config.domains]]
+serviceName = "btcpayserver"
+port = 49392
+host = "${main_domain}"

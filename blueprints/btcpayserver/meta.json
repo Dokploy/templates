@@ -1,0 +1,19 @@
+{
+  "id": "btcpayserver",
+  "name": "BTCPay Server",
+  "version": "2.5.1",
+  "description": "Self-hosted, open-source Bitcoin payment processor with a bundled Bitcoin Core node, NBXplorer blockchain indexer, and PostgreSQL database.",
+  "logo": "btcpayserver.svg",
+  "links": {
+    "github": "https://github.com/btcpayserver/btcpayserver",
+    "website": "https://btcpayserver.org/",
+    "docs": "https://docs.btcpayserver.org/"
+  },
+  "tags": [
+    "bitcoin",
+    "payments",
+    "ecommerce",
+    "finance",
+    "self-hosted"
+  ]
+}

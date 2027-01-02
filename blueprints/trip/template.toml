@@ -1,0 +1,80 @@
+[variables]
+main_domain = "${domain}"
+trip_admin_password = "${password:32}"
+register_enable = "false"
+
+[config]
+env = [
+  "TRIP_USERNAME=admin",
+  "TRIP_PASSWORD=${trip_admin_password}",
+  "REGISTER_ENABLE=${register_enable}"
+]
+
+[[config.domains]]
+serviceName = "trip-proxy"
+port = 80
+host = "${main_domain}"
+
+[[config.mounts]]
+filePath = "Caddyfile"
+content = """
+:9090 {
+    handle /health {
+        respond 200
+    }
+}
+
+:80 {
+    @sensitive path_regexp (?i)(^|/)\\.(env|git|hg|svn|htaccess|htpasswd|aws|ssh|docker|npmrc|pypirc)(/|$|\\.)|\\.(key|pem|p12|pfx|crt|cer|der|jks|keystore|kdbx|sqlite|sqlite3|db|bak|backup|sql|dump|conf|ini|log)$|(^|/)(id_rsa|id_ed25519|id_ecdsa|id_dsa|secrets?|credentials?|config\\.json|config\\.ya?ml|docker-compose\\.ya?ml|wp-config\\.php)(\\.|$|/)
+    handle @sensitive {
+        respond 404
+    }
+    reverse_proxy trip:8000
+}
+"""
+
+[[config.mounts]]
+filePath = "health.py"
+content = """
+import urllib.request
+urllib.request.urlopen("http://127.0.0.1:8000/api/info", timeout=5)
+"""
+
+[[config.mounts]]
+filePath = "seed_admin.py"
+content = """
+import asyncio
+import os
+import sys
+
+from sqlmodel import Session, select
+
+from trip.config import ensure_secret_key
+from trip.db.core import get_engine, init_and_migrate_db, init_user_data
+from trip.models.models import User
+from trip.security import hash_password
+
+
+async def main() -> None:
+    username = os.environ.get("TRIP_USERNAME", "").strip()
+    password = os.environ.get("TRIP_PASSWORD", "")
+    if not username or not password:
+        print("TRIP_USERNAME and TRIP_PASSWORD are required", file=sys.stderr)
+        sys.exit(1)
+
+    ensure_secret_key()
+    await init_and_migrate_db()
+
+    with Session(get_engine()) as session:
+        if session.exec(select(User)).first():
+            print("Users already exist; skipping admin seed")
+            return
+        user = User(username=username, password=hash_password(password), is_admin=True)
+        session.add(user)
+        session.commit()
+        init_user_data(session, username)
+        print(f"Created initial admin user {username}")
+
+
+asyncio.run(main())
+"""

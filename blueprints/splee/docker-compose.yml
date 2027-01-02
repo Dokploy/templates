@@ -1,0 +1,47 @@
+services:
+  splee:
+    image: ghcr.io/iweisc/splee-web:0.2.3
+    restart: unless-stopped
+    depends_on:
+      - api
+    expose:
+      - 3333
+
+  # The web image proxies to http://api:8787, so this service has to keep its name.
+  api:
+    image: ghcr.io/iweisc/splee-api:0.2.3
+    restart: unless-stopped
+    init: true
+    depends_on:
+      db:
+        condition: service_healthy
+    # Passes on everything in the Environment tab, so any setting from Splee's docs can go there.
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgres://splee:${POSTGRES_PASSWORD}@db:5432/splee
+      BIND_ADDR: 0.0.0.0:8787
+    expose:
+      - 8787
+    volumes:
+      # Keeps Claude Code or Codex and its sign-in across updates.
+      - splee-home:/home/splee
+
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: splee
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: splee
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U splee"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    volumes:
+      - splee-db:/var/lib/postgresql/data
+
+volumes:
+  splee-home:
+  splee-db:

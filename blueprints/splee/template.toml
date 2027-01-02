@@ -1,0 +1,19 @@
+[variables]
+main_domain = "${domain}"
+app_secret = "${hash:64}"
+postgres_password = "${hash:32}"
+
+[config]
+env = [
+  "PUBLIC_URL=http://${main_domain}",
+  "APP_SECRET=${app_secret}",
+  "POSTGRES_PASSWORD=${postgres_password}",
+  "OPEN_SIGNUP=false",
+  "PUBLIC_AGENT=false",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "splee"
+port = 3333
+host = "${main_domain}"

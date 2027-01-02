@@ -1,0 +1,20 @@
+{
+  "id": "trip",
+  "name": "TRIP",
+  "version": "1.50.1",
+  "description": "Self-hosted minimalist map tracker and trip planner for saving points of interest, planning itineraries, and collaborating on trips.",
+  "logo": "trip.png",
+  "links": {
+    "github": "https://github.com/itskovacs/trip",
+    "website": "https://itskovacs.github.io/trip/",
+    "docs": "https://itskovacs.github.io/trip/docs/intro"
+  },
+  "tags": [
+    "maps",
+    "trips",
+    "travel",
+    "planner",
+    "poi",
+    "self-hosted"
+  ]
+}

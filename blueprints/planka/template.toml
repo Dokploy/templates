@@ -1,0 +1,20 @@
+[variables]
+main_domain = "${domain}"
+postgres_password = "${password:32}"
+secret_key = "${base64:64}"
+admin_password = "${password:32}"
+
+[config]
+env = [
+  # Generated domains are HTTP; switch APP_URL to https:// once HTTPS is enabled on the domain.
+  "APP_URL=http://${main_domain}",
+  "POSTGRES_PASSWORD=${postgres_password}",
+  "SECRET_KEY=${secret_key}",
+  "DEFAULT_ADMIN_PASSWORD=${admin_password}"
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "planka"
+port = 1337
+host = "${main_domain}"

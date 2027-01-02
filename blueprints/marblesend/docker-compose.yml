@@ -1,0 +1,54 @@
+# MarbleSend Community: self-hosted email marketing.
+#
+# After the first deploy:
+#   1. MarbleSend works only over HTTPS. In Domains, enable HTTPS (Let's Encrypt) on your own domain; the generated
+#      traefik.me address is plain http, so signing in does not work there.
+#   2. Open https://<your-domain>/migrate-web.php?setup=1 and paste SETUP_TOKEN from the Environment tab.
+#   3. In the database step use host db, database marblesend, user marblesend and DB_PASSWORD from the Environment tab.
+# Updates are installed from the Update page inside MarbleSend; changing the image tag does not update an installation
+# that already exists (the application lives on the marblesend-app volume).
+services:
+  marblesend:
+    image: ghcr.io/marblesend/marblesend:1.10.7
+    restart: unless-stopped
+    expose:
+      - 80
+    environment:
+      MARBLESEND_SETUP_TOKEN: ${SETUP_TOKEN}
+    volumes:
+      - marblesend-app:/var/www/html
+    depends_on:
+      db:
+        condition: service_healthy
+
+  worker:
+    image: ghcr.io/marblesend/marblesend:1.10.7
+    restart: unless-stopped
+    user: www-data
+    entrypoint: ["sh", "-c"]
+    command: ["while true; do if [ -f /var/www/html/app/config/config.php ]; then php /var/www/html/worker.php; fi; sleep 60; done"]
+    volumes:
+      - marblesend-app:/var/www/html
+    depends_on:
+      - marblesend
+      - db
+
+  db:
+    image: mariadb:10.11
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: marblesend
+      MARIADB_USER: marblesend
+      MARIADB_PASSWORD: ${DB_PASSWORD}
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+    volumes:
+      - marblesend-db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  marblesend-app: {}
+  marblesend-db: {}

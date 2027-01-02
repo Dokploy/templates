@@ -1,0 +1,13 @@
+{
+  "id": "obsidian",
+  "name": "Obsidian",
+  "version": "1.15.1",
+  "description": "The Obsidian note-taking app running in your browser via a remote desktop (LinuxServer image) - a private knowledge base of Markdown notes with backlinks and a graph view, with vaults stored on a persistent volume.",
+  "logo": "obsidian.svg",
+  "links": {
+    "docs": "https://help.obsidian.md",
+    "github": "https://github.com/linuxserver/docker-obsidian",
+    "website": "https://obsidian.md"
+  },
+  "tags": ["notes", "productivity", "markdown"]
+}

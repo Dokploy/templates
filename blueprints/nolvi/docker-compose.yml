@@ -1,0 +1,102 @@
+services:
+  postgres:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: nolvi
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: nolvi
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nolvi -d nolvi"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # One-shot: creates the self-signed certificate that seals signed proposals, once, in the signing volume.
+  signing-init:
+    image: alpine/openssl:3.5.4
+    restart: "no"
+    entrypoint: ["sh", "-c"]
+    command:
+      - >-
+        test -f /signing/nolvi-signing.p12 ||
+        (openssl req -x509 -newkey rsa:2048 -keyout /tmp/key.pem -out /tmp/cert.pem -days 3650 -nodes
+        -subj "/CN=Nolvi Self-Host" &&
+        openssl pkcs12 -export -out /signing/nolvi-signing.p12 -inkey /tmp/key.pem -in /tmp/cert.pem
+        -passout env:SIGNING_P12_PASSPHRASE &&
+        chmod 644 /signing/nolvi-signing.p12)
+    environment:
+      SIGNING_P12_PASSPHRASE: ${SIGNING_P12_PASSPHRASE}
+    volumes:
+      - signing:/signing
+
+  api:
+    image: ghcr.io/nolvihq/nolvi-api:1.4.0
+    restart: unless-stopped
+    environment:
+      PORT: "3000"
+      DATABASE_URL: postgresql://nolvi:${POSTGRES_PASSWORD}@postgres:5432/nolvi?schema=public
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET}
+      BETTER_AUTH_URL: ${BETTER_AUTH_URL}
+      APP_ORIGIN: ${BETTER_AUTH_URL}
+      PORTAL_APP_URL: ${PORTAL_APP_URL}
+      PORTAL_JWT_SECRET: ${PORTAL_JWT_SECRET}
+      PAYMENT_LINK_SECRET: ${PAYMENT_LINK_SECRET}
+      WEBHOOK_ENCRYPTION_KEY: ${WEBHOOK_ENCRYPTION_KEY}
+      EINVOICE_CREDENTIALS_KEYS: ${EINVOICE_CREDENTIALS_KEYS}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-sk_test_xxx}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+      SIGNING_P12_PATH: /run/secrets/nolvi-signing.p12
+      SIGNING_P12_PASSPHRASE: ${SIGNING_P12_PASSPHRASE}
+      FACTURX_URL: http://facturx:8000
+      STORAGE_DRIVER: local
+      STORAGE_LOCAL_DIR: /var/lib/nolvi/storage
+      SIGNUP_MODE: ${SIGNUP_MODE:-closed}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      MAIL_FROM: ${MAIL_FROM:-}
+    volumes:
+      - storage:/var/lib/nolvi/storage
+      - signing:/run/secrets:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      signing-init:
+        condition: service_completed_successfully
+
+  facturx:
+    image: ghcr.io/nolvihq/nolvi-facturx:1.4.0
+    restart: unless-stopped
+
+  web:
+    image: ghcr.io/nolvihq/nolvi-web:1.4.0
+    restart: unless-stopped
+
+  portal:
+    image: ghcr.io/nolvihq/nolvi-portal:1.4.0
+    restart: unless-stopped
+
+  # Single entry point, same routing as the upstream Caddyfile: the dashboard origin on port 80,
+  # the client portal origin on port 5174. Dokploy's Traefik terminates TLS in front of it.
+  caddy:
+    image: caddy:2.10
+    restart: unless-stopped
+    expose:
+      - 80
+      - 5174
+    volumes:
+      - ../files/Caddyfile:/etc/caddy/Caddyfile:ro
+    depends_on:
+      - api
+      - web
+      - portal
+
+volumes:
+  pgdata:
+  storage:
+  signing:

@@ -1,0 +1,19 @@
+[variables]
+main_domain = "${domain}"
+miniserve_password = "${password:32}"
+
+[config]
+# Sign in with username "admin" and the generated password above
+# (Dokploy shows it in this stack's environment as MINISERVE_AUTH,
+# in the form admin:<password>). See README.md.
+env = [
+  "MINISERVE_AUTH=admin:${miniserve_password}",
+]
+mounts = []
+
+# The miniserve file listing, behind HTTP basic authentication
+# with the generated password above. See README.md.
+[[config.domains]]
+serviceName = "miniserve"
+port = 8080
+host = "${main_domain}"

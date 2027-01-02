@@ -1,0 +1,16 @@
+[variables]
+main_domain = "${domain}"
+repository_password = "${password:20}"
+server_password = "${password:20}"
+
+[config]
+env = [
+  "repository_password=${repository_password}",
+  "server_password=${server_password}",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "kopia"
+port = 51515
+host = "${main_domain}"

@@ -1,0 +1,10 @@
+services:
+  redis-insight:
+    image: redis/redisinsight:3.12.0
+    restart: unless-stopped
+    expose:
+      - "5540"
+    volumes:
+      - redisinsight-data:/data
+volumes:
+  redisinsight-data:

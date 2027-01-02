@@ -1,0 +1,16 @@
+services:
+  whisper-asr-webservice:
+    image: onerahmet/openai-whisper-asr-webservice:v2.0.1
+    restart: unless-stopped
+    expose:
+      - 9000
+    environment:
+      - ASR_ENGINE=faster_whisper
+      - ASR_MODEL=base
+      - ASR_DEVICE=cpu
+      - API_KEY=${API_KEY}
+    volumes:
+      - whisper-asr-webservice-cache:/root/.cache
+
+volumes:
+  whisper-asr-webservice-cache:

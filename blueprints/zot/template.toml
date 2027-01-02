@@ -1,0 +1,16 @@
+[variables]
+main_domain = "${domain}"
+zot_user = "admin"
+zot_password = "${password:32}"
+
+[config]
+env = [
+  "ZOT_USER=${zot_user}",
+  "ZOT_PASSWORD=${zot_password}"
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "zot"
+port = 8080
+host = "${main_domain}"

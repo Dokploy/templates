@@ -1,0 +1,17 @@
+{
+  "id": "arcane",
+  "name": "Arcane",
+  "version": "v3.4.0",
+  "description": "Arcane is a modern web interface for managing Docker containers, images, volumes, networks, and Compose projects.",
+  "logo": "arcane.svg",
+  "links": {
+    "github": "https://github.com/getarcaneapp/arcane",
+    "website": "https://getarcane.app",
+    "docs": "https://getarcane.app/docs"
+  },
+  "tags": [
+    "docker",
+    "compose",
+    "management"
+  ]
+}

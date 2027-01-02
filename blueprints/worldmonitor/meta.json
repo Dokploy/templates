@@ -1,0 +1,13 @@
+{
+  "id": "worldmonitor",
+  "name": "World Monitor",
+  "version": "2.11.11",
+  "description": "Open-source real-time global intelligence dashboard with live geopolitics, conflicts, shipping, markets, and country risk on one map.",
+  "logo": "worldmonitor-icon.png",
+  "links": {
+    "github": "https://github.com/koala73/worldmonitor",
+    "website": "https://www.worldmonitor.app",
+    "docs": "https://www.worldmonitor.app/docs/documentation"
+  },
+  "tags": ["dashboard", "monitoring", "geopolitics", "intelligence", "maps", "redis"]
+}

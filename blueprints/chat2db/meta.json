@@ -1,0 +1,18 @@
+{
+  "id": "chat2db",
+  "name": "Chat2DB",
+  "version": "5.3.8",
+  "description": "Chat2DB is an open-source database management and SQL client with a web UI for browsing schemas, running queries, and visualizing data.",
+  "logo": "chat2db.png",
+  "links": {
+    "github": "https://github.com/OtterMind/Chat2DB",
+    "website": "https://chat2db.ai",
+    "docs": "https://github.com/OtterMind/Chat2DB/tree/96428d5a6598fc3a78f7fb47553f47ce4e71b02a/docs"
+  },
+  "tags": [
+    "database",
+    "sql-client",
+    "admin",
+    "query"
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "id": "multi-scrobbler",
+  "name": "multi-scrobbler",
+  "version": "0.21.7",
+  "description": "Monitor music listening from many sources and scrobble plays to Last.fm, ListenBrainz, and other clients through a mobile-friendly web dashboard.",
+  "logo": "multi-scrobbler.png",
+  "links": {
+    "github": "https://github.com/FoxxMD/multi-scrobbler",
+    "website": "https://docs.multi-scrobbler.app",
+    "docs": "https://docs.multi-scrobbler.app/installation"
+  },
+  "tags": [
+    "music",
+    "scrobbling",
+    "lastfm",
+    "monitoring"
+  ]
+}

@@ -1,0 +1,19 @@
+[variables]
+main_domain = "${domain}"
+secret_key = "${base64:32}"
+auth_password_hash = ""
+auth_required = "false"
+
+[config]
+env = [
+  "WF_SECRET_KEY=${secret_key}",
+  "WF_AUTH_PASSWORD_HASH=${auth_password_hash}",
+  "WF_AUTH_REQUIRED=${auth_required}",
+  "WF_CORS_ALLOW_ORIGINS=https://${main_domain}"
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "wealthfolio"
+port = 8088
+host = "${main_domain}"

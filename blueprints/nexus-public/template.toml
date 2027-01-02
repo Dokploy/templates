@@ -1,0 +1,10 @@
+[variables]
+main_domain = "${domain}"
+
+[config]
+env = []
+
+[[config.domains]]
+serviceName = "nexus-public"
+port = 8081
+host = "${main_domain}"

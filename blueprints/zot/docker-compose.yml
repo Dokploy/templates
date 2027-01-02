@@ -1,0 +1,102 @@
+services:
+  zot-init:
+    image: node:24-alpine
+    restart: unless-stopped
+    command:
+      - sh
+      - -c
+      - |
+        set -eu
+        rm -f /tmp/zot-init-done
+        if [ -z "$${ZOT_USER:-}" ] || [ -z "$${ZOT_PASSWORD:-}" ]; then
+          echo "zot-init: ZOT_USER and ZOT_PASSWORD must both be set and non-empty" >&2
+          exit 1
+        fi
+        apk add --no-cache openssl
+        PASS_HASH=$$(printf '%s' "$$ZOT_PASSWORD" | openssl passwd -6 -stdin)
+        case "$$PASS_HASH" in
+          '$$6$$'*) ;;
+          *) echo "zot-init: openssl did not produce an SHA-512-crypt hash" >&2; exit 1 ;;
+        esac
+        printf '%s:%s\n' "$$ZOT_USER" "$$PASS_HASH" > /etc/zot/htpasswd.tmp
+        cat > /etc/zot/config.json.tmp <<'EOF'
+        {
+          "distSpecVersion": "1.1.1",
+          "storage": {
+            "rootDirectory": "/var/lib/registry"
+          },
+          "http": {
+            "address": "0.0.0.0",
+            "port": "8080",
+            "compat": ["docker2s2"],
+            "auth": {
+              "htpasswd": {
+                "path": "/etc/zot/htpasswd"
+              },
+              "sessionDriver": {
+                "name": "local"
+              },
+              "failDelay": 1
+            },
+            "accessControl": {
+              "repositories": {
+                "**": {
+                  "defaultPolicy": ["read", "create", "update", "delete"]
+                }
+              },
+              "adminPolicy": {
+                "users": ["admin"],
+                "actions": ["read", "create", "update", "delete"]
+              }
+            }
+          },
+          "extensions": {
+            "ui": {
+              "enable": true
+            },
+            "search": {
+              "enable": true
+            }
+          },
+          "log": {
+            "level": "info"
+          }
+        }
+        EOF
+        chown 65532:65532 /etc/zot /etc/zot/htpasswd.tmp /etc/zot/config.json.tmp
+        chmod 640 /etc/zot/htpasswd.tmp /etc/zot/config.json.tmp
+        if [ "$$(stat -c %u /var/lib/registry)" != "65532" ]; then
+          chown -R 65532:65532 /var/lib/registry
+        fi
+        mv /etc/zot/htpasswd.tmp /etc/zot/htpasswd
+        mv /etc/zot/config.json.tmp /etc/zot/config.json
+        touch /tmp/zot-init-done
+        echo "zot-init: config and htpasswd written for user $$ZOT_USER"
+        sleep infinity
+    healthcheck:
+      test: ["CMD-SHELL", "test -f /tmp/zot-init-done && test -s /etc/zot/config.json && test -s /etc/zot/htpasswd && grep -q docker2s2 /etc/zot/config.json && grep -qF ':$$6$$' /etc/zot/htpasswd"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+    environment:
+      ZOT_USER: ${ZOT_USER}
+      ZOT_PASSWORD: ${ZOT_PASSWORD}
+    volumes:
+      - zot-config:/etc/zot
+      - zot-data:/var/lib/registry
+
+  zot:
+    image: ghcr.io/project-zot/zot:v2.1.24-nonroot
+    restart: unless-stopped
+    depends_on:
+      zot-init:
+        condition: service_healthy
+    expose:
+      - "8080"
+    volumes:
+      - zot-data:/var/lib/registry
+      - zot-config:/etc/zot:ro
+
+volumes:
+  zot-data:
+  zot-config:

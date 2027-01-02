@@ -1,0 +1,50 @@
+services:
+  gocd:
+    image: gocd/gocd-server:v26.2.0
+    restart: unless-stopped
+    expose:
+      - 8153
+    volumes:
+      - gocd-data:/godata
+      - gocd-home:/home/go
+
+  gocd-agent:
+    image: gocd/gocd-agent-alpine:v26.2.0
+    restart: unless-stopped
+    depends_on:
+      - gocd
+    environment:
+      - GO_SERVER_URL=http://gocd:8153/go
+    volumes:
+      - gocd-agent-data:/godata
+      - gocd-agent-home:/home/go
+
+  proxy:
+    image: caddy:2.11.9-alpine
+    restart: unless-stopped
+    depends_on:
+      - gocd
+    expose:
+      - "8080"
+    environment:
+      PROXY_USERNAME: ${proxy_username}
+      PROXY_PASSWORD: ${proxy_password}
+    # The app has no login of its own: Caddy puts HTTP basic auth in front of it.
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        HASH=$$(caddy hash-password --plaintext "$$PROXY_PASSWORD")
+        cat > /etc/caddy/Caddyfile <<EOF
+        :8080 {
+            basic_auth {
+                $$PROXY_USERNAME $$HASH
+            }
+            reverse_proxy gocd:8153
+        }
+        EOF
+        exec caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
+volumes:
+  gocd-data:
+  gocd-home:
+  gocd-agent-data:
+  gocd-agent-home:

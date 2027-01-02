@@ -1,0 +1,18 @@
+[variables]
+main_domain = "${domain}"
+relay_api_key = "${password:32}"
+relay_admin_key = "${password:32}"
+
+[config]
+env = [
+  "RELAY_HOST=${main_domain}",
+  "RELAY_API_KEY=${relay_api_key}",
+  "RELAY_ADMIN_KEY=${relay_admin_key}",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "ai-relay"
+port = 3000
+host = "${main_domain}"
+

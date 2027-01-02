@@ -1,0 +1,13 @@
+services:
+  nexus-public:
+    image: sonatype/nexus3:3.98.1
+    restart: unless-stopped
+    expose:
+      - 8081
+    environment:
+      INSTALL4J_ADD_VM_PARAMS: "-Xms1024m -Xmx2048m -XX:MaxDirectMemorySize=2048m -Dnexus.security.randompassword=false"
+    volumes:
+      - nexus-data:/nexus-data
+
+volumes:
+  nexus-data:

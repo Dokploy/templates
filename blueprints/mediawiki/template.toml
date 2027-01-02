@@ -1,0 +1,41 @@
+[variables]
+main_domain = "${domain}"
+db_password = "${password:20}"
+
+[config]
+env = [
+"db_password=${db_password}"
+]
+
+[[config.domains]]
+serviceName = "mediawiki"
+port = 80
+host = "${main_domain}"
+
+[[config.mounts]]
+filePath = "LocalSettings.php"
+content = """
+<?php
+# Placeholder LocalSettings.php shipped by the Dokploy template.
+#
+# MediaWiki is not configured yet. This file is only loaded on normal
+# wiki pages (the installer at /mw-config/ does not load it), so it
+# shows setup guidance instead of a fatal error. After completing the
+# installer, replace the ENTIRE content of this file mount in Dokploy
+# with the LocalSettings.php file the installer offers for download,
+# then redeploy. See the template README for the database settings
+# and the public-editing lockdown snippet.
+if ( !defined( 'MEDIAWIKI' ) ) {
+	exit;
+}
+echo '<h1>MediaWiki setup</h1>';
+echo '<p>This wiki is not configured yet. ';
+echo '<a href=\"/mw-config/\">Run the MediaWiki installer</a> ';
+echo 'immediately, before sharing this URL: the installer is open ';
+echo 'to the first visitor, who becomes the administrator.</p>';
+echo '<p>When the installer finishes, download the generated ';
+echo '<code>LocalSettings.php</code>, paste its full contents into ';
+echo 'this file mount in Dokploy (replacing this placeholder), ';
+echo 'and redeploy the stack.</p>';
+exit;
+"""

@@ -1,0 +1,14 @@
+[variables]
+main_domain = "${domain}"
+access_token = "${password:32}"
+
+[config]
+env = [
+  "ACCESS_TOKEN=${access_token}",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "denokv"
+port = 4512
+host = "${main_domain}"

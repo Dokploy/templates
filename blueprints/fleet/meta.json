@@ -1,0 +1,17 @@
+{
+  "id": "fleet",
+  "name": "Fleet",
+  "version": "5.0.1",
+  "description": "Device management and osquery platform (Fleet Free) with MySQL and Redis.",
+  "links": {
+    "github": "https://github.com/fleetdm/fleet",
+    "website": "https://fleetdm.com",
+    "docs": "https://fleetdm.com/docs"
+  },
+  "logo": "fleet.svg",
+  "tags": [
+    "mdm",
+    "osquery",
+    "device-management"
+  ]
+}

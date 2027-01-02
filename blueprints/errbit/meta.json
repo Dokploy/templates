@@ -1,0 +1,17 @@
+{
+  "id": "errbit",
+  "name": "Errbit",
+  "version": "0.11.7",
+  "description": "Open-source, self-hosted error catcher, Airbrake API compliant, for collecting and managing application errors.",
+  "links": {
+    "github": "https://github.com/errbit/errbit",
+    "website": "https://errbit.com",
+    "docs": "https://github.com/errbit/errbit/tree/main/docs"
+  },
+  "logo": "errbit.svg",
+  "tags": [
+    "error-tracking",
+    "monitoring",
+    "airbrake"
+  ]
+}

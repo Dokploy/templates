@@ -1,0 +1,42 @@
+services:
+  keila:
+    image: pentacent/keila:0.40.2
+    restart: unless-stopped
+    depends_on:
+      keila-postgres:
+        condition: service_healthy
+    expose:
+      - "4000"
+    environment:
+      URL_HOST: ${main_domain}
+      URL_SCHEMA: https
+      SECRET_KEY_BASE: ${secret_key_base}
+      DB_URL: postgres://keila:${db_password}@keila-postgres/keila
+      KEILA_USER: admin@example.com
+      KEILA_PASSWORD: ${admin_password}
+      DISABLE_REGISTRATION: "true"
+      USER_CONTENT_DIR: /var/lib/keila/uploads
+      MAILER_SMTP_HOST: smtp.example.com
+      MAILER_SMTP_PORT: "587"
+      MAILER_SMTP_USER: keila@${main_domain}
+      MAILER_SMTP_PASSWORD: change-me
+      MAILER_SMTP_FROM_EMAIL: keila@${main_domain}
+    volumes:
+      - keila-uploads:/var/lib/keila/uploads
+  keila-postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: keila
+      POSTGRES_USER: keila
+      POSTGRES_PASSWORD: ${db_password}
+    volumes:
+      - keila-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U keila -d keila"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+volumes:
+  keila-uploads:
+  keila-postgres-data:

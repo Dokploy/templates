@@ -1,0 +1,14 @@
+[variables]
+main_domain = "${domain}"
+admin_password = "${password:16}"
+
+[config]
+env = [
+  "SILLYTAVERN_BASICAUTHUSER_PASSWORD=${admin_password}",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "sillytavern"
+port = 8000
+host = "${main_domain}"

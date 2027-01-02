@@ -1,0 +1,13 @@
+[variables]
+main_domain = "${domain}"
+api_key = "${password:32}"
+
+[config]
+env = [
+  "API_KEY=${api_key}"
+]
+
+[[config.domains]]
+serviceName = "whisper-asr-webservice"
+port = 9000
+host = "${main_domain}"

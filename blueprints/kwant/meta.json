@@ -1,0 +1,19 @@
+{
+  "id": "kwant",
+  "name": "kwant",
+  "version": "0.12.28",
+  "description": "Open-source, self-hosted team of AI bots in one Rust binary + SQLite — with isolated spaces, @mention handoffs, routines, approvals, MCP tools, and local Ollama support.",
+  "logo": "kwant.svg",
+  "links": {
+    "github": "https://github.com/alexsergivan/kwant",
+    "website": "https://kwant.si",
+    "docs": "https://kwant.si/docs/install"
+  },
+  "tags": [
+    "ai",
+    "agents",
+    "automation",
+    "llm",
+    "self-hosted"
+  ]
+}

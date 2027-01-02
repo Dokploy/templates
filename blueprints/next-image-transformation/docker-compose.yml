@@ -1,0 +1,19 @@
+services:
+  next-image-transformation:
+    image: ghcr.io/coollabsio/next-image-transformation:0.0.3
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      ALLOWED_REMOTE_DOMAINS: "*"
+      IMGPROXY_URL: http://imgproxy:8080
+    depends_on:
+      - imgproxy
+    expose:
+      - "3000"
+  imgproxy:
+    image: darthsim/imgproxy:v3.31.4
+    restart: unless-stopped
+    environment:
+      IMGPROXY_AUTO_WEBP: "true"
+      IMGPROXY_JPEG_PROGRESSIVE: "true"
+      IMGPROXY_USE_ETAG: "true"

@@ -1,0 +1,19 @@
+[variables]
+main_domain = "${domain}"
+app_secret = "${hash:64}"
+postgres_password = "${hash:48}"
+
+[config]
+# The generated preview domain defaults to HTTP. Before first use on a
+# public server, enable HTTPS and set APP_URL to the same HTTPS origin.
+env = [
+  "APP_URL=http://${main_domain}",
+  "APP_SECRET=${app_secret}",
+  "POSTGRES_PASSWORD=${postgres_password}",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "wrenlore"
+port = 3000
+host = "${main_domain}"

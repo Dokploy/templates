@@ -1,0 +1,14 @@
+services:
+  motioneye:
+    image: ghcr.io/motioneye-project/motioneye:0.44.0
+    restart: unless-stopped
+    expose:
+      - "8765"
+    environment:
+      TZ: Etc/UTC
+    volumes:
+      - motioneye-config:/etc/motioneye
+      - motioneye-media:/var/lib/motioneye
+volumes:
+  motioneye-config:
+  motioneye-media:

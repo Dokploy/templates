@@ -1,0 +1,65 @@
+services:
+  vigil:
+    image: valeriansaliou/vigil:v1.29.1
+    restart: unless-stopped
+    expose:
+      - 8080
+    # Vigil expands ${VAR} in its config from the container environment.
+    environment:
+      VIGIL_MANAGER_TOKEN: ${VIGIL_MANAGER_TOKEN}
+      VIGIL_REPORTER_TOKEN: ${VIGIL_REPORTER_TOKEN}
+    configs:
+      - source: vigil-cfg
+        target: /etc/vigil.cfg
+configs:
+  vigil-cfg:
+    content: |
+      [server]
+      log_level = "info"
+      inet = "0.0.0.0:8080"
+      workers = 4
+      mcp_server = false
+      manager_token = "$${VIGIL_MANAGER_TOKEN}"
+      reporter_token = "$${VIGIL_REPORTER_TOKEN}"
+      [assets]
+      path = "./res/assets/"
+      [branding]
+      page_title = "Status"
+      page_url = "https://${VIGIL_DOMAIN}/"
+      company_name = "My Services"
+      icon_color = "#1972F5"
+      icon_url = "https://valeriansaliou.github.io/vigil/images/crisp-icon.png"
+      logo_color = "#1972F5"
+      logo_url = "https://valeriansaliou.github.io/vigil/images/crisp-logo.svg"
+      website_url = "https://${VIGIL_DOMAIN}/"
+      support_url = "https://${VIGIL_DOMAIN}/"
+      [metrics]
+      poll_interval = 120
+      poll_retry = 2
+      poll_retry_wait = 500
+      poll_http_status_healthy_above = 200
+      poll_http_status_healthy_below = 400
+      poll_delay_dead = 10
+      poll_delay_sick = 5
+      poll_parallelism = 4
+      push_delay_dead = 20
+      push_system_cpu_sick_above = 0.90
+      push_system_ram_sick_above = 0.90
+      script_interval = 300
+      script_parallelism = 2
+      local_delay_dead = 40
+      [notify]
+      startup_notification = false
+      reminder_interval = 300
+      reminder_backoff_function = "linear"
+      reminder_backoff_limit = 3
+      reminder_escalate = false
+      [probe]
+      [[probe.service]]
+      id = "example"
+      label = "Example"
+      [[probe.service.node]]
+      id = "example-web"
+      label = "Example Website"
+      mode = "poll"
+      replicas = ["https://example.com"]

@@ -1,0 +1,17 @@
+{
+  "id": "copyparty",
+  "name": "Copyparty",
+  "version": "1.20.29",
+  "description": "Copyparty is a portable file server that turns almost any device into a file server with resumable uploads and downloads, deduplication, a media player, thumbnails and a web UI - all in one file.",
+  "logo": "copyparty.svg",
+  "links": {
+    "github": "https://github.com/9001/copyparty",
+    "website": "https://copyparty.eu/",
+    "docs": "https://github.com/9001/copyparty"
+  },
+  "tags": [
+    "file-sharing",
+    "files",
+    "media"
+  ]
+}

@@ -1,0 +1,10 @@
+services:
+  bludit:
+    image: bludit/docker:3.20.0
+    restart: unless-stopped
+    expose:
+      - "80"
+    volumes:
+      - bludit-content:/var/www/html/bl-content
+volumes:
+  bludit-content:

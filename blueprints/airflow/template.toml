@@ -1,0 +1,20 @@
+[variables]
+main_domain = "${domain}"
+postgres_password = "${hash:32}"
+fernet_key = "${base64:32}"
+jwt_secret = "${hash:32}"
+admin_password = "${password:32}"
+
+[config]
+env = [
+  "POSTGRES_PASSWORD=${postgres_password}",
+  "FERNET_KEY=${fernet_key}",
+  "AIRFLOW__API_AUTH__JWT_SECRET=${jwt_secret}",
+  "_AIRFLOW_WWW_USER_USERNAME=airflow",
+  "_AIRFLOW_WWW_USER_PASSWORD=${admin_password}",
+]
+
+[[config.domains]]
+serviceName = "airflow"
+port = 8080
+host = "${main_domain}"

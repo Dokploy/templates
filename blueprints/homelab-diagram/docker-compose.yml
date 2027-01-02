@@ -1,0 +1,24 @@
+# Homelab Diagram, following upstream's Docker instructions
+# (Goblinmine/homelab-diagram): the official multi-arch image serves the
+# editor on port 8080 and stores nothing — every visitor's diagrams are
+# autosaved in their own browser and in the .homelab.json files they save,
+# so the template needs no volume and no database.
+#
+# WARNING — auth exposure: there is NO login. Anyone who can reach the
+# domain can open the editor, but the server holds no accounts and no
+# diagrams, so a visitor only ever sees their own browser's autosave.
+# The MCP endpoint for AI assistants is enabled with a generated token
+# (HOMELAB_MCP_TOKEN, see README.md); the script export API stays off.
+
+services:
+  homelab-diagram:
+    image: ghcr.io/goblinmine/homelab-diagram:0.6.1
+    restart: unless-stopped
+    expose:
+      - 8080
+    environment:
+      # Enables the MCP endpoint at /mcp for AI assistants. The token is
+      # generated at deploy time; find it in the HOMELAB_MCP_TOKEN
+      # environment variable. Remove this variable and redeploy to turn
+      # MCP off.
+      HOMELAB_MCP_TOKEN: ${HOMELAB_MCP_TOKEN}

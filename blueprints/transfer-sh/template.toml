@@ -1,0 +1,15 @@
+[variables]
+main_domain = "${domain}"
+auth_password = "${password:24}"
+
+[config]
+env = [
+  "HTTP_AUTH_USER=admin",
+  "HTTP_AUTH_PASS=${auth_password}",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "transfer-sh"
+port = 8080
+host = "${main_domain}"

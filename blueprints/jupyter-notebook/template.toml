@@ -1,0 +1,14 @@
+[variables]
+main_domain = "${domain}"
+jupyter_token = "${password:32}"
+
+[config]
+env = [
+  "JUPYTER_TOKEN=${jupyter_token}",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "jupyter-notebook"
+port = 8888
+host = "${main_domain}"

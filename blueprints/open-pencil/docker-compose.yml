@@ -1,0 +1,226 @@
+# OpenPencil Cloud, following upstream's self-hosted example
+# (packages/cloud/deploy/compose.self-hosted.yml in open-pencil/open-pencil),
+# adapted for Dokploy: instead of sharing one localhost network namespace,
+# the app, the S3 store, and Mailpit each get their own domain. Browsers
+# upload documents straight to object storage through presigned URLs, so the
+# storage domain in S3_ENDPOINT must be reachable from the browser, and the
+# server reaches the same endpoint for its own storage calls.
+#
+# WARNING — auth exposure: registration is OPEN. Anyone who can reach the
+# main domain can create an account (enrollment mode "open", email/password
+# sign-up enabled) and use the editor without an account (local_editor).
+# Email confirmation is mandatory, and mail is captured by the bundled
+# Mailpit instead of being delivered. See README.md before exposing this
+# template to the internet; close or gate registration in the mounted
+# openpencil-cloud.toml for a private instance.
+
+services:
+  open-pencil:
+    image: ghcr.io/open-pencil/cloud:0.17.0
+    restart: unless-stopped
+    expose:
+      - 8787
+    depends_on:
+      postgres:
+        condition: service_healthy
+      bucket:
+        condition: service_completed_successfully
+    environment:
+      OPENPENCIL_CLOUD_CONFIG: /etc/openpencil/openpencil-cloud.toml
+      DATABASE_URL: postgresql://openpencil:${POSTGRES_PASSWORD}@postgres:5432/openpencil
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET}
+      S3_ACCESS_KEY_ID: openpencil
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY}
+    configs:
+      - source: cloud_toml
+        target: /etc/openpencil/openpencil-cloud.toml
+
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: openpencil
+      POSTGRES_USER: openpencil
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U openpencil -d openpencil']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    volumes:
+      - database:/var/lib/postgresql/data
+
+  seaweedfs:
+    image: chrislusf/seaweedfs:4.41
+    restart: unless-stopped
+    expose:
+      - 8333
+    command:
+      - server
+      - -dir=/data
+      - -ip.bind=0.0.0.0
+      - -s3
+      - -s3.port=8333
+      - -s3.config=/etc/seaweedfs/s3.json
+    volumes:
+      - storage:/data
+    configs:
+      - source: s3_json
+        target: /etc/seaweedfs/s3.json
+    healthcheck:
+      test: ['CMD', 'nc', '-z', '127.0.0.1', '8333']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  # One-shot job that creates the bucket OpenPencil expects, as in upstream's
+  # example compose file. The app waits for it to complete successfully.
+  bucket:
+    image: amazon/aws-cli:2.27.49
+    depends_on:
+      seaweedfs:
+        condition: service_healthy
+    environment:
+      AWS_ACCESS_KEY_ID: openpencil
+      AWS_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY}
+      AWS_DEFAULT_REGION: us-east-1
+    entrypoint: ['/bin/sh', '-c']
+    command:
+      - >-
+        aws --endpoint-url http://seaweedfs:8333 s3api head-bucket --bucket openpencil
+        || aws --endpoint-url http://seaweedfs:8333 s3api create-bucket --bucket openpencil
+
+  # Captures confirmation and password-reset mail; nothing is delivered to
+  # real inboxes. The inbox is behind basic auth (admin / MAILPIT_PASSWORD).
+  mailpit:
+    image: axllent/mailpit:v1.31.0
+    restart: unless-stopped
+    expose:
+      - 8025
+    environment:
+      MP_DISABLE_VERSION_CHECK: 'true'
+      MP_SMTP_DISABLE_RDNS: 'true'
+      MP_UI_AUTH: admin:${MAILPIT_PASSWORD}
+
+configs:
+  # Upstream's self-hosted openpencil-cloud.toml, with the public URL and
+  # storage endpoint pointed at this template's generated domains and
+  # passkeys disabled (WebAuthn needs a secure context; enable them in this
+  # file once the main domain serves HTTPS).
+  cloud_toml:
+    content: |
+      schema_version = 2
+
+      [deployment]
+      mode = "self-hosted"
+      public_url = "${OPENPENCIL_PUBLIC_URL}"
+      indexing = "deny"
+      local_editor = true
+
+      [database]
+
+      # "open" lets anyone sign up; use "approval" or "closed" for a
+      # private instance (see README.md).
+      [authentication.enrollment]
+      mode = "open"
+      notification_emails = []
+
+      [authentication.email_password]
+      enabled = true
+      sign_up = true
+      minimum_password_length = 8
+      maximum_password_length = 128
+      verification_link_lifetime_minutes = 60
+      password_reset_link_lifetime_minutes = 60
+      compromised_password_check = false
+
+      [authentication.mfa]
+      required_for_admins = false
+      totp = true
+      recovery_codes = true
+      trusted_device_lifetime_days = 14
+
+      [authentication.passkeys]
+      enabled = false
+      rp_name = "OpenPencil Cloud"
+
+      [authentication.trusted_proxies]
+      headers = []
+      addresses = []
+
+      [object_storage]
+      endpoint = "${S3_ENDPOINT}"
+      region = "us-east-1"
+      bucket = "openpencil"
+      force_path_style = true
+      checksum_verification = "metadata"
+      maximum_upload_bytes = 1073741824
+
+      [collaboration]
+      maximum_message_bytes = 1048576
+      maximum_connections_per_room = 1000
+
+      [documents]
+      retention_days = 30
+      purge_grace_days = 7
+
+      [email]
+      transport = "smtp"
+      from = "OpenPencil Cloud <cloud@${MAIN_DOMAIN}>"
+
+      [email.smtp]
+      host = "mailpit"
+      port = 1025
+      secure = false
+
+      [workers.email]
+      batch_size = 50
+      interval_ms = 5000
+      lease_ms = 300000
+      maximum_attempts = 5
+
+      [workers.cleanup]
+      enabled = true
+      batch_size = 100
+      interval_ms = 60000
+      lease_ms = 300000
+
+      [entitlements]
+      source = "static"
+
+      [entitlements.documents]
+      maximum_file_bytes = 1073741824
+      revision_history = true
+
+      [entitlements.storage]
+      maximum_bytes = 1099511627776
+
+      [entitlements.sharing]
+      links = true
+      guest_view = true
+      guest_edit = false
+      guest_presence = true
+
+      [entitlements.collaboration]
+      enabled = true
+      maximum_participants = 100
+  s3_json:
+    content: |
+      {
+        "identities": [
+          {
+            "name": "openpencil-cloud",
+            "credentials": [
+              {
+                "accessKey": "openpencil",
+                "secretKey": "${S3_SECRET_ACCESS_KEY}"
+              }
+            ],
+            "actions": ["Admin", "Read", "List", "Write"]
+          }
+        ]
+      }
+
+volumes:
+  database:
+  storage:

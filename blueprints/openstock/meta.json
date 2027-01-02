@@ -1,0 +1,18 @@
+{
+  "id": "openstock",
+  "name": "OpenStock",
+  "version": "2026.11.22",
+  "description": "OpenStock is an open-source market platform for tracking prices, watching a personalized watchlist, and exploring company insights across global markets.",
+  "logo": "openstock.png",
+  "links": {
+    "github": "https://github.com/Open-Dev-Society/OpenStock",
+    "website": "https://openstock.opendevsociety.org",
+    "docs": "https://github.com/Open-Dev-Society/OpenStock#self-hosting"
+  },
+  "tags": [
+    "finance",
+    "stocks",
+    "market-data",
+    "watchlist"
+  ]
+}

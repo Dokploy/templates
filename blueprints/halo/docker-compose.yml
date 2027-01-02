@@ -1,0 +1,44 @@
+services:
+  halo:
+    image: halohub/halo:2.28
+    restart: unless-stopped
+    depends_on:
+      halo-db:
+        condition: service_healthy
+    environment:
+      JAVA_TOOL_OPTIONS: "-Xms256m -Xmx768m"
+    command:
+      - --halo.external-url=https://${main_domain}/
+      - --spring.r2dbc.url=r2dbc:pool:postgresql://halo-db:5432/halo
+      - --spring.r2dbc.username=halo
+      - --spring.r2dbc.password=${db_password}
+      - --spring.sql.init.platform=postgresql
+      - --halo.work-dir=/root/.halo2
+    volumes:
+      - halo-data:/root/.halo2
+    expose:
+      - "8090"
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8090' || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 60s
+  halo-db:
+    image: postgres:15.4
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: halo
+      POSTGRES_USER: halo
+      POSTGRES_PASSWORD: ${db_password}
+    volumes:
+      - halo-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U halo -d halo"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+volumes:
+  halo-data:
+  halo-db-data:

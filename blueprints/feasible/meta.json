@@ -1,0 +1,13 @@
+{
+  "id": "feasible",
+  "name": "Feasible",
+  "version": "0.0.79",
+  "description": "Feasible is self-hosted web analytics with no cookies: one Go binary with a SQLite database per account.",
+  "logo": "feasible.svg",
+  "links": {
+    "github": "https://github.com/Feasible-Analytics/app.feasible.lol",
+    "website": "https://feasible.lol/",
+    "docs": "https://feasible.lol/docs/self-hosting/"
+  },
+  "tags": ["analytics", "self-hosted", "privacy"]
+}

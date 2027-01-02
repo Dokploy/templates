@@ -1,0 +1,58 @@
+services:
+  peertube:
+    image: chocobozzz/peertube:v8.3.2
+    restart: unless-stopped
+    expose:
+      - "9000"
+    environment:
+      - PEERTUBE_DB_HOSTNAME=postgres
+      - PEERTUBE_DB_USERNAME=peertube
+      - PEERTUBE_DB_PASSWORD=${DB_PASSWORD}
+      - PEERTUBE_DB_SSL=false
+      - PEERTUBE_WEBSERVER_HOSTNAME=${WEBSERVER_HOSTNAME}
+      - PEERTUBE_WEBSERVER_HTTPS=true
+      - PEERTUBE_WEBSERVER_PORT=443
+      - PEERTUBE_REDIS_HOSTNAME=redis
+      - PEERTUBE_ADMIN_EMAIL=${ADMIN_EMAIL}
+      - PEERTUBE_SIGNUP_ENABLED=false
+      - PEERTUBE_SECRET=${PEERTUBE_SECRET}
+    volumes:
+      - pt-data:/data
+      - pt-config:/config
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:15-alpine
+    restart: unless-stopped
+    environment:
+      - POSTGRES_USER=peertube
+      - POSTGRES_PASSWORD=${DB_PASSWORD}
+      - POSTGRES_DB=peertube
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U peertube -d peertube"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "PING"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  pt-data: {}
+  pt-config: {}
+  pg-data: {}
+  redis-data: {}

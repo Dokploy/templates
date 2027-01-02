@@ -1,0 +1,17 @@
+[variables]
+main_domain = "${domain}"
+postgres_password = "${hash:64}"
+
+[config]
+env = [
+  "FRONTEND_URL=https://${main_domain}",
+  "HEYM_ADMIN_EMAILS=${email}",
+  "POSTGRES_PASSWORD=${postgres_password}"
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "heym"
+port = 4017
+host = "${main_domain}"
+path = "/"

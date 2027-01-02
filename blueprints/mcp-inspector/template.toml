@@ -1,0 +1,19 @@
+[variables]
+main_domain = "${domain}"
+api_token = "${password:24}"
+inspector_username = "admin"
+inspector_password = "${password:24}"
+
+[config]
+env = [
+  "main_domain=${main_domain}",
+  "api_token=${api_token}",
+  "inspector_username=${inspector_username}",
+  "inspector_password=${inspector_password}",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "proxy"
+port = 8080
+host = "${main_domain}"

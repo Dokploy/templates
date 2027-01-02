@@ -1,0 +1,8 @@
+services:
+  thanos:
+    image: quay.io/thanos/thanos:v0.42.5
+    restart: unless-stopped
+    command: ["query", "--http-address=0.0.0.0:10902", "--grpc-address=0.0.0.0:10901"]
+    expose:
+      - "10902"
+      - "10901"

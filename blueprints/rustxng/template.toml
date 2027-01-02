@@ -1,0 +1,37 @@
+[variables]
+main_domain = "${domain}"
+server_secret = "${hash:64}"
+
+[config]
+env = [
+  "RUST_LOG=info",
+  "SEARXNG_SETTINGS_PATH=/app/settings.toml",
+]
+
+[[config.mounts]]
+filePath = "/app/settings.toml"
+content = """
+[general]
+debug = false
+instance_name = "RustXNG"
+enable_metrics = true
+
+[server]
+bind_address = "0.0.0.0"
+port = 29483
+secret_key = "${server_secret}"
+base_url = "http://${main_domain}/"
+limiter = true
+method = "POST"
+
+[search]
+safe_search = 0
+default_lang = "auto"
+local_index_path = "/var/lib/rustxng/index-docs"
+formats = ["html", "csv", "json", "rss"]
+"""
+
+[[config.domains]]
+serviceName = "rustxng"
+port = 29483
+host = "${main_domain}"

@@ -1,0 +1,23 @@
+[variables]
+main_domain = "${domain}"
+leaka_password = "${password:24}"
+secret_store_key = "${password:43}="
+
+[config]
+env = [
+  "# Sign in as leaka with this password",
+  "LEAKA_PASSWORD=${leaka_password}",
+  "# Keep this key: stored secrets can't be read without it",
+  "SECRET_STORE_KEY=${secret_store_key}",
+  "# Optional. You can add a model key in Leaka's Settings instead",
+  "LLM_PROVIDER=openai",
+  "OPENAI_API_KEY=",
+  "ANTHROPIC_API_KEY=",
+  "OPENROUTER_API_KEY=",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "leaka"
+port = 80
+host = "${main_domain}"

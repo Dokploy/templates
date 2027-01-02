@@ -1,0 +1,14 @@
+services:
+  swingmusic:
+    image: ghcr.io/swingmx/swingmusic:v3.1.0
+    restart: unless-stopped
+    expose:
+      - 1970
+    environment:
+      SWINGMUSIC_PORT: 1970
+    volumes:
+      - swingmusic-config:/config
+      - swingmusic-music:/music
+volumes:
+  swingmusic-config:
+  swingmusic-music:

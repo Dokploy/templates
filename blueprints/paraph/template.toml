@@ -1,0 +1,19 @@
+[variables]
+main_domain = "${domain}"
+postgres_password = "${password:32}"
+local_admin_password = "${password:32}"
+local_admin_email = "admin@${main_domain}"
+
+[config]
+env = [
+  "POSTGRES_PASSWORD=${postgres_password}",
+  "PARAPH__APP__PUBLIC_URL=http://${main_domain}",
+  "PARAPH__AUTH__LOCAL_ADMIN_EMAIL=${local_admin_email}",
+  "PARAPH__AUTH__LOCAL_ADMIN_PASSWORD=${local_admin_password}",
+  "PARAPH__SERVER__TRUSTED_PROXIES=10.0.1.0/24",
+]
+
+[[config.domains]]
+serviceName = "paraph"
+port = 8080
+host = "${main_domain}"

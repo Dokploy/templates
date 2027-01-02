@@ -1,0 +1,13 @@
+{
+  "id": "supacrm",
+  "name": "supacrm",
+  "version": "0.2.2",
+  "description": "Open-source CRM that your AI assistant reads and writes over MCP, with a pipeline board. Sign in with the OWNER_KEY from the Environment tab.",
+  "logo": "logo.svg",
+  "links": {
+    "github": "https://github.com/alexandre-sarfati/supacrm",
+    "website": "https://supacrm.ai",
+    "docs": "https://github.com/alexandre-sarfati/supacrm#readme"
+  },
+  "tags": ["crm", "mcp", "ai", "self-hosted"]
+}

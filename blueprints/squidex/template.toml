@@ -1,0 +1,15 @@
+[variables]
+main_domain = "${domain}"
+admin_password = "Aa1!${password:16}"
+
+[config]
+env = [
+  "main_domain=${main_domain}",
+  "admin_password=${admin_password}",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "squidex-proxy"
+port = 8080
+host = "${main_domain}"

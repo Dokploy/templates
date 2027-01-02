@@ -1,0 +1,14 @@
+[variables]
+main_domain = "${domain}"
+secret_key_base = "${base64:48}"
+
+[config]
+env = [
+  "secret_key_base=${secret_key_base}",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "proxy"
+port = 8080
+host = "${main_domain}"

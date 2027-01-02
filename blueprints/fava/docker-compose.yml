@@ -1,0 +1,26 @@
+services:
+  fava-init:
+    image: busybox:1.37
+    command:
+      - sh
+      - -c
+      - |
+        if [ ! -f /bean/main.beancount ]; then
+          printf '%s\n' 'option "title" "My Ledger"' 'option "operating_currency" "USD"' '2024-01-01 open Assets:Cash USD' '2024-01-01 open Equity:Opening-Balances USD' '2024-01-01 open Expenses:Food USD' '2024-01-02 * "Opening balance"' '  Assets:Cash  1000.00 USD' '  Equity:Opening-Balances' '2024-01-03 * "Groceries"' '  Expenses:Food  25.50 USD' '  Assets:Cash' > /bean/main.beancount
+        fi
+    volumes:
+      - fava-data:/bean
+  fava:
+    image: yegle/fava:v1.30
+    restart: unless-stopped
+    expose:
+      - "5000"
+    environment:
+      - BEANCOUNT_FILE=/bean/main.beancount
+    volumes:
+      - fava-data:/bean
+    depends_on:
+      fava-init:
+        condition: service_completed_successfully
+volumes:
+  fava-data:

@@ -1,6 +1,6 @@
 services:
   database:
-    image: mariadb:10.5
+    image: mariadb:11.4
     restart: always
     command: --default-authentication-plugin=mysql_native_password
     volumes:
@@ -11,10 +11,10 @@ services:
       MYSQL_PASSWORD:
       MYSQL_ROOT_PASSWORD:
   cache:
-    image: redis:alpine
+    image: redis:7-alpine
     restart: always
   panel:
-    image: ghcr.io/pterodactyl/panel:latest
+    image: ghcr.io/pterodactyl/panel:v2.0.0
     restart: always
     links:
       - database
@@ -37,12 +37,6 @@ services:
       MYSQL_PASSWORD:
       MYSQL_ROOT_PASSWORD:
       DB_CONNECTION: "mysql"
-
-networks:
-  default:
-    ipam:
-      config:
-        - subnet: 172.20.0.0/16
 
 volumes:
   pterodb:

@@ -1,0 +1,13 @@
+[variables]
+main_domain = "${domain}"
+
+[config]
+env = [
+  "app_url=http://${main_domain}",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "writefreely"
+port = 8080
+host = "${main_domain}"

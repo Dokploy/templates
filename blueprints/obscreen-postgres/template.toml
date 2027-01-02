@@ -1,0 +1,20 @@
+[variables]
+main_domain = "${domain}"
+secret_key = "${hash:32}"
+postgres_user = "${username}"
+postgres_password = "${password:32}"
+postgres_database = "obscreen"
+
+[config]
+
+[[config.domains]]
+serviceName = "obscreen"
+port = 5000
+host = "${main_domain}"
+
+[config.env]
+SECRET_KEY = "${secret_key}"
+EXTERNAL_URL = "http://${main_domain}"
+POSTGRES_USER = "${postgres_user}"
+POSTGRES_PASSWORD = "${postgres_password}"
+POSTGRES_DB = "${postgres_database}"

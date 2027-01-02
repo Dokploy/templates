@@ -1,0 +1,23 @@
+services:
+  maintainerr-init:
+    image: busybox:1.37
+    restart: "no"
+    user: "0:0"
+    command: ["sh", "-c", "mkdir -p /opt/data && chown -R 1000:1000 /opt/data"]
+    volumes:
+      - maintainerr-data:/opt/data
+  maintainerr:
+    image: ghcr.io/maintainerr/maintainerr:3.34.0
+    restart: unless-stopped
+    user: "1000:1000"
+    expose:
+      - "6246"
+    environment:
+      TZ: Africa/Cairo
+    volumes:
+      - maintainerr-data:/opt/data
+    depends_on:
+      maintainerr-init:
+        condition: service_completed_successfully
+volumes:
+  maintainerr-data:

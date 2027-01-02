@@ -1,0 +1,18 @@
+{
+  "description": "Lightweight TypeScript inbound webhook receiver and B2B lead/company sync service for Autotouch AI with HMAC-SHA256 verification and dry-run preview mode.",
+  "id": "autotouch-webhook-starter",
+  "links": {
+    "docs": "https://www.autotouch.ai/docs/api",
+    "github": "https://github.com/Autotouch-AI/autotouch-webhook-starter",
+    "website": "https://www.autotouch.ai"
+  },
+  "logo": "autotouch.svg",
+  "name": "Autotouch Webhook Starter",
+  "tags": [
+    "webhooks",
+    "crm",
+    "sales",
+    "automation"
+  ],
+  "version": "0.1.0"
+}

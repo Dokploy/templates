@@ -1,0 +1,52 @@
+# Canonry — self-hosted AEO / AI SEO operating platform
+# https://github.com/Canonry/canonry
+#
+# Upstream publishes no Docker image, so the image is built from source at
+# deploy time, pinned to the v7.207.0 commit. The first deployment takes a
+# few minutes while the image builds.
+#
+# Canonry rejects unknown Host headers (DNS-rebinding protection), so the
+# entrypoint below seeds `publicUrl` in config.yaml from CANONRY_PUBLIC_URL
+# (the Dokploy domain) before starting the server. It also seeds the
+# dashboard password hash from CANONRY_DASHBOARD_PASSWORD on first boot, so
+# the generated password in the stack environment variables signs you in
+# directly — no root API key lookup needed. Canonry transparently upgrades
+# the seeded legacy SHA-256 hash to scrypt on first sign-in.
+services:
+  canonry:
+    build:
+      context: https://github.com/Canonry/canonry.git#22fb58c5e3862c0e505d7e8527b32f1c1de63337
+    restart: unless-stopped
+    expose:
+      - "4100"
+    environment:
+      CANONRY_PUBLIC_URL: ${CANONRY_PUBLIC_URL}
+      CANONRY_DASHBOARD_PASSWORD: ${CANONRY_DASHBOARD_PASSWORD}
+      # Dokploy's Traefik is the only ingress to this container.
+      CANONRY_TRUST_PROXY: "true"
+    entrypoint:
+      - sh
+      - -c
+      - |
+        set -eu
+        export CANONRY_CONFIG_DIR=/data/canonry
+        mkdir -p "$$CANONRY_CONFIG_DIR"
+        node /app/bin/canonry.mjs bootstrap
+        config="$$CANONRY_CONFIG_DIR/config.yaml"
+        if [ -n "$${CANONRY_PUBLIC_URL:-}" ]; then
+          if grep -q '^publicUrl:' "$$config"; then
+            sed -i "s|^publicUrl:.*|publicUrl: $$CANONRY_PUBLIC_URL|" "$$config"
+          else
+            printf 'publicUrl: %s\n' "$$CANONRY_PUBLIC_URL" >> "$$config"
+          fi
+        fi
+        if [ -n "$${CANONRY_DASHBOARD_PASSWORD:-}" ] && ! grep -q '^dashboardPasswordHash:' "$$config"; then
+          hash=$$(printf '%s' "$$CANONRY_DASHBOARD_PASSWORD" | sha256sum | cut -d' ' -f1)
+          printf 'dashboardPasswordHash: %s\n' "$$hash" >> "$$config"
+        fi
+        exec node /app/bin/canonry.mjs serve --host 0.0.0.0 --port 4100
+    volumes:
+      - canonry-data:/data/canonry
+
+volumes:
+  canonry-data: {}

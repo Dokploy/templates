@@ -1,0 +1,114 @@
+# obstack, adapted from its own self-host file:
+# https://github.com/ZiGudist/obstack/blob/master/deploy/self-host/docker-compose.yml
+services:
+  postgres:
+    image: postgres:17.11
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: obstack
+      POSTGRES_DB: obstack
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    # Parallel queries over telemetry need more than Docker's 64 MB.
+    shm_size: 256m
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "obstack", "-d", "obstack"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+      start_period: 30s
+
+  clickhouse:
+    image: ghcr.io/zigudist/obstack-clickhouse:sha-be0fcbb0325db5bfa311ba7c2a3cfc948d301273
+    restart: unless-stopped
+    environment:
+      # Do not set CLICKHOUSE_USER or CLICKHOUSE_PASSWORD: the image would then make
+      # an administrator that can connect from any container.
+      OBSTACK_CLICKHOUSE_INGEST_PASSWORD: ${CLICKHOUSE_INGEST_PASSWORD}
+      OBSTACK_CLICKHOUSE_WEB_PASSWORD: ${CLICKHOUSE_WEB_PASSWORD}
+    volumes:
+      - clickhouse-data:/var/lib/clickhouse
+      - ../files/clickhouse/zz-obstack.xml:/etc/clickhouse-server/config.d/zz-obstack.xml:ro
+    # ClickHouse sizes itself from this limit.
+    mem_limit: 2g
+    ulimits:
+      nofile:
+        soft: 262144
+        hard: 262144
+    healthcheck:
+      test: ["CMD", "clickhouse-client", "--query", "SELECT 1"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+      start_period: 60s
+    stop_grace_period: 45s
+
+  # Runs the database migrations when it starts, so keep a single one of it.
+  ingest:
+    image: ghcr.io/zigudist/obstack-ingest:sha-be0fcbb0325db5bfa311ba7c2a3cfc948d301273
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      clickhouse:
+        condition: service_healthy
+    environment:
+      OBSTACK_TELEMETRY_STORE: clickhouse
+      OBSTACK_POSTGRES_DSN: postgres://obstack:${POSTGRES_PASSWORD}@postgres:5432/obstack
+      CLICKHOUSE_DSN: clickhouse://obstack_ingest:${CLICKHOUSE_INGEST_PASSWORD}@clickhouse:9000/obstack
+      OBSTACK_REVOKE_DEV_KEY: "true"
+      OBSTACK_BILLING_MODE: "off"
+      OBSTACK_RETENTION_DAYS: ${OBSTACK_RETENTION_DAYS}
+      OBSTACK_APP_URL: ${OBSTACK_URL}
+      GOMEMLIMIT: 400MiB
+    expose:
+      - 4318
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD", "/ingest", "healthcheck"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+      start_period: 60s
+    stop_grace_period: 45s
+
+  obstack:
+    image: ghcr.io/zigudist/obstack-web:live-sha-be0fcbb0325db5bfa311ba7c2a3cfc948d301273
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      ingest:
+        condition: service_healthy
+    environment:
+      OBSTACK_DATA_MODE: live
+      OBSTACK_TELEMETRY_STORE: clickhouse
+      OBSTACK_POSTGRES_DSN: postgres://obstack:${POSTGRES_PASSWORD}@postgres:5432/obstack
+      CLICKHOUSE_URL: http://clickhouse:8123
+      CLICKHOUSE_USER: obstack_web
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_WEB_PASSWORD}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET}
+      # Sign-in works at this address only.
+      BETTER_AUTH_URL: ${OBSTACK_URL}
+      OBSTACK_PUBLIC_MCP_ENDPOINT: ${OBSTACK_URL}/mcp
+      OBSTACK_PUBLIC_OTLP_HTTP_ENDPOINT: ${OBSTACK_OTLP_URL}
+      # Empty: this template takes OTLP over HTTP, not gRPC.
+      OBSTACK_PUBLIC_OTLP_GRPC_ENDPOINT: ""
+      OBSTACK_BILLING_MODE: "off"
+      OBSTACK_RETENTION_DAYS: ${OBSTACK_RETENTION_DAYS}
+      OBSTACK_EXPLAIN_MODE: anthropic
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
+      OBSTACK_AI_WORKSPACES: ${OBSTACK_AI_WORKSPACES}
+    expose:
+      - 3000
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/login').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+      start_period: 60s
+
+volumes:
+  postgres-data: {}
+  clickhouse-data: {}

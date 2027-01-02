@@ -1,0 +1,18 @@
+[variables]
+main_domain = "${domain}"
+
+[config]
+# No secrets are generated: Jackett starts with no admin password
+# (see the warning in README.md — set one immediately).
+# The domain points at the jackett-proxy sidecar, which sets
+# X-Forwarded-Proto: https so Jackett's login redirects stay on
+# HTTPS behind Dokploy's domain.
+env = [
+  "TZ=UTC",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "jackett-proxy"
+port = 8080
+host = "${main_domain}"

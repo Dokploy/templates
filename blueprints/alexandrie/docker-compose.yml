@@ -1,0 +1,92 @@
+services:
+  alexandrie:
+    image: ghcr.io/smaug6739/alexandrie-frontend:v8.14.4
+    restart: unless-stopped
+    environment:
+      - PORT=8200
+      - NUXT_PUBLIC_CONFIG_DISABLE_SIGNUP_PAGE=false
+      - NUXT_PUBLIC_CONFIG_DISABLE_LANDING_PAGE=false
+      - NUXT_PUBLIC_BASE_API=${NUXT_PUBLIC_BASE_API}
+      - NUXT_PUBLIC_BASE_CDN=${NUXT_PUBLIC_BASE_CDN}
+      - NUXT_PUBLIC_CDN_ENDPOINT=/alexandrie/
+      - NUXT_PUBLIC_BASE_URL=${NUXT_PUBLIC_BASE_URL}
+    expose:
+      - "8200"
+    depends_on:
+      - backend
+  backend:
+    image: ghcr.io/smaug6739/alexandrie-backend:v8.14.4
+    restart: unless-stopped
+    environment:
+      - BACKEND_PORT=8201
+      - GIN_MODE=release
+      - JWT_SECRET=${JWT_SECRET}
+      - COOKIE_DOMAIN=${COOKIE_DOMAIN}
+      - FRONTEND_URL=${FRONTEND_URL}
+      - ALLOW_UNSECURE=false
+      - CONFIG_DISABLE_SIGNUP=false
+      - CONFIG_DISABLE_NATIVE_LOGIN=false
+      - DATABASE_HOST=mysql
+      - DATABASE_PORT=3306
+      - DATABASE_NAME=alexandrie
+      - DATABASE_USER=alexandrie
+      - DATABASE_PASSWORD=${DB_PASSWORD}
+      - MINIO_ENDPOINT=rustfs:9000
+      - MINIO_PUBLIC_URL=${MINIO_PUBLIC_URL}
+      - MINIO_SECURE=false
+      - MINIO_INSECURE_TLS=false
+      - MINIO_ACCESSKEY=alexandrie-key
+      - MINIO_SECRETKEY=${S3_SECRET_KEY}
+      - MINIO_BUCKET=alexandrie
+      - SMTP_HOST=
+      - SMTP_MAIL=
+      - SMTP_MAIL_FROM=
+      - SMTP_PASSWORD=
+    expose:
+      - "8201"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      rustfs:
+        condition: service_healthy
+  mysql:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      - MYSQL_ROOT_PASSWORD=${DB_ROOT_PASSWORD}
+      - MYSQL_DATABASE=alexandrie
+      - MYSQL_USER=alexandrie
+      - MYSQL_PASSWORD=${DB_PASSWORD}
+    volumes:
+      - mysql_data:/var/lib/mysql
+    expose:
+      - "3306"
+    healthcheck:
+      test: ["CMD-SHELL", "mysql -u$${MYSQL_USER} -p$${MYSQL_PASSWORD} -e 'SELECT 1' $${MYSQL_DATABASE}"]
+      timeout: 10s
+      retries: 5
+      interval: 30s
+      start_period: 30s
+  rustfs:
+    image: rustfs/rustfs:1.0.7
+    restart: unless-stopped
+    environment:
+      - RUSTFS_ACCESS_KEY=alexandrie-key
+      - RUSTFS_SECRET_KEY=${S3_SECRET_KEY}
+      - RUSTFS_CONSOLE_ENABLE=false
+      - RUSTFS_LOG_LEVEL=info
+    expose:
+      - "9000"
+    volumes:
+      - rustfs_data:/data
+      - rustfs_logs:/logs
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z localhost 9000 || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+volumes:
+  mysql_data:
+  rustfs_data:
+  rustfs_logs:

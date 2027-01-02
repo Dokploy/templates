@@ -1,0 +1,16 @@
+[variables]
+main_domain = "${domain}"
+pg_password = "${password:32}"
+electric_secret = "${password:32}"
+
+[config]
+env = [
+  "PG_PASSWORD=${pg_password}",
+  "ELECTRIC_SECRET=${electric_secret}",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "electricsql"
+port = 3000
+host = "${main_domain}"

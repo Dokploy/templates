@@ -1,0 +1,13 @@
+{
+  "id": "jupyter-notebook",
+  "name": "Jupyter Notebook",
+  "version": "7.0.6",
+  "description": "Jupyter Notebook (with JupyterLab) from the official Jupyter Docker Stacks base-notebook image - create and share documents with live Python code, equations, visualizations and narrative text, with persistent storage for your notebooks.",
+  "logo": "jupyter-notebook.svg",
+  "links": {
+    "docs": "https://jupyter-notebook.readthedocs.io",
+    "github": "https://github.com/jupyter/docker-stacks",
+    "website": "https://jupyter.org"
+  },
+  "tags": ["python", "notebook", "development"]
+}

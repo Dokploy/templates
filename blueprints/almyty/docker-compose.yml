@@ -1,0 +1,51 @@
+services:
+  almyty:
+    image: almyty/almyty:0.2.59
+    restart: unless-stopped
+    expose:
+      - 3000
+    environment:
+      - PORT=3000
+      - DATABASE_HOST=postgres
+      - DATABASE_PORT=5432
+      - DATABASE_USERNAME=almyty
+      - DATABASE_PASSWORD=${POSTGRES_PASSWORD}
+      - DATABASE_NAME=almyty
+      - DB_SSL=false
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - JWT_SECRET=${JWT_SECRET}
+      - ENCRYPTION_KEY=${ENCRYPTION_KEY}
+      - ALLOW_INSECURE_HTTP=${ALLOW_INSECURE_HTTP}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+  postgres:
+    # almyty's memory migration needs the pgvector extension.
+    image: pgvector/pgvector:0.8.7-pg16
+    restart: unless-stopped
+    environment:
+      - POSTGRES_DB=almyty
+      - POSTGRES_USER=almyty
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+    volumes:
+      - almyty-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U almyty -d almyty"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - almyty-redis:/data
+
+volumes:
+  almyty-postgres:
+  almyty-redis:

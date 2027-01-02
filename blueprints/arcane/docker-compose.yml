@@ -1,0 +1,30 @@
+services:
+  arcane:
+    image: getarcaneapp/manager:v3.4.0
+    restart: unless-stopped
+    stop_grace_period: 15s
+    # Lets Arcane detect its own container, which it needs to map project paths to the host
+    cgroup: host
+    expose:
+      - 3552
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - arcane-data:/app/data
+      - arcane-builds:/builds
+    environment:
+      - ARCANE_APP_URL=${ARCANE_APP_URL}
+      - ARCANE_ENCRYPTION_KEY=${ARCANE_ENCRYPTION_KEY}
+      - ARCANE_DEFAULT_ADMIN_USERNAME=${ARCANE_DEFAULT_ADMIN_USERNAME}
+      - ARCANE_DEFAULT_ADMIN_PASSWORD=${ARCANE_DEFAULT_ADMIN_PASSWORD}
+      - ARCANE_TRUSTED_PROXIES=${ARCANE_TRUSTED_PROXIES}
+      - TZ=${TZ}
+    healthcheck:
+      test: ["CMD", "./arcane", "health", "--timeout", "2s"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 15s
+
+volumes:
+  arcane-data:
+  arcane-builds:

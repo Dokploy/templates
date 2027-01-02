@@ -1,0 +1,17 @@
+{
+  "id": "squidex",
+  "name": "Squidex",
+  "version": "7.24.0",
+  "description": "Headless CMS with MongoDB; admin seeded from generated credentials.",
+  "links": {
+    "github": "https://github.com/Squidex/squidex",
+    "website": "https://squidex.io",
+    "docs": "https://docs.squidex.io"
+  },
+  "logo": "squidex.svg",
+  "tags": [
+    "cms",
+    "headless",
+    "api"
+  ]
+}

@@ -1,7 +1,5 @@
-version: "3.8"
-
 x-chatwoot-base: &chatwoot-base
-  image: chatwoot/chatwoot:v4.12.1
+  image: chatwoot/chatwoot:v4.20.3
   restart: unless-stopped
   volumes:
     - chatwoot-storage:/app/storage

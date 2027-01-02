@@ -1,0 +1,20 @@
+services:
+  qwenpaw:
+    image: agentscope/qwenpaw:v2.3.1.post1
+    restart: unless-stopped
+    init: true
+    expose:
+      - 8088
+    environment:
+      - QWENPAW_AUTH_ENABLED=true
+      - QWENPAW_AUTH_USERNAME=admin
+      - QWENPAW_AUTH_PASSWORD=${QWENPAW_AUTH_PASSWORD}
+    volumes:
+      - qwenpaw-data:/app/working
+      - qwenpaw-secrets:/app/working.secret
+      - qwenpaw-backups:/app/working.backups
+
+volumes:
+  qwenpaw-data:
+  qwenpaw-secrets:
+  qwenpaw-backups:

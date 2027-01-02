@@ -1,0 +1,15 @@
+[variables]
+main_domain = "${domain}"
+username = "${username}"
+password = "${password:32}"
+
+[config]
+[[config.domains]]
+serviceName = "zurg"
+port = 9999
+host = "${main_domain}"
+
+[config.env]
+TOKEN = ""
+ZURG_USERNAME = "${username}"
+ZURG_PASSWORD = "${password}"

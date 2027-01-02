@@ -1,0 +1,17 @@
+{
+  "id": "nezha",
+  "name": "Nezha",
+  "version": "1.9.10",
+  "description": "Nezha is a lightweight server monitoring and operations tool - a self-hosted dashboard for real-time status, alerts and remote management of all your servers from one place.",
+  "logo": "nezha.png",
+  "links": {
+    "github": "https://github.com/nezhahq/nezha",
+    "website": "https://nezha.wiki/",
+    "docs": "https://nezha.wiki/"
+  },
+  "tags": [
+    "monitoring",
+    "server",
+    "dashboard"
+  ]
+}

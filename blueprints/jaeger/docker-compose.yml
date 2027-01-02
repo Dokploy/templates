@@ -1,0 +1,8 @@
+services:
+  jaeger:
+    image: jaegertracing/jaeger:2.23.0
+    restart: unless-stopped
+    expose:
+      - "16686"
+      - "4317"
+      - "4318"

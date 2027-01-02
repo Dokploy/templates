@@ -1,0 +1,136 @@
+services:
+  lemmy:
+    image: dessalines/lemmy:0.19.21
+    restart: unless-stopped
+    environment:
+      RUST_LOG: warn
+    volumes:
+      # Dokploy file mount (see template.toml [[config.mounts]]): lemmy.hjson
+      # with the instance hostname, database/pictrs secrets and the setup
+      # admin. The hostname is immutable after first start.
+      - ../files/lemmy.hjson:/config/config.hjson:ro
+    depends_on:
+      lemmy-postgres:
+        condition: service_healthy
+      lemmy-pictrs:
+        condition: service_started
+    expose:
+      - "8536"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8536/api/v3/site || curl -fsS -o /dev/null http://127.0.0.1:8536/api/v3/site"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 60s
+  lemmy-ui:
+    image: dessalines/lemmy-ui:0.19.21
+    restart: unless-stopped
+    environment:
+      LEMMY_UI_LEMMY_INTERNAL_HOST: lemmy:8536
+      LEMMY_UI_LEMMY_EXTERNAL_HOST: ${main_domain}
+      LEMMY_UI_HTTPS: "true"
+    depends_on:
+      - lemmy
+    expose:
+      - "1234"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:1234/ || curl -fsS -o /dev/null http://127.0.0.1:1234/"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 40s
+  lemmy-pictrs:
+    image: asonix/pictrs:0.5.25
+    restart: unless-stopped
+    user: "991:991"
+    environment:
+      PICTRS__SERVER__API_KEY: ${pictrs_api_key}
+    volumes:
+      - lemmy-pictrs-data:/mnt
+    depends_on:
+      lemmy-pictrs-init:
+        condition: service_completed_successfully
+    expose:
+      - "8080"
+  lemmy-pictrs-init:
+    image: busybox:1.37
+    volumes:
+      - lemmy-pictrs-data:/mnt
+    entrypoint: ["/bin/sh", "-c", "chown -R 991:991 /mnt"]
+  lemmy-postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: lemmy
+      POSTGRES_USER: lemmy
+      POSTGRES_PASSWORD: ${db_password}
+    shm_size: 256mb
+    volumes:
+      - lemmy-postgres-data:/var/lib/postgresql/data
+    expose:
+      - "5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lemmy -d lemmy"]
+      interval: 5s
+      timeout: 5s
+      retries: 18
+      start_period: 20s
+  lemmy-proxy:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    depends_on:
+      - lemmy
+      - lemmy-ui
+    expose:
+      - "8080"
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        cat > /etc/nginx/conf.d/default.conf <<'EOF'
+        server {
+            listen 8080;
+            client_max_body_size 64m;
+            resolver 127.0.0.11 valid=10s;
+            location ~ ^/(api|pictrs|feeds|nodeinfo|\.well-known)(/|$$) {
+                proxy_pass http://lemmy:8536;
+                proxy_set_header Host $$host;
+                proxy_set_header X-Real-IP $$remote_addr;
+                proxy_set_header X-Forwarded-For $$proxy_add_x_forwarded_for;
+                proxy_set_header X-Forwarded-Proto https;
+                proxy_set_header X-Forwarded-Host $$host;
+                proxy_set_header X-Forwarded-Port 443;
+            }
+            location = /version {
+                proxy_pass http://lemmy:8536;
+                proxy_set_header Host $$host;
+                proxy_set_header X-Forwarded-Proto https;
+            }
+            location = /sitemap.xml {
+                proxy_pass http://lemmy:8536;
+                proxy_set_header Host $$host;
+                proxy_set_header X-Forwarded-Proto https;
+            }
+            location / {
+                set $$upstream lemmy-ui:1234;
+                if ($$http_accept ~* "application/(activity|ld)\+json") { set $$upstream lemmy:8536; }
+                if ($$request_method !~ ^(GET|HEAD)$$) { set $$upstream lemmy:8536; }
+                proxy_pass http://$$upstream;
+                proxy_set_header Host $$host;
+                proxy_set_header X-Real-IP $$remote_addr;
+                proxy_set_header X-Forwarded-For $$proxy_add_x_forwarded_for;
+                proxy_set_header X-Forwarded-Proto https;
+                proxy_set_header X-Forwarded-Host $$host;
+                proxy_set_header X-Forwarded-Port 443;
+            }
+        }
+        EOF
+        exec nginx -g 'daemon off;'
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null --header=\"Host: ${main_domain}\" http://127.0.0.1:8080/"]
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 20s
+volumes:
+  lemmy-pictrs-data:
+  lemmy-postgres-data:

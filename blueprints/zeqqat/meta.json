@@ -1,0 +1,13 @@
+{
+  "id": "zeqqat",
+  "name": "Zeqqat",
+  "version": "latest",
+  "description": "One connection from your AI to your apps, Dokploy included. Zeqqat keeps the API keys, sets what each agent may do and logs every call.",
+  "logo": "zeqqat.svg",
+  "links": {
+    "github": "https://github.com/zeqqat/zeqqat",
+    "website": "https://zeqqat.com",
+    "docs": "https://zeqqat.com/docs/self-host"
+  },
+  "tags": ["ai", "mcp", "devops", "security"]
+}

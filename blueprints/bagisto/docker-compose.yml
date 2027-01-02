@@ -1,0 +1,29 @@
+services:
+  bagisto:
+    image: webkul/bagisto:2.5.3
+    restart: unless-stopped
+    environment:
+      - APP_URL=${APP_URL}
+      - APP_KEY=${APP_KEY}
+      - APP_LOCALE=${APP_LOCALE}
+      - APP_CURRENCY=${APP_CURRENCY}
+      - APP_TIMEZONE=${APP_TIMEZONE}
+    expose:
+      - "80"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - bagisto-app:/var/www/bagisto
+      - bagisto-db:/var/lib/mysql
+      - bagisto-logs:/var/log/bagisto
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:80/"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 30s
+
+volumes:
+  bagisto-app:
+  bagisto-db:
+  bagisto-logs:

@@ -1,0 +1,15 @@
+[variables]
+main_domain = "${domain}"
+db_password = "${password:24}"
+
+[config]
+env = [
+  "SONAR_JDBC_USERNAME=sonar",
+  "SONAR_JDBC_PASSWORD=${db_password}",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "sonarqube"
+port = 9000
+host = "${main_domain}"

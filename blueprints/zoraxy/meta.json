@@ -1,0 +1,17 @@
+{
+  "id": "zoraxy",
+  "name": "Zoraxy",
+  "version": "3.3.5",
+  "description": "Zoraxy is a general purpose HTTP reverse proxy and forwarding tool - manage proxy hosts, TLS certificates, load balancing, redirection and access control from a simple web interface.",
+  "logo": "zoraxy.png",
+  "links": {
+    "github": "https://github.com/tobychui/zoraxy",
+    "website": "",
+    "docs": ""
+  },
+  "tags": [
+    "reverse-proxy",
+    "networking",
+    "proxy"
+  ]
+}

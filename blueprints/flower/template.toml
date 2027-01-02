@@ -1,0 +1,13 @@
+[variables]
+main_domain = "${domain}"
+
+[config]
+env = [
+  "FLOWER_BASIC_AUTH=admin:${password:16}",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "flower"
+port = 5555
+host = "${main_domain}"

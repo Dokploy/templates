@@ -1,0 +1,49 @@
+services:
+  rustxng-init:
+    image: alpine:3.21
+    restart: "no"
+    command: ["chown", "-R", "10001:10001", "/var/lib/rustxng"]
+    volumes:
+      - rustxng-data:/var/lib/rustxng
+
+  rustxng:
+    image: ghcr.io/rustxng/rustxng:1.5.0
+    restart: unless-stopped
+    depends_on:
+      rustxng-init:
+        condition: service_completed_successfully
+    user: "10001:10001"
+    expose:
+      - 29483
+    command: ["--bind", "0.0.0.0", "--port", "29483"]
+    volumes:
+      - rustxng-data:/var/lib/rustxng
+      - ../files/app/settings.toml:/app/settings.toml:ro
+    environment:
+      SEARXNG_SETTINGS_PATH: /app/settings.toml
+      RUST_LOG: info
+    healthcheck:
+      # No shell variables and no CMD-SHELL layer: a literal host/port keeps
+      # Dokploy/compose interpolation and nested quoting out of the probe.
+      test:
+        - CMD
+        - bash
+        - -ec
+        - >-
+          exec 3<>/dev/tcp/127.0.0.1/29483;
+          printf 'GET /healthz HTTP/1.0\r\nHost: 127.0.0.1\r\n\r\n' >&3;
+          head -n 1 <&3 | grep -q ' 200 '
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /tmp
+
+volumes:
+  rustxng-data:

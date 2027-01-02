@@ -1,0 +1,17 @@
+[variables]
+main_domain = "${domain}"
+secret_key_base = "${base64:64}"
+admin_password = "${password:20}"
+
+[config]
+env = [
+  "main_domain=${main_domain}",
+"secret_key_base=${secret_key_base}",
+"admin_password=${admin_password}"
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "errbit"
+port = 80
+host = "${main_domain}"

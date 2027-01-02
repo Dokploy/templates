@@ -1,0 +1,17 @@
+[variables]
+main_domain = "${domain}"
+
+[config]
+# No secrets are generated: Spoolman has no login (see README.md).
+# SPOOLMAN_ALLOWED_HOSTS is set to the generated domain; update it
+# if you attach a different domain, then redeploy.
+env = [
+  "TZ=UTC",
+  "SPOOLMAN_ALLOWED_HOSTS=${main_domain}",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "spoolman"
+port = 8000
+host = "${main_domain}"

@@ -1,0 +1,21 @@
+[variables]
+main_domain = "${domain}"
+postgres_password = "${password:32}"
+jwt_secret = "${password:64}"
+encryption_key = "${password:64}"
+
+[config]
+# The generated domain is served over plain http. Set ALLOW_INSECURE_HTTP to
+# false once the domain has HTTPS enabled.
+env = [
+  "POSTGRES_PASSWORD=${postgres_password}",
+  "JWT_SECRET=${jwt_secret}",
+  "ENCRYPTION_KEY=${encryption_key}",
+  "ALLOW_INSECURE_HTTP=true",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "almyty"
+port = 3000
+host = "${main_domain}"

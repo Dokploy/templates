@@ -1,0 +1,19 @@
+{
+  "id": "utilvo-pdf-to-markdown",
+  "name": "Utilvo PDF-to-Markdown Server",
+  "version": "1.0.0",
+  "description": "MIT-licensed, CPU-only, RAM-only PDF-to-Markdown and heading-aware RAG chunking microservice (Web UI + REST API + OpenAPI 3.1) for Ollama, Open WebUI, and n8n pipelines.",
+  "logo": "logo.svg",
+  "links": {
+    "github": "https://github.com/utilvo/pdf-to-markdown-server",
+    "website": "https://utilvo.com/pdf-tools/pdf-to-markdown",
+    "docs": "https://utilvo.com/ocr-tools"
+  },
+  "tags": [
+    "ai",
+    "pdf",
+    "markdown",
+    "rag",
+    "api"
+  ]
+}

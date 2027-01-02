@@ -1,0 +1,32 @@
+[variables]
+main_domain = "${domain}"
+api_domain = "${domain}"
+db_root_password = "${password:32}"
+db_password = "${password:32}"
+jwt_secret = "${password:64}"
+s3_secret_key = "${password:32}"
+
+[config]
+env = [
+  "DB_ROOT_PASSWORD=${db_root_password}",
+  "DB_PASSWORD=${db_password}",
+  "JWT_SECRET=${jwt_secret}",
+  "S3_SECRET_KEY=${s3_secret_key}",
+  "COOKIE_DOMAIN=${api_domain}",
+  "FRONTEND_URL=https://${main_domain}",
+  "MINIO_PUBLIC_URL=https://${api_domain}",
+  "NUXT_PUBLIC_BASE_API=https://${api_domain}",
+  "NUXT_PUBLIC_BASE_CDN=https://${api_domain}",
+  "NUXT_PUBLIC_BASE_URL=https://${main_domain}",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "alexandrie"
+port = 8200
+host = "${main_domain}"
+
+[[config.domains]]
+serviceName = "backend"
+port = 8201
+host = "${api_domain}"

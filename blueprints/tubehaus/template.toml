@@ -1,0 +1,27 @@
+[variables]
+main_domain = "${domain}"
+
+[config]
+# Generated domains are HTTP. Once you enable HTTPS on the domain in
+# Dokploy, switch HT_PUBLIC_URL to https://… and redeploy.
+# HT_PROXY is optional: a proxy of your own (host:port) for YouTube
+# traffic, for when YouTube blocks this server's own address. This
+# template runs without Cloudflare WARP (HT_WARP=0), so requests go
+# out from the server IP by default.
+# TUBEHAUS_TRUSTED_PROXIES is optional: reverse-proxy ranges whose
+# X-Forwarded-For is trusted. Empty trusts nobody. See README.md.
+env = [
+  "HT_PUBLIC_URL=http://${main_domain}",
+  "HT_PROXY=",
+  "TUBEHAUS_TRUSTED_PROXIES=",
+]
+mounts = []
+
+# The TubeHaus web app (tubehaus-web image, Caddy front). A new server
+# first asks how it will be used; that setup needs the setup code from
+# the tubehaus service logs. In family mode registration is open until
+# the household's accounts exist (up to 6) — see README.md.
+[[config.domains]]
+serviceName = "web"
+port = 8080
+host = "${main_domain}"

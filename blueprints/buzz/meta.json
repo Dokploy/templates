@@ -1,0 +1,17 @@
+{
+  "id": "buzz",
+  "name": "Buzz",
+  "version": "0.3.0",
+  "description": "Buzz is Block's open-source, self-hostable team communication platform built on the Nostr protocol: a private relay with channels, threads and media that teams access from the Buzz desktop and mobile clients, with all data under your control.",
+  "logo": "buzz.png",
+  "links": {
+    "docs": "https://engineering.block.xyz/blog/run-your-own-buzz-relay",
+    "github": "https://github.com/block/buzz",
+    "website": "https://buzz.xyz"
+  },
+  "tags": [
+    "communication",
+    "nostr",
+    "relay"
+  ]
+}

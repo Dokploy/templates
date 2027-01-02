@@ -1,0 +1,18 @@
+{
+  "id": "ai-relay",
+  "name": "AI Relay",
+  "version": "3.3.2",
+  "description": "Lightweight personal multi-relay AI API gateway uniting OpenAI (/v1, /v1/responses), Claude (/v1/messages), and Gemini Native (/v1beta) for Claude Code, Codex, and Antigravity with Tier failover, 429 cooldown, and balance probing.",
+  "logo": "ai-relay.svg",
+  "links": {
+    "github": "https://github.com/MoyuFamily/ai-relay",
+    "website": "https://airelay.moyuday.com/demo",
+    "docs": "https://github.com/MoyuFamily/ai-relay/blob/main/docs/AGENT-OPS.md"
+  },
+  "tags": [
+    "ai",
+    "proxy",
+    "developer-tools"
+  ]
+}
+

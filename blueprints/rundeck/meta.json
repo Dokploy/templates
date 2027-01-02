@@ -1,0 +1,17 @@
+{
+  "id": "rundeck",
+  "name": "Rundeck",
+  "version": "6.4.1",
+  "description": "Runbook automation and job scheduling with PostgreSQL.",
+  "links": {
+    "github": "https://github.com/rundeck/rundeck",
+    "website": "https://www.rundeck.com",
+    "docs": "https://docs.rundeck.com"
+  },
+  "logo": "rundeck.svg",
+  "tags": [
+    "automation",
+    "jobs",
+    "operations"
+  ]
+}

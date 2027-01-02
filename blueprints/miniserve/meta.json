@@ -1,0 +1,18 @@
+{
+  "id": "miniserve",
+  "name": "miniserve",
+  "version": "0.35.0",
+  "description": "miniserve is a small, self-contained tool that serves files and directories over HTTP. Browse, search, upload and download files from a clean web interface, protected by HTTP basic authentication.",
+  "logo": "miniserve.svg",
+  "links": {
+    "github": "https://github.com/svenstaro/miniserve",
+    "website": "",
+    "docs": "https://github.com/svenstaro/miniserve#readme"
+  },
+  "tags": [
+    "file-sharing",
+    "file-server",
+    "http-server",
+    "storage"
+  ]
+}

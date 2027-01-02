@@ -1,0 +1,14 @@
+[variables]
+main_domain = "${domain}"
+pg_password = "${password:32}"
+
+[config]
+env = [
+  "PG_PASSWORD=${pg_password}",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "martin"
+port = 3000
+host = "${main_domain}"

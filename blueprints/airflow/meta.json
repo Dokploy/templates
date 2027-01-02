@@ -1,0 +1,19 @@
+{
+  "id": "airflow",
+  "name": "Apache Airflow",
+  "version": "3.4.1",
+  "description": "Platform to programmatically author, schedule, and monitor workflows with a web UI for DAGs, task logs, and cluster health.",
+  "logo": "airflow.png",
+  "links": {
+    "github": "https://github.com/apache/airflow",
+    "website": "https://airflow.apache.org/",
+    "docs": "https://airflow.apache.org/docs/apache-airflow/stable/howto/docker-compose/index.html"
+  },
+  "tags": [
+    "workflow",
+    "orchestration",
+    "scheduler",
+    "etl",
+    "data"
+  ]
+}

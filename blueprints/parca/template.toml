@@ -1,0 +1,14 @@
+[variables]
+main_domain = "${domain}"
+
+
+[config]
+env = [
+
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "parca"
+port = 7070
+host = "${main_domain}"

@@ -1,0 +1,16 @@
+[variables]
+main_domain = "${domain}"
+admin_password = "${password:16}"
+django_secret_key = "${password:32}"
+
+[config]
+env = [
+  "admin_password=${admin_password}",
+  "django_secret_key=${django_secret_key}",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "tubesync"
+port = 4848
+host = "${main_domain}"

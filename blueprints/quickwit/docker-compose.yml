@@ -1,0 +1,13 @@
+services:
+  quickwit:
+    image: quickwit/quickwit:0.9.3
+    restart: unless-stopped
+    expose:
+      - "7280"
+      - "7281"
+    command:
+      - run
+    volumes:
+      - quickwit-data:/quickwit/qwdata
+volumes:
+  quickwit-data:

@@ -1,0 +1,14 @@
+[variables]
+main_domain = "${domain}"
+fusion_password = "${password:24}"
+
+[config]
+env = [
+  "FUSION_PASSWORD=${fusion_password}",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "fusion"
+port = 8080
+host = "${main_domain}"

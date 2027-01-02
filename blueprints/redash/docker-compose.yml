@@ -1,0 +1,109 @@
+x-redash-env: &redash-env
+  PYTHONUNBUFFERED: "0"
+  REDASH_LOG_LEVEL: INFO
+  REDASH_REDIS_URL: redis://redash-redis:6379/0
+  REDASH_DATABASE_URL: postgresql://redash:${db_password}@redash-postgres:5432/redash
+  REDASH_COOKIE_SECRET: ${cookie_secret}
+  REDASH_SECRET_KEY: ${secret_key}
+  REDASH_HOST: https://${main_domain}
+  REDASH_ENFORCE_CSRF: "true"
+  REDASH_GUNICORN_TIMEOUT: "60"
+services:
+  redash-init:
+    image: redash/redash:26.9.0
+    restart: "no"
+    entrypoint: ["/bin/bash", "-c", "/app/manage.py database create_tables && exec /app/manage.py db upgrade"]
+    environment: *redash-env
+    depends_on:
+      redash-postgres:
+        condition: service_healthy
+      redash-redis:
+        condition: service_healthy
+  redash:
+    image: redash/redash:26.9.0
+    restart: unless-stopped
+    command: server
+    environment:
+      <<: *redash-env
+      REDASH_WEB_WORKERS: "2"
+    depends_on:
+      redash-init:
+        condition: service_completed_successfully
+    expose:
+      - "5000"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:5000/ping"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 60s
+  redash-scheduler:
+    image: redash/redash:26.9.0
+    restart: unless-stopped
+    command: scheduler
+    environment: *redash-env
+    depends_on:
+      redash-init:
+        condition: service_completed_successfully
+  redash-scheduled-worker:
+    image: redash/redash:26.9.0
+    restart: unless-stopped
+    command: worker
+    environment:
+      <<: *redash-env
+      QUEUES: "scheduled_queries,schemas"
+      WORKERS_COUNT: "1"
+    depends_on:
+      redash-init:
+        condition: service_completed_successfully
+  redash-adhoc-worker:
+    image: redash/redash:26.9.0
+    restart: unless-stopped
+    command: worker
+    environment:
+      <<: *redash-env
+      QUEUES: "queries"
+      WORKERS_COUNT: "2"
+    depends_on:
+      redash-init:
+        condition: service_completed_successfully
+  redash-worker:
+    image: redash/redash:26.9.0
+    restart: unless-stopped
+    command: worker
+    environment:
+      <<: *redash-env
+      QUEUES: "periodic,emails,default"
+      WORKERS_COUNT: "1"
+    depends_on:
+      redash-init:
+        condition: service_completed_successfully
+  redash-postgres:
+    image: pgautoupgrade/pgautoupgrade:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: redash
+      POSTGRES_USER: redash
+      POSTGRES_PASSWORD: ${db_password}
+    volumes:
+      - redash-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U redash -d redash"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+  redash-redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    volumes:
+      - redash-redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+volumes:
+  redash-postgres-data:
+  redash-redis-data:

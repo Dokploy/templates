@@ -1,0 +1,45 @@
+services:
+  rundeck:
+    image: rundeck/rundeck:6.4.1
+    restart: unless-stopped
+    depends_on:
+      rundeck-db:
+        condition: service_healthy
+    environment:
+      RUNDECK_GRAILS_URL: https://${main_domain}
+      RUNDECK_DATABASE_DRIVER: org.postgresql.Driver
+      RUNDECK_DATABASE_URL: jdbc:postgresql://rundeck-db:5432/rundeck
+      RUNDECK_DATABASE_USERNAME: rundeck
+      RUNDECK_DATABASE_PASSWORD: ${db_password}
+      RUNDECK_STORAGE_PROVIDER: db
+      RUNDECK_PROJECT_STORAGE_TYPE: db
+      RUNDECK_SERVER_FORWARDED: "true"
+    volumes:
+      - rundeck-data:/home/rundeck/server/data
+      - ../files/realm.properties:/home/rundeck/server/config/realm.properties:ro
+    expose:
+      - "4440"
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/4440' || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 30
+      start_period: 90s
+  rundeck-db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: rundeck
+      POSTGRES_USER: rundeck
+      POSTGRES_PASSWORD: ${db_password}
+    volumes:
+      - rundeck-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rundeck -d rundeck"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+volumes:
+  rundeck-data:
+  rundeck-db-data:

@@ -1,0 +1,17 @@
+{
+  "id": "pinepods",
+  "name": "PinePods",
+  "version": "0.9.3",
+  "description": "PinePods is a self-hosted podcast manager with web, desktop, and mobile clients. One server stores subscriptions, playback history, queues, and downloads for your household.",
+  "logo": "pinepods.png",
+  "links": {
+    "github": "https://github.com/madeofpendletonwool/PinePods",
+    "website": "https://pinepods.online",
+    "docs": "https://www.pinepods.online/docs/intro"
+  },
+  "tags": [
+    "podcasts",
+    "media",
+    "self-hosted"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "id": "odysseus",
+  "name": "Odysseus",
+  "version": "1.0.4-dev.s1.082ce7e",
+  "description": "Self-hosted AI workspace for chat, agents, research, documents, email, notes, calendar, and local model workflows.",
+  "logo": "odysseus-icon.png",
+  "links": {
+    "github": "https://github.com/odysseus-dev/odysseus",
+    "website": "https://odysseus-dev.github.io/odysseus",
+    "docs": "https://github.com/odysseus-dev/odysseus/blob/dev/README.md"
+  },
+  "tags": ["ai", "chat", "agents", "research", "self-hosted"]
+}

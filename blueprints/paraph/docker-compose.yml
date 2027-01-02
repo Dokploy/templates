@@ -1,0 +1,44 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: paraph
+      POSTGRES_DB: paraph
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - paraph-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "paraph", "-d", "paraph"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  paraph:
+    image: ghcr.io/mr-karan/paraph:v0.3.4
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    expose:
+      - "8080"
+    environment:
+      PARAPH__APP__PUBLIC_URL: ${PARAPH__APP__PUBLIC_URL}
+      PARAPH__AUTH__LOCAL_ADMIN_EMAIL: ${PARAPH__AUTH__LOCAL_ADMIN_EMAIL}
+      PARAPH__AUTH__LOCAL_ADMIN_PASSWORD: ${PARAPH__AUTH__LOCAL_ADMIN_PASSWORD}
+      PARAPH__DB__URL: postgres://paraph:${POSTGRES_PASSWORD}@postgres:5432/paraph
+      PARAPH__STORAGE__DATA_DIR: /data/attachments
+      PARAPH__SERVER__TRUSTED_PROXIES: ${PARAPH__SERVER__TRUSTED_PROXIES}
+    volumes:
+      - paraph-attachments:/data
+    stop_grace_period: 30s
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "--show-error", "--max-time", "4", "http://127.0.0.1:8080/api/v1/health"]
+      interval: 30s
+      timeout: 5s
+      start_period: 15s
+      retries: 3
+
+volumes:
+  paraph-pgdata:
+  paraph-attachments:

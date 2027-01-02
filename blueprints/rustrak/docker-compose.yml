@@ -1,8 +1,6 @@
-version: "3.8"
-
 services:
   rustrak:
-    image: abians7/rustrak-server:v0.2.1
+    image: rustrak/rustrak-server:latest
     restart: unless-stopped
     environment:
       - HOST=0.0.0.0
@@ -13,8 +11,7 @@ services:
       - CREATE_SUPERUSER=${CREATE_SUPERUSER}
     volumes:
       - rustrak_data:/data
-    ports:
+    expose:
       - 8080
-
 volumes:
   rustrak_data:

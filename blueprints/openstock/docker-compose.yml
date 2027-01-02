@@ -1,0 +1,86 @@
+services:
+  openstock:
+    image: ghcr.io/open-dev-society/openstock:2026.11.22
+    restart: unless-stopped
+    environment:
+      - MONGODB_URI=${MONGODB_URI}
+      - MONGO_ROOT_PASSWORD=${MONGO_ROOT_PASSWORD}
+      - BETTER_AUTH_SECRET=${BETTER_AUTH_SECRET}
+      - BETTER_AUTH_URL=${BETTER_AUTH_URL}
+      - FINNHUB_API_KEY=${FINNHUB_API_KEY}
+      - ADANOS_API_KEY=${ADANOS_API_KEY}
+      - ADANOS_API_BASE_URL=${ADANOS_API_BASE_URL}
+      - ALPHAI_API_KEY=${ALPHAI_API_KEY}
+      - INNGEST_SIGNING_KEY=${INNGEST_SIGNING_KEY}
+      - INNGEST_EVENT_KEY=${INNGEST_EVENT_KEY}
+      - AI_PROVIDER=${AI_PROVIDER}
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
+      - GEMINI_MODEL=${GEMINI_MODEL}
+      - MINIMAX_API_KEY=${MINIMAX_API_KEY}
+      - MINIMAX_MODEL=${MINIMAX_MODEL}
+      - MINIMAX_BASE_URL=${MINIMAX_BASE_URL}
+      - SIRAY_API_KEY=${SIRAY_API_KEY}
+      - NODEMAILER_EMAIL=${NODEMAILER_EMAIL}
+      - NODEMAILER_PASSWORD=${NODEMAILER_PASSWORD}
+      - KIT_API_KEY=${KIT_API_KEY}
+      - KIT_API_SECRET=${KIT_API_SECRET}
+      - KIT_WELCOME_FORM_ID=${KIT_WELCOME_FORM_ID}
+      - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}
+      - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET}
+      - GITHUB_CLIENT_ID=${GITHUB_CLIENT_ID}
+      - GITHUB_CLIENT_SECRET=${GITHUB_CLIENT_SECRET}
+    expose:
+      - "3000"
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    command:
+      - sh
+      - -c
+      - |
+        node -e '
+          const mongoose = require("mongoose");
+          const { hashPassword } = require("better-auth/crypto");
+          (async () => {
+            let connected = false;
+            for (let attempt = 0; attempt < 30 && !connected; attempt++) {
+              try {
+                await mongoose.connect(process.env.MONGODB_URI, { serverSelectionTimeoutMS: 2000 });
+                connected = true;
+              } catch (error) {
+                if (attempt === 29) throw error;
+                await new Promise((resolve) => setTimeout(resolve, 1000));
+              }
+            }
+            const db = mongoose.connection.db;
+            const email = "admin@openstock.local";
+            const existing = await db.collection("user").findOne({ email });
+            if (!existing) {
+              const now = new Date();
+              const id = new mongoose.Types.ObjectId();
+              const password = await hashPassword(process.env.MONGO_ROOT_PASSWORD);
+              await db.collection("user").insertOne({ _id: id, name: "Admin", email, emailVerified: false, createdAt: now, updatedAt: now });
+              await db.collection("account").insertOne({ _id: new mongoose.Types.ObjectId(), accountId: id.toString(), providerId: "credential", userId: id, password, createdAt: now, updatedAt: now });
+            }
+            await mongoose.disconnect();
+          })().catch((error) => { console.error(error); process.exit(1); });
+        ' && exec npm start
+
+  mongodb:
+    image: mongo:7
+    restart: unless-stopped
+    environment:
+      - MONGO_INITDB_ROOT_USERNAME=root
+      - MONGO_INITDB_ROOT_PASSWORD=${MONGO_ROOT_PASSWORD}
+    volumes:
+      - mongo-data:/data/db
+      - mongo-configdb:/data/configdb
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  mongo-data:
+  mongo-configdb:

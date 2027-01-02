@@ -1,0 +1,16 @@
+[variables]
+main_domain = "${domain}"
+obsidian_password = "${password:24}"
+
+[config]
+env = [
+  "OBSIDIAN_USER=admin",
+  "OBSIDIAN_PASSWORD=${obsidian_password}",
+  "TZ=Etc/UTC",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "obsidian"
+port = 3000
+host = "${main_domain}"

@@ -1,0 +1,222 @@
+services:
+  ragflow:
+    image: infiniflow/ragflow:v1.1.0
+    restart: unless-stopped
+    expose:
+      - 80
+    depends_on:
+      infinity:
+        condition: service_healthy
+      mysql:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+      kvrocks:
+        condition: service_healthy
+      nats:
+        condition: service_healthy
+    environment:
+      - DOC_ENGINE=infinity
+      - DB_TYPE=mysql
+      - METADATA_DB_PROFILE=mysql
+      - DEVICE=cpu
+      - COMPOSE_PROFILES=infinity,cpu,metadata-mysql
+      - ADMIN_DEFAULT_PASSWORD=${ADMIN_DEFAULT_PASSWORD}
+      - MYSQL_HOST=mysql
+      - MYSQL_DBNAME=rag_flow
+      - MYSQL_PASSWORD=${MYSQL_PASSWORD}
+      - MYSQL_MAX_PACKET=1073741824
+      - MYSQL_TLS=
+      - MYSQL_TLS_CA_FILE=
+      - MINIO_HOST=minio
+      - MINIO_USER=${MINIO_USER}
+      - MINIO_PASSWORD=${MINIO_PASSWORD}
+      - MINIO_HEALTH_PATH=/minio/health/live
+      - INFINITY_HOST=infinity
+      - KVROCKS_HOST=kvrocks
+      - KVROCKS_PORT=6379
+      - REDIS_PASSWORD=${REDIS_PASSWORD}
+      - NATS_HOST=nats
+      - RAGFLOW_CONNECTOR_KEY=${RAGFLOW_CONNECTOR_KEY}
+      - REGISTER_ENABLED=0
+      - ENABLE_REGISTER=0
+      - DISABLE_PASSWORD_LOGIN=false
+      - ALLOW_ANY_HOST=0
+      - DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1
+      - TZ=UTC
+      - SVR_WEB_HTTP_PORT=80
+      - SVR_WEB_HTTPS_PORT=443
+      - SVR_HTTP_PORT=9380
+      - ADMIN_SVR_HTTP_PORT=9381
+      - SVR_MCP_PORT=9382
+    volumes:
+      - ragflow_logs:/ragflow/logs
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost/api/v1/system/healthz"]
+      interval: 15s
+      timeout: 10s
+      retries: 30
+      start_period: 120s
+
+  infinity:
+    image: infiniflow/infinity:v0.7.5-x64-v3
+    restart: unless-stopped
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        if [ ! -f /var/infinity/infinity_conf.toml ]; then
+          cat > /var/infinity/infinity_conf.toml <<'EOF'
+        [general]
+        version                  = "0.7.5"
+        time_zone                = "utc+8"
+
+        [network]
+        server_address           = "0.0.0.0"
+        postgres_port            = 5432
+        http_port                = 23820
+        client_port              = 23817
+        connection_pool_size     = 128
+
+        [log]
+        log_filename             = "infinity.log"
+        log_dir                  = "/var/infinity/log"
+        log_to_stdout            = false
+        log_file_max_size        = "100MB"
+        log_file_rotate_count    = 8
+        log_level               = "info"
+
+        [storage]
+        persistence_dir         = ""
+        data_dir                = "/var/infinity/data"
+        catalog_dir             = "/var/infinity/catalog"
+        snapshot_dir            = "/var/infinity/snapshot"
+        optimize_interval        = "30s"
+        cleanup_interval         = "60s"
+        compact_interval         = "10s"
+        storage_type             = "local"
+        mem_index_capacity       = 65536
+
+        [buffer]
+        lru_num                  = 7
+        temp_dir                 = "/var/infinity/tmp"
+        result_cache             = "off"
+
+        [wal]
+        wal_dir                  = "/var/infinity/wal"
+        checkpoint_interval       = "20s"
+        wal_compact_threshold    = "1GB"
+        wal_flush                = "flush_per_second"
+
+        [resource]
+        resource_dir             = "/usr/share/infinity/resource"
+        EOF
+        fi
+        exec /usr/bin/infinity -f /var/infinity/infinity_conf.toml
+    volumes:
+      - infinity_data:/var/infinity
+    healthcheck:
+      test: ["CMD", "curl", "http://localhost:23820/admin/node/current"]
+      interval: 10s
+      timeout: 10s
+      retries: 120
+
+  mysql:
+    image: mysql:8.0.40
+    restart: unless-stopped
+    environment:
+      - MYSQL_ROOT_PASSWORD=${MYSQL_PASSWORD}
+    entrypoint:
+      - /bin/bash
+      - -ec
+      - |
+        mkdir -p /data/application
+        printf 'CREATE DATABASE IF NOT EXISTS rag_flow;\nUSE rag_flow;\n' > /data/application/init.sql
+        exec docker-entrypoint.sh mysqld \
+          --max_connections=1000 \
+          --character-set-server=utf8mb4 \
+          --collation-server=utf8mb4_unicode_ci \
+          --default-authentication-plugin=mysql_native_password \
+          --tls_version=TLSv1.2,TLSv1.3 \
+          --init-file=/data/application/init.sql \
+          --binlog_expire_logs_seconds=604800 \
+          --innodb-flush-log-at-trx-commit=1 \
+          --sync-binlog=1 \
+          --innodb-buffer-pool-size=512M \
+          --innodb-io-capacity=2000 \
+          --innodb-io-capacity-max=4000 \
+          --innodb-redo-log-capacity=1G
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - mysql_init:/data/application
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -uroot -p$$MYSQL_ROOT_PASSWORD"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+      start_period: 30s
+
+  minio:
+    image: pgsty/silo:RELEASE.2026-08-06T00-00-00Z
+    restart: unless-stopped
+    command: ["server", "--console-address", ":9001", "/data"]
+    expose:
+      - 9000
+    environment:
+      - MINIO_ROOT_USER=${MINIO_USER}
+      - MINIO_ROOT_PASSWORD=${MINIO_PASSWORD}
+    volumes:
+      - minio_data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 10s
+      timeout: 10s
+      retries: 120
+
+  kvrocks:
+    image: apache/kvrocks:2.16.0
+    restart: unless-stopped
+    user: "0:0"
+    environment:
+      - REDIS_PASSWORD=${REDIS_PASSWORD}
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        : "$${REDIS_PASSWORD:?REDIS_PASSWORD must be set}"
+        mkdir -p /var/lib/kvrocks
+        {
+          echo "bind 0.0.0.0"
+          echo "port 6379"
+          echo "dir /var/lib/kvrocks"
+          printf 'requirepass %s\n' "$$REDIS_PASSWORD"
+        } > /var/lib/kvrocks/kvrocks.conf
+        exec kvrocks -c /var/lib/kvrocks/kvrocks.conf --dir /var/lib/kvrocks
+    volumes:
+      - kvrocks_data:/var/lib/kvrocks
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD}", "ping"]
+      interval: 10s
+      timeout: 10s
+      retries: 120
+
+  nats:
+    image: nats:2.14.2
+    restart: unless-stopped
+    command: -js -sd /data --http_port 8222
+    volumes:
+      - nats_data:/data
+    healthcheck:
+      test: ["CMD", "nats-server", "--health-check"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+
+volumes:
+  ragflow_logs:
+  infinity_data:
+  mysql_data:
+  mysql_init:
+  minio_data:
+  kvrocks_data:
+  nats_data:

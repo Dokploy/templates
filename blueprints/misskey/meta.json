@@ -1,0 +1,17 @@
+{
+  "id": "misskey",
+  "name": "Misskey",
+  "version": "2026.12.0",
+  "description": "Decentralized microblogging server (ActivityPub/fediverse) with PostgreSQL and Redis.",
+  "links": {
+    "github": "https://github.com/misskey-dev/misskey",
+    "website": "https://misskey-hub.net",
+    "docs": "https://misskey-hub.net/en/docs/for-admin/"
+  },
+  "logo": "misskey.svg",
+  "tags": [
+    "fediverse",
+    "social",
+    "activitypub"
+  ]
+}

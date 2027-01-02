@@ -1,0 +1,41 @@
+services:
+  converter-studio:
+    image: ghcr.io/tariksucu/converter-studio-workbench:1.0.0
+    restart: unless-stopped
+    user: "1000:1000"
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=512m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    expose:
+      - "8080"
+    environment:
+      HOST: "0.0.0.0"
+      PORT: "8080"
+      CONVERTER_STUDIO_API_KEY: "${CONVERTER_STUDIO_API_KEY:-}"
+      WATCH_INPUT_DIR: "${WATCH_INPUT_DIR:-}"
+      WATCH_OUTPUT_DIR: "${WATCH_OUTPUT_DIR:-}"
+      WATCH_RULES: '${WATCH_RULES:-{"csv":"json","tsv":"csv"}}'
+      WATCH_USE_CLOUD: "${WATCH_USE_CLOUD:-false}"
+    volumes:
+      - converter-studio-input:/data/input
+      - converter-studio-output:/data/output
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:8080/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  converter-studio-input:
+  converter-studio-output:

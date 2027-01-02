@@ -1,0 +1,17 @@
+{
+  "id": "sequin",
+  "name": "Sequin",
+  "version": "0.14.6",
+  "description": "Sequin is a change data capture (CDC) platform for PostgreSQL: it captures row changes via logical replication and streams them to sinks such as Kafka, SQS, HTTP endpoints and more, with a web console to manage databases and sinks.",
+  "logo": "sequin.png",
+  "links": {
+    "docs": "https://sequinstream.com/docs",
+    "github": "https://github.com/sequinstream/sequin",
+    "website": "https://sequinstream.com"
+  },
+  "tags": [
+    "database",
+    "streaming",
+    "cdc"
+  ]
+}

@@ -1,0 +1,48 @@
+services:
+  errbit:
+    image: errbit/errbit:0.11.7
+    restart: unless-stopped
+    depends_on:
+      errbit-mongo:
+        condition: service_healthy
+      errbit-init:
+        condition: service_completed_successfully
+    expose:
+      - "80"
+    environment:
+      RAILS_ENV: production
+      MONGO_URL: mongodb://errbit-mongo:27017/errbit
+      SECRET_KEY_BASE: ${secret_key_base}
+      ERRBIT_HOST: ${main_domain}
+      ERRBIT_ADMIN_EMAIL: admin@example.com
+      ERRBIT_ADMIN_USER: errbit
+      ERRBIT_ADMIN_PASSWORD: ${admin_password}
+      ERRBIT_DISABLE_FORCE_SSL: "false"
+  errbit-init:
+    image: errbit/errbit:0.11.7
+    restart: "no"
+    depends_on:
+      errbit-mongo:
+        condition: service_healthy
+    command: ["bundle", "exec", "rails", "errbit:bootstrap"]
+    environment:
+      RAILS_ENV: production
+      MONGO_URL: mongodb://errbit-mongo:27017/errbit
+      SECRET_KEY_BASE: ${secret_key_base}
+      ERRBIT_HOST: ${main_domain}
+      ERRBIT_ADMIN_EMAIL: admin@example.com
+      ERRBIT_ADMIN_USER: errbit
+      ERRBIT_ADMIN_PASSWORD: ${admin_password}
+  errbit-mongo:
+    image: mongo:7
+    restart: unless-stopped
+    command: mongod --quiet
+    volumes:
+      - errbit-mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+volumes:
+  errbit-mongo-data:

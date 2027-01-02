@@ -1,0 +1,18 @@
+[variables]
+main_domain = "${domain}"
+selenium_password = "${password:32}"
+registration_secret = "${password:32}"
+
+[config]
+env = [
+  "SE_EXTERNAL_URL=http://${main_domain}",
+  "SE_NODE_GRID_URL=http://${main_domain}",
+  "SE_ROUTER_USERNAME=admin",
+  "SE_ROUTER_PASSWORD=${selenium_password}",
+  "SE_REGISTRATION_SECRET=${registration_secret}",
+]
+
+[[config.domains]]
+serviceName = "selenium"
+port = 4444
+host = "${main_domain}"

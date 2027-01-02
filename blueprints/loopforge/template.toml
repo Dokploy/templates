@@ -1,0 +1,27 @@
+[variables]
+main_domain = "${domain}"
+db_password = "${password:32}"
+db_root_password = "${password:32}"
+session_secret = "${hash:64}"
+project_credential_key = "${base64:32}"
+bot_credential_key = "${base64:32}"
+
+[config]
+env = [
+  "LOOPFORGE_DB_PASSWORD=${db_password}",
+  "LOOPFORGE_DB_ROOT_PASSWORD=${db_root_password}",
+  "AGENTFLOW_SESSION_SECRET=${session_secret}",
+  "AGENTFLOW_PROJECT_CREDENTIAL_KEY=${project_credential_key}",
+  "AGENTFLOW_CREDENTIAL_KEYS=k1:${bot_credential_key}",
+  "AGENTFLOW_PUBLIC_URL=http://${main_domain}",
+  "AGENTFLOW_SECURE_COOKIES=false",
+  "AGENTFLOW_ALLOW_SIGNUP=true",
+  "AGENTFLOW_ASSISTANT_MODEL=",
+  "AGENTFLOW_ASSISTANT_MODELS=",
+]
+mounts = []
+
+[[config.domains]]
+serviceName = "loopforge"
+port = 8080
+host = "${main_domain}"

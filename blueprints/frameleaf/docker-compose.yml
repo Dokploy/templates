@@ -1,6 +1,6 @@
 services:
   frameleaf:
-    image: ghcr.io/frameleaf/frameleaf-server:frameleaf-v1.2.3
+    image: ghcr.io/frameleaf/frameleaf-server:frameleaf-v2.0.1
     restart: unless-stopped
     expose:
       - 2283
@@ -26,7 +26,7 @@ services:
       disable: false
 
   frameleaf-machine-learning:
-    image: ghcr.io/frameleaf/frameleaf-machine-learning:frameleaf-v1.2.3
+    image: ghcr.io/frameleaf/frameleaf-machine-learning:frameleaf-v2.0.1
     restart: unless-stopped
     volumes:
       - frameleaf-model-cache:/cache
@@ -39,7 +39,7 @@ services:
       disable: false
 
   frameleaf-database:
-    image: ghcr.io/frameleaf/frameleaf-postgres:19beta4-pgvector0.8.7@sha256:7b155ed85302ab66c1022309f1f70f0b79f98f70bd52af8d7d3611a0cbf08cf0
+    image: ghcr.io/frameleaf/frameleaf-postgres:19.0-pgvector0.8.7@sha256:2f2403e2215ffbdec795220b63fd0c8bbbf52f5dc6114e2e2f7ecf651c95fde7
     restart: unless-stopped
     environment:
       POSTGRES_PASSWORD: ${DB_PASSWORD}

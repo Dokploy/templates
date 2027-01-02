@@ -1,0 +1,62 @@
+services:
+  init-cache:
+    image: ghcr.io/nexmoe/vidbee-api:sha-11d7515
+    restart: "no"
+    user: "0:0"
+    command: ["chown", "1000:1000", "/home/node/.cache"]
+    volumes:
+      - vidbee-cache:/home/node/.cache
+
+  api:
+    image: ghcr.io/nexmoe/vidbee-api:sha-11d7515
+    restart: unless-stopped
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    expose:
+      - "3100"
+    depends_on:
+      init-cache:
+        condition: service_completed_successfully
+    environment:
+      VIDBEE_API_HOST: ${VIDBEE_API_HOST}
+      VIDBEE_API_PORT: 3100
+      VIDBEE_DOWNLOAD_DIR: /data/downloads
+      VIDBEE_DATA_DIR: /data/vidbee
+      VIDBEE_HISTORY_STORE_PATH: /data/vidbee/vidbee.db
+    volumes:
+      - vidbee-downloads:/data/downloads
+      - vidbee-data:/data/vidbee
+      - vidbee-cache:/home/node/.cache
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3100/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  vidbee:
+    image: ghcr.io/nexmoe/vidbee-web:sha-11d7515
+    restart: unless-stopped
+    expose:
+      - "3000"
+    environment:
+      VIDBEE_API_URL_INTERNAL: http://api:3100
+      VIDBEE_WEB_HOST: ${VIDBEE_WEB_HOST}
+      VIDBEE_WEB_PORT: 3000
+      VIDBEE_ALLOWED_HOSTS: ${VIDBEE_ALLOWED_HOSTS}
+    depends_on:
+      init-cache:
+        condition: service_completed_successfully
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+volumes:
+  vidbee-downloads:
+  vidbee-data:
+  vidbee-cache:

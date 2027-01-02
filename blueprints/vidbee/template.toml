@@ -1,0 +1,16 @@
+[variables]
+main_domain = "${domain}"
+api_host = "0.0.0.0"
+web_host = "0.0.0.0"
+
+[config]
+env = [
+  "VIDBEE_ALLOWED_HOSTS=${main_domain}",
+  "VIDBEE_API_HOST=${api_host}",
+  "VIDBEE_WEB_HOST=${web_host}"
+]
+
+[[config.domains]]
+serviceName = "vidbee"
+port = 3000
+host = "${main_domain}"

@@ -1,0 +1,17 @@
+{
+  "id": "vidbee",
+  "name": "VidBee",
+  "version": "sha-11d7515",
+  "description": "VidBee downloads video and audio from 1000+ sites, transcribes media locally with speaker labels, and summarizes or translates transcripts with the AI provider you choose.",
+  "logo": "vidbee.png",
+  "links": {
+    "github": "https://github.com/nexmoe/VidBee",
+    "website": "https://vidbee.org",
+    "docs": "https://vidbee.org/docs/"
+  },
+  "tags": [
+    "video-downloader",
+    "transcription",
+    "media"
+  ]
+}

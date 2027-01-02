@@ -1,0 +1,20 @@
+{
+  "id": "undertone",
+  "name": "Undertone",
+  "version": "1.0.1",
+  "description": "Single-container, CPU-only vibe search, multi-mood daily mixes and interactive 2D music map for Navidrome and Jellyfin. Uses SQLite and an open Apache-2.0 audio-text model with no GPU, Postgres or cloud AI API keys.",
+  "logo": "undertone.svg",
+  "links": {
+    "github": "https://github.com/Divi19/Undertone",
+    "website": "https://github.com/Divi19/Undertone",
+    "docs": "https://github.com/Divi19/Undertone#readme"
+  },
+  "tags": [
+    "music",
+    "navidrome",
+    "jellyfin",
+    "self-hosted",
+    "audio",
+    "ai"
+  ]
+}

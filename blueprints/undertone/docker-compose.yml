@@ -1,0 +1,29 @@
+services:
+  undertone:
+    image: ghcr.io/divi19/undertone:1.0.1
+    restart: unless-stopped
+    environment:
+      - SERVER_TYPE=${SERVER_TYPE}
+      - SERVER_URL=${SERVER_URL}
+      - SERVER_API_KEY=${SERVER_API_KEY}
+      - NAVIDROME_USER=${NAVIDROME_USER}
+      - NAVIDROME_PASSWORD=${NAVIDROME_PASSWORD}
+      - MUSIC_PATH_MAP=${MUSIC_PATH_MAP}
+      - SYNC_ON_START=${SYNC_ON_START}
+      - SCHEDULE_CRON=${SCHEDULE_CRON}
+      - INDEX_THREADS=${INDEX_THREADS}
+    volumes:
+      - undertone-data:/data
+      - undertone-music:/music:ro
+    expose:
+      - 7878
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:7878/api/v1/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+volumes:
+  undertone-data: {}
+  undertone-music: {}
